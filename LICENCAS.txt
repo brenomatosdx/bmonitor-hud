@@ -1,0 +1,25 @@
+PC Monitor HUD - componentes de terceiros incluidos neste programa
+===================================================================
+
+A pasta do PC Monitor HUD traz (sem alteracoes) os componentes abaixo, para
+que voce nao precise baixar nem instalar nada separadamente:
+
+1) LibreHardwareMonitor (LibreHardwareMonitorLib.dll) - versao 0.9.6
+   Licenca: Mozilla Public License 2.0 (MPL-2.0)
+   Codigo-fonte e licenca: https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+   Usado para ler a temperatura da CPU/GPU e controlar ventoinhas.
+   Bibliotecas que acompanham o componente (cada uma sob a licenca do seu autor):
+   HidSharp, RAMSPDToolkit-NDD, DiskInfoToolkit, BlackSharp.Core,
+   System.Buffers, System.Memory, System.Numerics.Vectors,
+   System.Runtime.CompilerServices.Unsafe.
+
+2) PawnIO (instalador oficial PawnIO_setup.exe) - versao 2.2.0
+   Autor: namazso - https://pawnio.eu  |  https://github.com/namazso/PawnIO.Setup
+   Driver assinado exigido pelo Windows para acessar sensores de hardware.
+   E o mesmo instalador distribuido junto com o LibreHardwareMonitor.
+   So e instalado se voce confirmar, e pode ser removido em
+   Configuracoes > Sensores > Desinstalar driver
+   (ou em Configuracoes do Windows > Aplicativos > PawnIO).
+   Consulte o site/repositorio oficial para os termos de licenca do PawnIO.
+
+O codigo-fonte do PC Monitor HUD (PCMonitorHUD.cs) acompanha o pacote de codigo-fonte.

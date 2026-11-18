@@ -1,0 +1,33 @@
+PC MONITOR HUD
+==============
+
+COMO USAR
+1. Extraia a pasta inteira do .zip (botao direito > Extrair tudo...).
+   Mantenha todos os arquivos juntos na mesma pasta.
+2. De dois cliques em PCMonitorHUD.exe e clique em "Sim" no aviso de administrador
+   (necessario para o FPS e os sensores).
+3. Na primeira vez, o programa pergunta se pode instalar o driver de sensores
+   (necessario para a temperatura do processador). E opcional.
+   Placa de video AMD, NVIDIA ou Intel: temperatura e uso funcionam sem esse driver.
+4. Configuracoes: clique na engrenagem do HUD.
+
+SE O ANTIVIRUS OU O WINDOWS BLOQUEAR
+O programa e seguro, mas ele faz coisas que programas maliciosos tambem fazem
+(pede permissao de administrador, le sensores de hardware, mede processos, pode
+fechar programas, instala um driver de sensores a pedido do usuario) e ainda NAO
+tem assinatura digital. Por isso alguns antivirus o marcam por engano
+("falso positivo"). O codigo-fonte esta no pacote de codigo-fonte.
+
+No Windows Defender:
+ - Seguranca do Windows > Protecao contra virus e ameacas > Historico de protecao:
+   localize o item, clique em Acoes > Permitir no dispositivo.
+ - Ou: Gerenciar configuracoes > Exclusoes > Adicionar uma exclusao > Pasta
+   e escolha a pasta do PC Monitor HUD.
+ - Para avisar a Microsoft: https://www.microsoft.com/wdsi/filesubmission
+   (envie o PCMonitorHUD.exe como "falso positivo / software legitimo").
+Em outros antivirus: adicione a pasta as excecoes e, se quiser, envie o arquivo ao
+fabricante como falso positivo.
+
+DRIVER DE SENSORES (PawnIO)
+Instalado so se voce confirmar. Para remover: Configuracoes (engrenagem) > Sensores >
+Desinstalar driver. Se um jogo com anti-cheat reclamar, desinstale o driver por la.
