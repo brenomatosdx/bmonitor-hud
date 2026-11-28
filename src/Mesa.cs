@@ -228,11 +228,24 @@ namespace PCMonitor
         [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
         static void Key(byte vk, int times) { for (int i = 0; i < times; i++) { keybd_event(vk, 0, 0, UIntPtr.Zero); keybd_event(vk, 0, 2, UIntPtr.Zero); } }
 
+        [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint mapType);
+
+        // aperta e solta uma tecla com o codigo fisico (scan code): o Discord e varios jogos so reconhecem atalhos globais assim
+        static void KeyEv(byte vk, bool up)
+        {
+            byte sc = (byte)MapVirtualKey(vk, 0);   // 0 = tecla virtual -> scan code
+            uint fl = up ? 2u : 0u;
+            if (vk == 0x5B || vk == 0x2E || (vk >= 0x21 && vk <= 0x28) || vk == 0x2C) fl |= 1;   // teclas estendidas (Win, Del, setas, Home/End, PrintScreen)
+            keybd_event(vk, sc, fl, UIntPtr.Zero);
+        }
+
         static bool SendCombo(string combo)
         {
             byte[] ks = DeckStore.ParseHotkey(combo); if (ks == null) return false;
-            for (int i = 0; i < ks.Length; i++) keybd_event(ks[i], 0, 0, UIntPtr.Zero);
-            for (int i = ks.Length - 1; i >= 0; i--) keybd_event(ks[i], 0, 2, UIntPtr.Zero);
+            // pequenas pausas entre as teclas: atalhos globais que leem o estado do teclado perdem teclas mandadas todas no mesmo instante
+            for (int i = 0; i < ks.Length; i++) { KeyEv(ks[i], false); System.Threading.Thread.Sleep(15); }
+            System.Threading.Thread.Sleep(40);
+            for (int i = ks.Length - 1; i >= 0; i--) { KeyEv(ks[i], true); System.Threading.Thread.Sleep(10); }
             return true;
         }
 
