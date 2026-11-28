@@ -14,8 +14,7 @@ $maj = [int]$m.Groups[1].Value; $min = [int]$m.Groups[2].Value; $pat = [int]$m.G
 $atual = "$maj.$min.$pat"
 
 $pat++
-if ($pat -gt 9) { $pat = 0; $min++ }
-if ($min -gt 9) { $min = 0; $maj++ }
+if ($pat -gt 9) { $pat = 0; $min++ }   # a versao do meio pode passar de 9 (2.11.x); so o ultimo numero vira
 $nova = "$maj.$min.$pat"
 
 if ($Mostrar) { Write-Host "Atual: $atual  ->  proxima: $nova"; return }

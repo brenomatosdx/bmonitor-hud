@@ -2355,7 +2355,7 @@
             "Discord: mute microphone (shortcut)",
             "Discord: deafen (shortcut)",
             "Discord: volume bar",
-            "Discord: mute its sound",
+            "Discord: mute sound",
             "Discord: volume -",
             "Discord: volume +",
             "Windows microphone: mute",
