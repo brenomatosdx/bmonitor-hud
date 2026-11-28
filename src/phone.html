@@ -209,6 +209,11 @@ svg.i{width:20px;height:20px;display:block;flex:none}
 .dkw.w3 .dkb{gap:12px}.dkw.w3 .dkb .ic svg.i{width:44px;height:44px}.dkw.w3 .dkb .nm{font-size:13px}
 .dkw.w3 .ic.bgx{font-size:48px}.dkw.w3 .ic.rgc{width:108px;height:108px}.dkw.w3 .rgc .rv{font-size:22px}.dkw.w3 .ic.vl{font-size:26px}
 .dk.q .dkw,.dk.ed .dkw{animation:none}
+.dkbt{display:flex;gap:8px}.dkbt .btn svg.i{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.dk.fill{--z:1}.dk.fill .dkb{gap:calc(8px*var(--z));border-radius:calc(16px*min(var(--z),1.5))}.dk.fill .dkb .ic svg.i{width:calc(28px*var(--z));height:calc(28px*var(--z))}
+.dk.fill .dkb .nm{font-size:calc(12px*min(var(--z),1.8))}.dk.fill .dkb .ic.vl{font-size:calc(18px*var(--z))}.dk.fill .dkb .ic.bgx{font-size:calc(34px*var(--z))}
+.dk.fill .dkw:not(.w2):not(.w3) .ic.bgx{font-size:calc(22px*var(--z))}.dk.fill .ic.rgc{width:calc(60px*var(--z));height:calc(60px*var(--z))}.dk.fill .rgc .rv{font-size:calc(13px*var(--z))}
+.dk.fill .dkw.w3 .dkb .ic svg.i{width:calc(44px*var(--z));height:calc(44px*var(--z))}.dk.fill .dkw.w3 .ic.bgx{font-size:calc(48px*var(--z))}.dk.fill .dkw.w3 .ic.rgc{width:calc(108px*var(--z));height:calc(108px*var(--z))}.dk.fill .dkw.w3 .rgc .rv{font-size:calc(22px*var(--z))}
 .dk.ed .dkb{border-style:dashed;border-color:rgba(232,238,246,.24);touch-action:none;cursor:grab}
 .dk.ed .dkb:active,.dk.ed .dkb.prs{transform:none}
 .dkw.ph{opacity:.22}
@@ -428,7 +433,7 @@ function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function G(p){return'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'}
 var SPK='<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/>';
 var GI={v0:G(SPK+'<path d="M22 9l-6 6M16 9l6 6"/>'),v1:G(SPK+'<path d="M16 9a5 5 0 0 1 0 6"/>'),v2:G(SPK+'<path d="M16 9a5 5 0 0 1 0 6M19.4 5.6a9 9 0 0 1 0 12.8"/>'),
- pen:G('<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>')};
+ fill:G('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'),pen:G('<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>')};
 var DI={stat:'',clock:'',volume:GI.v2,play:G('<path d="M7 4.5v15l12-7.5z"/>'),prev:G('<path d="M18 19.5 8.5 12 18 4.5zM5 5v14"/>'),next:G('<path d="M6 4.5 15.5 12 6 19.5zM19 5v14"/>'),
  mute:GI.v0,voldown:G(SPK+'<path d="M16 12h6"/>'),volup:G(SPK+'<path d="M16 12h6M19 9v6"/>'),lock:G('<rect width="16" height="11" x="4" y="11" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
  game:G('<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6l-.9 7.4a3 3 0 0 0 3 3.4c1.1 0 2-.6 2.5-1.5l1-1.9h7.4l1 1.9c.5.9 1.4 1.5 2.5 1.5a3 3 0 0 0 3-3.4l-.9-7.4A4 4 0 0 0 17.3 5z"/>'),
@@ -538,8 +543,26 @@ function szOf(b){return b.s>=1&&b.s<=3?b.s:(b.k==='volume'||b.k==='dc_vol'||b.k=
 function szCls(n){return n===3?' w3':n===2?' w2':''}
 // as linhas da grade tem a altura da largura de uma coluna, assim o Grande (2x2) fica quadrado
 function fitDk(){var g=document.querySelectorAll('.view.on .dk'),i,c,w,n,gap;
- for(i=0;i<g.length;i++){w=g[i].clientWidth;if(!w)continue;c=getComputedStyle(g[i]);n=c.gridTemplateColumns.split(' ').length||1;gap=parseFloat(c.columnGap)||8;
+ for(i=0;i<g.length;i++){w=g[i].clientWidth;if(!w)continue;
+  if(g[i].classList.contains('fill')){fillDk(g[i]);continue}
+  g[i].style.gridTemplateColumns='';g[i].style.removeProperty('--z');
+  c=getComputedStyle(g[i]);n=c.gridTemplateColumns.split(' ').length||1;gap=parseFloat(c.columnGap)||8;
   g[i].style.gridAutoRows=Math.floor((w-gap*(n-1))/n)+'px'}}
+// modo Preencher (monitor grande): testa cada numero de colunas, mede quantas linhas a grade usa e fica com o que deixa os widgets maiores;
+// as linhas esticam ate o fim da tela e icones e textos crescem junto (--z)
+function fillDk(g){var v=g.closest('.view'),W=g.clientWidth,gs=getComputedStyle(g),gap=parseFloat(gs.columnGap)||8,pt=parseFloat(gs.paddingTop)||0,
+ H=v.clientHeight-(g.getBoundingClientRect().top-v.getBoundingClientRect().top)-pt-(parseFloat(getComputedStyle(v).paddingBottom)||0)-2,
+ n=g.children.length,best=null,c,r,cw,rh,sc;if(!n||H<80)return;
+ g.style.gridAutoRows='10px';
+ for(c=2;c<=Math.min(16,Math.max(2,n*4));c++){g.style.gridTemplateColumns='repeat('+c+',minmax(0,1fr))';
+  r=rowsOf(g,gap);cw=(W-gap*(c-1))/c;rh=(H-gap*(r-1))/r;
+  if(cw<60)break;sc=Math.min(cw,rh);if(!best||sc>best.s+.5)best={c:c,s:sc,r:r,h:rh,w:cw}}
+ if(!best)return;g.style.gridTemplateColumns='repeat('+best.c+',minmax(0,1fr))';
+ var h=Math.max(60,Math.floor(Math.min(best.h,best.w*1.2)));g.style.gridAutoRows=h+'px';
+ g.style.setProperty('--z',Math.max(1,Math.min(2.6,Math.min(best.w,h)/96)).toFixed(2))}
+// linhas usadas pela grade (offsetTop ignora a animacao de entrada, que desloca os widgets)
+function rowsOf(g,gap){var i,m=0,c=g.children,t=c.length?c[0].offsetTop:0;for(i=0;i<c.length;i++)m=Math.max(m,c[i].offsetTop+c[i].offsetHeight);return Math.max(1,Math.round((m-t+gap)/(10+gap)))}
+function fillOn(dk){try{return localStorage.getItem('bmFill_'+dk.el)==='1'}catch(x){return false}}
 window.addEventListener('resize',fitDk);
 function vib(){try{if(navigator.vibrate)navigator.vibrate(12)}catch(x){}}
 // segurar um widget (meio segundo, sem arrastar) entra no modo de edicao, como na tela inicial do celular
@@ -557,9 +580,9 @@ function refreshStream(){var dk=DK.stream;if(view!=='stream'||!dk.j||!dk.j.b||dk
 function drawDeck(dk,q){
  var j=dk.j,el=$(dk.el),h,i,b,f,n,s=dk===DK.stream,I=function(n){return $(n+dk.el)};
  if(!j)return;if(!j.b)j.b=[];n=j.b.length;
- h='<div class="dkh"><span class="sub">'+(dk.ed?S.dkHint:'')+'</span><button class="btn'+(dk.ed?' ok':'')+'" id="dkE'+dk.el+'">'+(dk.ed?S.dkDone:GI.pen+S.dkEdit)+'</button></div>'+(s?'<div class="sub obsb" id="obsB"'+(OB&&OB.on?' hidden':'')+'>'+(OB&&OB.on?'':S.obsOff)+'</div>':'');
+ h='<div class="dkh"><span class="sub">'+(dk.ed?S.dkHint:'')+'</span><span class="dkbt">'+(dk.ed?'':'<button class="btn'+(fillOn(dk)?' ok':'')+'" id="dkF'+dk.el+'">'+GI.fill+(S.dkFill||'Preencher')+'</button>')+'<button class="btn'+(dk.ed?' ok':'')+'" id="dkE'+dk.el+'">'+(dk.ed?S.dkDone:GI.pen+S.dkEdit)+'</button></span></div>'+(s?'<div class="sub obsb" id="obsB"'+(OB&&OB.on?' hidden':'')+'>'+(OB&&OB.on?'':S.obsOff)+'</div>':'');
  if(!n&&!dk.ed)h+='<div class="sub">'+(s?S.noStream:S.noDesk)+'</div>';
- h+='<div class="dk'+(dk.ed?' ed':'')+(q?' q':'')+'">';
+ h+='<div class="dk'+(dk.ed?' ed':'')+(!dk.ed&&fillOn(dk)?' fill':'')+(q?' q':'')+'">';
  for(i=0;i<n;i++){b=j.b[i];f=obsInfo(b);
   h+='<div class="dkw'+szCls(szOf(b))+'" data-i="'+i+'" style="--i:'+i+'"><button class="'+btnCls(dk,i,f)+'" data-i="'+i+'" data-k="'+b.k+'" style="'+tint(b)+'">'+auHtml(b)+icHtml(b,f)+'<span class="nm">'+esc(b.n)+'</span></button></div>'}
  if(dk.ed&&n<24)h+='<div class="dkw add" style="--i:'+n+'"><button class="dkb dka" id="dkA'+dk.el+'"><span class="ic">'+GPLUS+'</span><span class="nm">'+S.addH+'</span></button></div>';
@@ -567,6 +590,7 @@ function drawDeck(dk,q){
  if(dk.ed)h+='<h2 id="libH'+dk.el+'">'+S.addH+'</h2><div id="libL'+dk.el+'"></div>';
  if(dk.ed&&!s)h+='<h2>'+S.profH+'</h2><div id="profL"></div>';
  el.innerHTML=h;fitDk();if(!s){refreshAudio();refreshStats();refreshClock()}if(dk.ed&&!s)loadProf(dk);if(dk.ed)loadLib(dk);
+ if(I('dkF'))I('dkF').onclick=function(){try{localStorage.setItem('bmFill_'+dk.el,fillOn(dk)?'0':'1')}catch(x){}drawDeck(dk,1)};
  I('dkE').onclick=function(){dk.ed=!dk.ed;dk.sel=-1;stopRep();closeSheet();drawDeck(dk,1)};
  if(I('dkA'))I('dkA').onclick=function(){var x=I('libH');if(x)try{x.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){x.scrollIntoView()}};
  var bs=el.querySelectorAll('.dk .dkb[data-k]'),k;

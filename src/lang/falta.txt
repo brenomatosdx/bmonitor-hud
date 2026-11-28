@@ -1,48 +1,49 @@
-172|nvidia share
-176|-duplicatescheme 
-177|/changename 
-178|/setactive 
-179|/delete 
-181| SUB_PROCESSOR SYSCOOLPOL 1
-182| SUB_PROCESSOR PROCTHROTTLEMIN 100
-183| SUB_VIDEO VIDEOIDLE 0
-184| SUB_SLEEP STANDBYIDLE 0
-185| SUB_PCIEXPRESS ASPM 0
-186| SUB_PROCESSOR PROCTHROTTLEMAX 100
-187| SUB_PROCESSOR PERFBOOSTMODE 2
-188| SUB_PROCESSOR PERFEPP 0
-189| SUB_PROCESSOR CPMINCORES 100
-190| SUB_PROCESSOR CPMAXCORES 100
-191| 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0
-199|-install -silent
-200|-uninstall -silent
-201|GPU Engine
-202|Utilization Percentage
-220|--query-gpu=utilization.gpu,temperature.gpu,power.draw,name --format=csv,noheader,nounits -lms 1500
-262|Segoe UI Semibold
-263|Segoe UI Symbol
-264|Segoe UI
-265|BMonitor HUD
-546|★ ProPrayer
-547|ProPrayer ★ tema secreto
-548|⚔ Fatality
-549|FATALITY ⚔ tema secreto
-725|streamlabs obs
-1040|nvidia overlay
-1041|nvidia app
-1042|dedicated server
-1043|unreal engine
-1057|Breno Matos
-1058|" --desinstalar
-1059|@echo off
-1060|tasklist /FI "PID eq 
-1061|" 2>nul | find "
-1062|" >nul
-1063|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
-1064|del /f /q "
-1065|" 2>nul
-1066|rmdir "
-1067|start "" "
-1080|rmdir /s /q "
-1158|BMONITOR HUD
-1211|nvidia display
+89|Preencher
+173|nvidia share
+177|-duplicatescheme 
+178|/changename 
+179|/setactive 
+180|/delete 
+182| SUB_PROCESSOR SYSCOOLPOL 1
+183| SUB_PROCESSOR PROCTHROTTLEMIN 100
+184| SUB_VIDEO VIDEOIDLE 0
+185| SUB_SLEEP STANDBYIDLE 0
+186| SUB_PCIEXPRESS ASPM 0
+187| SUB_PROCESSOR PROCTHROTTLEMAX 100
+188| SUB_PROCESSOR PERFBOOSTMODE 2
+189| SUB_PROCESSOR PERFEPP 0
+190| SUB_PROCESSOR CPMINCORES 100
+191| SUB_PROCESSOR CPMAXCORES 100
+192| 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0
+200|-install -silent
+201|-uninstall -silent
+202|GPU Engine
+203|Utilization Percentage
+221|--query-gpu=utilization.gpu,temperature.gpu,power.draw,name --format=csv,noheader,nounits -lms 1500
+263|Segoe UI Semibold
+264|Segoe UI Symbol
+265|Segoe UI
+266|BMonitor HUD
+547|★ ProPrayer
+548|ProPrayer ★ tema secreto
+549|⚔ Fatality
+550|FATALITY ⚔ tema secreto
+726|streamlabs obs
+1041|nvidia overlay
+1042|nvidia app
+1043|dedicated server
+1044|unreal engine
+1058|Breno Matos
+1059|" --desinstalar
+1060|@echo off
+1061|tasklist /FI "PID eq 
+1062|" 2>nul | find "
+1063|" >nul
+1064|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
+1065|del /f /q "
+1066|" 2>nul
+1067|rmdir "
+1068|start "" "
+1081|rmdir /s /q "
+1159|BMONITOR HUD
+1212|nvidia display
