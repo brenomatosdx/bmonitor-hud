@@ -270,7 +270,7 @@ namespace PCMonitor
                 case "obs_pause": return ObsClient.Toggle("pause");
                 case "obs_replay": return ObsClient.Toggle("replay");
                 case "obs_mic": return ObsClient.ToggleMute(b.Target);
-                case "dc_mute": case "dc_deaf": return SendCombo(b.Target.Length > 0 ? b.Target : DiscordDefaultKey(b.Kind));
+                case "dc_mute": case "dc_deaf": return SendCombo(DeckStore.DiscordKey(b.Kind, b.Target));
                 case "dc_appmute": return AppAudio.ToggleDiscordMute();
                 case "dc_voldown": return AppAudio.StepDiscord(-10);
                 case "dc_volup": return AppAudio.StepDiscord(10);

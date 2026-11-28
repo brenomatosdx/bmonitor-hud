@@ -102,8 +102,17 @@ namespace PCMonitor
         }
 
         // "ctrl+shift+s" -> codigos de tecla virtual na ordem em que devem ser apertadas; null se invalido (1 a 4 teclas)
-        // atalhos padrao do Discord para mutar e ensurdecer
-        public static string DiscordDefaultKey(string kind) { return kind == "dc_deaf" ? "ctrl+shift+d" : "ctrl+shift+m"; }
+        // atalhos padrao para mutar e ensurdecer no Discord: Ctrl+Alt+Shift, que nenhum navegador ou jogo comum usa
+        // (Ctrl+Shift+M, o padrao do proprio Discord, abre o menu de perfil do Chrome quando ele esta na frente)
+        public static string DiscordDefaultKey(string kind) { return kind == "dc_deaf" ? "ctrl+alt+shift+d" : "ctrl+alt+shift+m"; }
+
+        // atalho que o botao do Discord manda: vazio ou o padrao antigo (Ctrl+Shift+M/D) viram o padrao novo
+        public static string DiscordKey(string kind, string target)
+        {
+            string t = (target ?? "").Trim().ToLowerInvariant().Replace(" ", "");
+            if (t.Length == 0 || t == "ctrl+shift+m" || t == "ctrl+shift+d") return DiscordDefaultKey(kind);
+            return target.Trim();
+        }
 
         public static byte[] ParseHotkey(string combo)
         {
