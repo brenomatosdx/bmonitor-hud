@@ -414,6 +414,7 @@ $('nvM').textContent=S.tPanel;$('nvD').textContent=S.tDesk;$('nvO').textContent=
  $('instX').onclick=function(){ls('inst','1');$('ins').hidden=true}})();
 function show(v){view=v;$('main').style.display=v==='main'?'':'none';$('vDesk').className='view'+(v==='desk'?' on':'');$('vStream').className='view'+(v==='stream'?' on':'');$('vApps').className='view'+(v==='apps'?' on':'');$('vSet').className='view'+(v==='set'?' on':'');
  var b=$('nav').getElementsByTagName('button'),i;for(i=0;i<b.length;i++)b[i].className=b[i].getAttribute('data-v')===v?'on':'';
+ $('bEd').hidden=v!=='main';   // a caneta do topo so edita os cartoes do Painel; Mesa e Stream tem o proprio Editar
  if(v==='main')fitSoon();else if(v==='desk')buildDeck(DK.mesa);else if(v==='stream')buildDeck(DK.stream);else if(v==='apps')buildApps();else if(v==='set')loadSet()}
 (function(){var b=$('nav').getElementsByTagName('button'),i;for(i=0;i<b.length;i++)b[i].onclick=function(){show(this.getAttribute('data-v'))}})();
 // janela de confirmacao (com PIN opcional)
@@ -670,13 +671,20 @@ function openEd(dk,i){var b=dk.j.b[i];if(!b)return;var sz=szOf(b),col=(b.c||'').
  $('shD').onclick=function(){ask(S.dkDelQ.replace('{0}',b.n),false,S.dkDel,function(){post('/x/deckdel?i='+i+d,'',function(){dk.j.b.splice(i,1);closeSheet();drawDeck(dk,1)})})}}
 // lista de todos os widgets que podem entrar, abaixo da grade no modo de edicao; os que ja estao na Mesa ganham uma marquinha (repetir continua permitido)
 var GCHK=G('<path d="M20 6 9 17l-5-5"/>');
-function libHas(dk,p){var b=dk.j.b,i;for(i=0;i<b.length;i++)if(b[i].k===p.k&&(p.t?b[i].t===p.t:b[i].n===p.n))return true;return false}
+// posicao do widget que veio deste pronto (o ultimo, se houver repetido); -1 se nao esta na lista
+function libIdx(dk,p){var b=dk.j.b,i;for(i=b.length-1;i>=0;i--)if(b[i].k===p.k&&(p.t?b[i].t===p.t:b[i].n===p.n))return i;return -1}
+function libHas(dk,p){return libIdx(dk,p)>=0}
 function drawLib(dk){var el=$('libL'+dk.el),j=dk.cat,h='',a,b,c,p,l,k;if(!el||!j)return;
  for(a=0;a<(j.c||[]).length;a++){c=j.c[a];h+='<h3 class="lbh">'+esc(c.n)+'</h3><div class="lib">';
   for(b=0;b<c.p.length;b++){p=c.p[b];h+='<button class="lbi'+(libHas(dk,p)?' has':'')+'" data-p="'+p.i+'"><span class="ic">'+(DI[p.k]||LI[p.k]||'')+'</span><span class="nm">'+esc(p.n)+'</span><i class="ck">'+GCHK+'</i></button>'}
   h+='</div>'}
  el.innerHTML=h;l=el.querySelectorAll('.lbi');
- for(k=0;k<l.length;k++)l[k].onclick=function(){if(dk.j.b.length>=24){toast(S.dkFull);return}var pi=this.getAttribute('data-p');
+ // tocar num pronto marcado (ja esta na lista) tira o widget; num desmarcado, adiciona
+ for(k=0;k<l.length;k++)l[k].onclick=function(){var pi=this.getAttribute('data-p'),pp=null,x,y;
+  for(x=0;x<j.c.length;x++)for(y=0;y<j.c[x].p.length;y++)if(String(j.c[x].p[y].i)===pi)pp=j.c[x].p[y];
+  var ri=pp?libIdx(dk,pp):-1;
+  if(ri>=0){post('/x/deckdel?i='+ri+(dk.d?'&d='+dk.d:''),'',function(){dk.j.b.splice(ri,1);toast(S.libRm||'');drawDeck(dk,1)});return}
+  if(dk.j.b.length>=24){toast(S.dkFull);return}
   post('/x/deckadd?p='+pi+(dk.d?'&d='+dk.d:''),'',function(){toast(S.added);
    buildDeck(dk,1,function(){var w=$(dk.el).querySelectorAll('.dkw[data-i]'),z=w[w.length-1];if(z)z.classList.add('new')})})}}
 function loadLib(dk){drawLib(dk);api('/x/catalog'+(dk.d?'?d='+dk.d:'')).then(function(j){if(j&&j.c){dk.cat=j;drawLib(dk)}}).catch(function(){})}
