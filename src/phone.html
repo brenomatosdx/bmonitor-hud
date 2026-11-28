@@ -209,6 +209,8 @@ svg.i{width:20px;height:20px;display:block;flex:none}
 .dkw.w3 .dkb{gap:12px}.dkw.w3 .dkb .ic svg.i{width:44px;height:44px}.dkw.w3 .dkb .nm{font-size:13px}
 .dkw.w3 .ic.bgx{font-size:48px}.dkw.w3 .ic.rgc{width:108px;height:108px}.dkw.w3 .rgc .rv{font-size:22px}.dkw.w3 .ic.vl{font-size:26px}
 .dk.q .dkw,.dk.ed .dkw{animation:none}
+.tbdk{display:inline-flex}.tb .tbdk button.tl{width:auto;padding:0 12px;gap:7px;font-size:13px;font-weight:500}.tb .tbdk button.tl svg.i{width:16px;height:16px}.tb .tbdk button.tl.on{color:var(--t1);border-color:var(--lo);background:rgba(255,255,255,.08)}
+@media(max-width:520px){.tb .tbdk button.tl span{display:none}.tb .tbdk button.tl{padding:0;width:40px}.tb .tbdk button.tl.on span{display:inline}.tb .tbdk button.tl.on{width:auto;padding:0 12px}}
 .dkbt{display:flex;gap:8px}.dkbt .btn svg.i{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
 .dk.fill{--z:1}.dk.fill .dkb{gap:calc(8px*var(--z));border-radius:calc(16px*min(var(--z),1.5))}.dk.fill .dkb .ic svg.i{width:calc(28px*var(--z));height:calc(28px*var(--z))}
 .dk.fill .dkb .nm{font-size:calc(12px*min(var(--z),1.8))}.dk.fill .dkb .ic.vl{font-size:calc(18px*var(--z))}.dk.fill .dkb .ic.bgx{font-size:calc(34px*var(--z))}
@@ -259,7 +261,7 @@ svg.i{width:20px;height:20px;display:block;flex:none}
 </style></head><body>
 <div class="al" id="al"></div>
 <div class="top"><div class="brand"><i id="dot"></i><span id="ttl">BMONITOR</span></div>
- <div class="tb"><button id="bAw" hidden title=""><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></button><button id="bFs" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><button id="bEd"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button></div></div>
+ <div class="tb"><span id="tbDk" class="tbdk"></span><button id="bAw" hidden title=""><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg></button><button id="bFs" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button><button id="bEd"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button></div></div>
 <div class="game" id="gm">&nbsp;</div>
 <div class="main" id="main"><div class="side">
 <div class="card" id="hero">
@@ -414,7 +416,7 @@ $('nvM').textContent=S.tPanel;$('nvD').textContent=S.tDesk;$('nvO').textContent=
  $('instX').onclick=function(){ls('inst','1');$('ins').hidden=true}})();
 function show(v){view=v;$('main').style.display=v==='main'?'':'none';$('vDesk').className='view'+(v==='desk'?' on':'');$('vStream').className='view'+(v==='stream'?' on':'');$('vApps').className='view'+(v==='apps'?' on':'');$('vSet').className='view'+(v==='set'?' on':'');
  var b=$('nav').getElementsByTagName('button'),i;for(i=0;i<b.length;i++)b[i].className=b[i].getAttribute('data-v')===v?'on':'';
- $('bEd').hidden=v!=='main';   // a caneta do topo so edita os cartoes do Painel; Mesa e Stream tem o proprio Editar
+ $('bEd').hidden=v!=='main';if(v!=='desk'&&v!=='stream')$('tbDk').innerHTML='';   // a caneta do topo so edita os cartoes do Painel; Mesa e Stream tem o proprio Editar
  if(v==='main')fitSoon();else if(v==='desk')buildDeck(DK.mesa);else if(v==='stream')buildDeck(DK.stream);else if(v==='apps')buildApps();else if(v==='set')loadSet()}
 (function(){var b=$('nav').getElementsByTagName('button'),i;for(i=0;i<b.length;i++)b[i].onclick=function(){show(this.getAttribute('data-v'))}})();
 // janela de confirmacao (com PIN opcional)
@@ -581,7 +583,9 @@ function refreshStream(){var dk=DK.stream;if(view!=='stream'||!dk.j||!dk.j.b||dk
 function drawDeck(dk,q){
  var j=dk.j,el=$(dk.el),h,i,b,f,n,s=dk===DK.stream,I=function(n){return $(n+dk.el)};
  if(!j)return;if(!j.b)j.b=[];n=j.b.length;
- h='<div class="dkh"><span class="sub">'+(dk.ed?S.dkHint:'')+'</span><span class="dkbt">'+(dk.ed?'':'<button class="btn'+(fillOn(dk)?' ok':'')+'" id="dkF'+dk.el+'">'+GI.fill+(S.dkFill||'Preencher')+'</button>')+'<button class="btn'+(dk.ed?' ok':'')+'" id="dkE'+dk.el+'">'+(dk.ed?S.dkDone:GI.pen+S.dkEdit)+'</button></span></div>'+(s?'<div class="sub obsb" id="obsB"'+(OB&&OB.on?' hidden':'')+'>'+(OB&&OB.on?'':S.obsOff)+'</div>':'');
+ // Preencher e Editar ficam no topo, ao lado do tela cheia; a linha de dica so aparece na edicao
+ if(dk.el===(view==='stream'?'vStream':view==='desk'?'vDesk':''))$('tbDk').innerHTML=(dk.ed?'':'<button class="tl'+(fillOn(dk)?' on':'')+'" id="dkF'+dk.el+'">'+GI.fill+'<span>'+(S.dkFill||'Preencher')+'</span></button>')+'<button class="tl'+(dk.ed?' on':'')+'" id="dkE'+dk.el+'">'+(dk.ed?'<span>'+S.dkDone+'</span>':GI.pen+'<span>'+S.dkEdit+'</span>')+'</button>';
+ h=(dk.ed?'<div class="dkh"><span class="sub">'+S.dkHint+'</span></div>':'')+(s?'<div class="sub obsb" id="obsB"'+(OB&&OB.on?' hidden':'')+'>'+(OB&&OB.on?'':S.obsOff)+'</div>':'');
  if(!n&&!dk.ed)h+='<div class="sub">'+(s?S.noStream:S.noDesk)+'</div>';
  h+='<div class="dk'+(dk.ed?' ed':'')+(!dk.ed&&fillOn(dk)?' fill':'')+(q?' q':'')+'">';
  for(i=0;i<n;i++){b=j.b[i];f=obsInfo(b);
@@ -592,7 +596,7 @@ function drawDeck(dk,q){
  if(dk.ed&&!s)h+='<h2>'+S.profH+'</h2><div id="profL"></div>';
  el.innerHTML=h;fitDk();if(!s){refreshAudio();refreshStats();refreshClock()}if(dk.ed&&!s)loadProf(dk);if(dk.ed)loadLib(dk);
  if(I('dkF'))I('dkF').onclick=function(){try{localStorage.setItem('bmFill_'+dk.el,fillOn(dk)?'0':'1')}catch(x){}drawDeck(dk,1)};
- I('dkE').onclick=function(){dk.ed=!dk.ed;dk.sel=-1;stopRep();closeSheet();drawDeck(dk,1)};
+ if(I('dkE'))I('dkE').onclick=function(){dk.ed=!dk.ed;dk.sel=-1;stopRep();closeSheet();drawDeck(dk,1)};
  if(I('dkA'))I('dkA').onclick=function(){var x=I('libH');if(x)try{x.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){x.scrollIntoView()}};
  var bs=el.querySelectorAll('.dk .dkb[data-k]'),k;
  for(k=0;k<bs.length;k++){var t=bs[k];t.oncontextmenu=function(e){e.preventDefault()};
