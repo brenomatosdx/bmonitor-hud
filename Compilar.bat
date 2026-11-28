@@ -1,18 +1,29 @@
 @echo off
-rem Compila o PC Monitor HUD (nao testado no Windows - o pacote ja vem compilado).
-rem Se der erro CS0012 (System.Runtime), compile pelo "Developer Command Prompt for Visual Studio".
+rem Compila o PC Monitor HUD com o csc.exe do .NET Framework 4 (C# 5), sem precisar do Visual Studio.
+rem Uso: Compilar.bat [nopause]
 cd /d "%~dp0"
 set CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
-set OUT=PCMonitorHUD
-if not exist %OUT%\Driver mkdir %OUT%\Driver
-"%CSC%" /target:winexe /optimize+ /win32manifest:app.manifest /win32icon:app.ico /out:%OUT%\PCMonitorHUD.exe ^
+set OUT=dist\BMonitorHUD
+if exist dist rmdir /s /q dist
+mkdir %OUT%\Driver
+"%CSC%" /nologo /target:winexe /optimize+ /win32manifest:src\app.manifest /win32icon:src\app.ico /out:%OUT%\BMonitorHUD.exe ^
  /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Management.dll ^
  /r:lib\LibreHardwareMonitorLib.dll /r:lib\HidSharp.dll /r:lib\RAMSPDToolkit-NDD.dll /r:lib\DiskInfoToolkit.dll /r:lib\BlackSharp.Core.dll ^
  /r:lib\System.Memory.dll /r:lib\System.Buffers.dll /r:lib\System.Numerics.Vectors.dll /r:lib\System.Runtime.CompilerServices.Unsafe.dll ^
- PCMonitorHUD.cs
+ /r:System.Web.Extensions.dll /r:System.Security.dll /r:System.IO.Compression.dll /r:System.ServiceProcess.dll /r:System.IO.Compression.FileSystem.dll /resource:src\phone.html,phone.html /resource:src\phone-icon.png,phone-icon.png ^
+ src\BMonitorHUD.cs src\Updater.cs src\Autostart.cs src\Theme.cs src\Services.cs src\Osd.cs src\UpdateDialog.cs src\ColorPicker.cs src\Installer.cs src\GamePicker.cs src\Diagnostics.cs src\Extras.cs src\Ferramentas.cs src\Avancado.cs src\Qr.cs src\Lang.cs src\Controle.cs src\Mesa.cs src\Deck.cs src\Presets.cs src\Obs.cs src\ObsClient.cs src\SysVol.cs src\LangData.cs
+if errorlevel 1 goto fim
 copy /y lib\*.dll %OUT%\ >nul
-del /q %OUT%\PawnIO_setup.exe 2>nul
-copy /y PCMonitorHUD.exe.config %OUT%\ >nul
-copy /y lib\PawnIO_setup.exe %OUT%\Driver\ >nul
+copy /y src\App.config %OUT%\BMonitorHUD.exe.config >nul
 copy /y LICENCAS.txt %OUT%\ >nul
-pause
+copy /y LEIA-ME.txt %OUT%\ >nul
+if exist lib\PawnIO_setup.exe (
+  copy /y lib\PawnIO_setup.exe %OUT%\Driver\ >nul
+) else (
+  echo AVISO: lib\PawnIO_setup.exe nao encontrado - o pacote sai sem o instalador do driver de sensores.
+)
+rem copia o programa pronto para a pasta principal (uso direto); se estiver aberto, a copia dos arquivos em uso e ignorada
+xcopy /y /e /q "%OUT%\*" "." >nul 2>&1
+echo Compilado em %OUT% e copiado para a pasta principal
+:fim
+if /i not "%~1"=="nopause" pause

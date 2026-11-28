@@ -1,0 +1,789 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Management;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace PCMonitor
+{
+    // ══════════════════════════════════════════════════════════════════════════
+    //  Checagens de hardware para a Checagem de saude: monitor, RAM, driver, discos e bateria
+    // ══════════════════════════════════════════════════════════════════════════
+    public class HRow { public int Status; public string Title = "", Detail = "", Button = ""; public Action Fix; }   // Status: 0 ok, 1 atencao, 2 info
+
+    public static class DisplayInfo
+    {
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+        struct DEVMODE
+        {
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmDeviceName;
+            public ushort dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra; public uint dmFields;
+            public int dmPositionX, dmPositionY; public uint dmDisplayOrientation, dmDisplayFixedOutput;
+            public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string dmFormName;
+            public ushort dmLogPixels; public uint dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency, dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight;
+        }
+        [DllImport("user32.dll", CharSet = CharSet.Ansi)] static extern bool EnumDisplaySettings(string dev, int mode, ref DEVMODE dm);
+
+        // Taxa atual e a maior que o monitor aceita na resolucao atual (monitor principal)
+        public static bool Read(out int cur, out int max, out int w, out int h)
+        {
+            cur = max = w = h = 0;
+            try
+            {
+                DEVMODE d = new DEVMODE(); d.dmSize = (ushort)Marshal.SizeOf(typeof(DEVMODE));
+                if (!EnumDisplaySettings(null, -1, ref d)) return false;
+                cur = (int)d.dmDisplayFrequency; w = (int)d.dmPelsWidth; h = (int)d.dmPelsHeight; max = cur;
+                for (int i = 0; i < 400; i++)
+                {
+                    DEVMODE m = new DEVMODE(); m.dmSize = (ushort)Marshal.SizeOf(typeof(DEVMODE));
+                    if (!EnumDisplaySettings(null, i, ref m)) break;
+                    if (m.dmPelsWidth == d.dmPelsWidth && m.dmPelsHeight == d.dmPelsHeight && (int)m.dmDisplayFrequency > max) max = (int)m.dmDisplayFrequency;
+                }
+                return cur > 0;
+            }
+            catch { return false; }
+        }
+
+        public static HRow Row()
+        {
+            int cur, max, w, h; if (!Read(out cur, out max, out w, out h)) return null;
+            HRow r = new HRow(); r.Title = string.Format(Lang.T("Taxa de atualiza\u00E7\u00E3o do monitor: {0} Hz"), cur);
+            bool low = max >= cur + 20 && max * 10 >= cur * 13;
+            r.Status = low ? 1 : 0;
+            r.Detail = low ? string.Format(Lang.T("O monitor aceita at\u00E9 {0} Hz nesta resolu\u00E7\u00E3o ({1}x{2}), mas est\u00E1 em {3} Hz. Com {0} Hz o jogo fica bem mais fluido."), max, w, h, cur)
+                           : string.Format(Lang.T("{0}x{1} a {2} Hz, o m\u00E1ximo que o monitor aceita."), w, h, cur);
+            if (low) { r.Button = Lang.T("Abrir configura\u00E7\u00F5es de tela"); r.Fix = delegate { try { Process.Start("ms-settings:display-advanced"); } catch { } }; }
+            return r;
+        }
+    }
+
+    public static class HwChecks
+    {
+        static string driverShort;
+
+        static ManagementObject FirstGpu()
+        {
+            // a placa dedicada vale mais que os graficos integrados (ex.: "AMD Radeon(TM) Graphics" do processador)
+            ManagementObject best = null; int bestScore = -1;
+            using (ManagementObjectSearcher s = new ManagementObjectSearcher("SELECT Name, DriverVersion, DriverDate FROM Win32_VideoController"))
+                foreach (ManagementObject o in s.Get())
+                {
+                    string n = Convert.ToString(o["Name"]); if (n == null || n.IndexOf("Basic", StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("Remote", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                    int score = 1;
+                    if (n.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("Arc", StringComparison.OrdinalIgnoreCase) >= 0) score = 3;
+                    else if (n.IndexOf("Radeon", StringComparison.OrdinalIgnoreCase) >= 0 && !n.Trim().EndsWith("Graphics", StringComparison.OrdinalIgnoreCase)) score = 3;
+                    else if (n.IndexOf("Radeon", StringComparison.OrdinalIgnoreCase) >= 0 || n.IndexOf("Intel", StringComparison.OrdinalIgnoreCase) >= 0) score = 2;
+                    if (score > bestScore) { bestScore = score; best = o; }
+                }
+            return best;
+        }
+
+        // NVIDIA grava 32.0.15.6094 mas o numero que o usuario conhece e 560.94
+        public static string FriendlyDriver(string name, string v)
+        {
+            if (string.IsNullOrEmpty(v)) return "";
+            if (name != null && name.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                string d = v.Replace(".", ""); if (d.Length >= 5) { string t = d.Substring(d.Length - 5); return t.Substring(0, 3) + "." + t.Substring(3); }
+            }
+            return v;
+        }
+
+        // Versao do driver da placa de video (usada para ligar o FPS das partidas ao driver)
+        public static string DriverShort()
+        {
+            if (driverShort != null) return driverShort;
+            try { using (ManagementObject o = FirstGpu()) driverShort = o == null ? "" : FriendlyDriver(Convert.ToString(o["Name"]), Convert.ToString(o["DriverVersion"])); }
+            catch { driverShort = ""; }
+            return driverShort;
+        }
+
+        static HRow DriverRow()
+        {
+            try
+            {
+                using (ManagementObject o = FirstGpu())
+                {
+                    if (o == null) return null;
+                    string name = Convert.ToString(o["Name"]), ver = FriendlyDriver(name, Convert.ToString(o["DriverVersion"]));
+                    DateTime dt = DateTime.MinValue; try { dt = ManagementDateTimeConverter.ToDateTime(Convert.ToString(o["DriverDate"])); } catch { }
+                    int days = dt > DateTime.MinValue ? (int)(DateTime.Now - dt).TotalDays : -1;
+                    HRow r = new HRow(); r.Title = string.Format(Lang.T("Driver da placa de v\u00EDdeo: {0}"), ver);
+                    bool old = days > 200; r.Status = old ? 1 : 0;
+                    r.Detail = days < 0 ? name : (old ? string.Format(Lang.T("{0}: driver de {1} (h\u00E1 {2} meses). Drivers novos costumam trazer ganhos e corre\u00E7\u00F5es para jogos recentes."), name, dt.ToString("dd/MM/yyyy"), days / 30)
+                                                       : string.Format(Lang.T("{0}: driver de {1}, recente."), name, dt.ToString("dd/MM/yyyy")));
+                    string url = name.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0 ? "https://www.nvidia.com/Download/index.aspx" : (name.IndexOf("Radeon", StringComparison.OrdinalIgnoreCase) >= 0 || name.IndexOf("AMD", StringComparison.OrdinalIgnoreCase) >= 0 ? "https://www.amd.com/en/support" : "https://www.intel.com/content/www/us/en/download-center/home.html");
+                    r.Button = Lang.T("Ver drivers"); r.Fix = delegate { try { Process.Start(url); } catch { } };
+                    return r;
+                }
+            }
+            catch { return null; }
+        }
+
+        static HRow RamRow()
+        {
+            try
+            {
+                int n = 0, rated = 0, cfg = 0; long total = 0;
+                using (ManagementObjectSearcher s = new ManagementObjectSearcher("SELECT Speed, ConfiguredClockSpeed, Capacity FROM Win32_PhysicalMemory"))
+                    foreach (ManagementObject o in s.Get())
+                    {
+                        n++; try { rated = Math.Max(rated, Convert.ToInt32(o["Speed"])); } catch { } try { int c = Convert.ToInt32(o["ConfiguredClockSpeed"]); if (cfg == 0 || c < cfg) cfg = c; } catch { }
+                        try { total += Convert.ToInt64(o["Capacity"]); } catch { }
+                    }
+                if (n == 0 || cfg == 0) return null;
+                HRow r = new HRow(); r.Title = string.Format(Lang.T("Velocidade da mem\u00F3ria RAM: {0} MHz"), cfg);
+                bool slow = rated > 0 && cfg * 100 < rated * 85, single = n == 1 && total >= 8L * 1073741824;
+                r.Status = (slow || single) ? 1 : 0;
+                string d = slow ? string.Format(Lang.T("Os pentes suportam {0} MHz, mas rodam a {1} MHz. Ative o XMP/EXPO na BIOS para usar a velocidade completa."), rated, cfg) : string.Format(Lang.T("{0} pente(s), rodando na velocidade esperada."), n);
+                if (single) d += " " + Lang.T("Com um s\u00F3 pente a mem\u00F3ria trabalha em canal \u00FAnico; dois pentes (dual channel) costumam dar mais FPS.");
+                r.Detail = d;
+                return r;
+            }
+            catch { return null; }
+        }
+
+        static List<HRow> DiskRows()
+        {
+            List<HRow> l = new List<HRow>();
+            try
+            {
+                ManagementScope sc = new ManagementScope(@"\\.\root\Microsoft\Windows\Storage"); sc.Connect();
+                using (ManagementObjectSearcher s = new ManagementObjectSearcher(sc, new ObjectQuery("SELECT * FROM MSFT_PhysicalDisk")))
+                    foreach (ManagementObject d in s.Get())
+                    {
+                        string name = Convert.ToString(d["FriendlyName"]); int media = 0, health = 5; long size = 0;
+                        try { media = Convert.ToInt32(d["MediaType"]); } catch { } try { health = Convert.ToInt32(d["HealthStatus"]); } catch { } try { size = Convert.ToInt64(d["Size"]); } catch { }
+                        int wear = -1, temp = -1; long hours = -1;
+                        try
+                        {
+                            foreach (ManagementObject rc in d.GetRelated("MSFT_StorageReliabilityCounter"))
+                            {
+                                try { if (rc["Wear"] != null) wear = Convert.ToInt32(rc["Wear"]); } catch { }
+                                try { if (rc["Temperature"] != null) temp = Convert.ToInt32(rc["Temperature"]); } catch { }
+                                try { if (rc["PowerOnHours"] != null) hours = Convert.ToInt64(rc["PowerOnHours"]); } catch { }
+                            }
+                        }
+                        catch { }
+                        string type = media == 3 ? "HDD" : (media == 4 ? "SSD" : "");
+                        HRow r = new HRow(); r.Title = string.Format(Lang.T("Disco: {0}"), name + (type.Length > 0 ? " (" + type + ")" : "") + (size > 0 ? ", " + (size / 1000000000L) + " GB" : ""));
+                        bool bad = (health != 0 && health != 5) || wear >= 80 || temp >= 70; r.Status = bad ? 1 : 0;
+                        List<string> p = new List<string>(); p.Add(health == 0 ? Lang.T("sa\u00FAde OK") : (health == 5 ? Lang.T("sa\u00FAde n\u00E3o informada") : Lang.T("o Windows reporta problema de sa\u00FAde")));
+                        if (wear >= 0) p.Add(string.Format(Lang.T("desgaste {0}%"), wear)); if (temp > 0) p.Add(temp + " \u00B0C"); if (hours > 0) p.Add(string.Format(Lang.T("{0} h ligado"), hours));
+                        r.Detail = string.Join(" \u00B7 ", p.ToArray()) + (bad ? ". " + Lang.T("Fa\u00E7a backup dos arquivos importantes e acompanhe este disco.") : "");
+                        l.Add(r);
+                    }
+            }
+            catch { }
+            return l;
+        }
+
+        // Bateria (notebook): carga, se esta no carregador e o desgaste
+        public static bool HasBattery { get { try { return SystemInformation.PowerStatus.BatteryChargeStatus != BatteryChargeStatus.NoSystemBattery && SystemInformation.PowerStatus.BatteryChargeStatus != BatteryChargeStatus.Unknown; } catch { return false; } } }
+        public static bool OnBattery { get { try { return HasBattery && SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Offline; } catch { return false; } } }
+
+        static HRow BatteryRow()
+        {
+            if (!HasBattery) return null;
+            int wear = -1;
+            try
+            {
+                ManagementScope sc = new ManagementScope(@"\\.\root\WMI"); sc.Connect(); long design = 0, full = 0;
+                using (ManagementObjectSearcher s = new ManagementObjectSearcher(sc, new ObjectQuery("SELECT DesignedCapacity FROM BatteryStaticData"))) foreach (ManagementObject o in s.Get()) { design = Convert.ToInt64(o["DesignedCapacity"]); break; }
+                using (ManagementObjectSearcher s = new ManagementObjectSearcher(sc, new ObjectQuery("SELECT FullChargedCapacity FROM BatteryFullChargedCapacity"))) foreach (ManagementObject o in s.Get()) { full = Convert.ToInt64(o["FullChargedCapacity"]); break; }
+                if (design > 0 && full > 0) wear = Math.Max(0, 100 - (int)(full * 100 / design));
+            }
+            catch { }
+            PowerStatus ps = SystemInformation.PowerStatus;
+            HRow r = new HRow(); r.Title = Lang.T("Bateria do notebook"); r.Status = wear >= 40 ? 1 : 0;
+            r.Detail = string.Format(Lang.T("Carga {0}%, {1}."), (int)(ps.BatteryLifePercent * 100), ps.PowerLineStatus == PowerLineStatus.Online ? Lang.T("no carregador") : Lang.T("na bateria (o desempenho em jogos cai fora do carregador)"))
+                     + (wear >= 0 ? " " + string.Format(Lang.T("Desgaste da bateria: {0}%."), wear) : "");
+            return r;
+        }
+
+        // Todas as linhas de hardware (lento: consultas WMI; chamar fora da tela)
+        public static List<HRow> Rows()
+        {
+            List<HRow> l = new List<HRow>();
+            HRow r;
+            r = DisplayInfo.Row(); if (r != null) l.Add(r);
+            r = RamRow(); if (r != null) l.Add(r);
+            r = DriverRow(); if (r != null) l.Add(r);
+            l.AddRange(DiskRows());
+            r = BatteryRow(); if (r != null) l.Add(r);
+            return l;
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    //  Regressao de driver: o FPS de um jogo caiu depois que o driver da placa de video mudou
+    // ══════════════════════════════════════════════════════════════════════════
+    public static class DriverWatch
+    {
+        public static List<string> Analyze(List<SessionInfo> all)
+        {
+            List<string> res = new List<string>();
+            Dictionary<string, List<SessionInfo>> by = new Dictionary<string, List<SessionInfo>>();
+            foreach (SessionInfo s in all) { if (string.IsNullOrEmpty(s.Driver)) continue; List<SessionInfo> l; string k = s.Name.ToLowerInvariant(); if (!by.TryGetValue(k, out l)) { l = new List<SessionInfo>(); by[k] = l; } l.Add(s); }
+            foreach (KeyValuePair<string, List<SessionInfo>> kv in by)
+            {
+                List<SessionInfo> l = kv.Value; l.Sort(delegate(SessionInfo a, SessionInfo b) { return a.Start.CompareTo(b.Start); });
+                List<List<SessionInfo>> seg = new List<List<SessionInfo>>();
+                foreach (SessionInfo s in l) { if (seg.Count == 0 || seg[seg.Count - 1][0].Driver != s.Driver) seg.Add(new List<SessionInfo>()); seg[seg.Count - 1].Add(s); }
+                for (int i = 1; i < seg.Count; i++)
+                {
+                    List<SessionInfo> a = seg[i - 1], b = seg[i]; if (a.Count < 2 || b.Count < 2) continue;
+                    double fa = Avg(a), fb = Avg(b); if (fa <= 0) continue; double drop = (fa - fb) * 100 / fa;
+                    if (drop >= 7) res.Add(string.Format(Lang.T("Em {0}, o FPS m\u00E9dio caiu {1}% depois que o driver da placa de v\u00EDdeo mudou de {2} para {3} ({4} \u2192 {5} FPS). Se come\u00E7ou a travar, vale voltar ao driver anterior."), kv.Key, ((int)drop).ToString(), a[0].Driver, b[0].Driver, ((int)fa).ToString(), ((int)fb).ToString()));
+                }
+            }
+            return res;
+        }
+        static double Avg(List<SessionInfo> l) { double s = 0, w = 0; foreach (SessionInfo x in l) { s += (double)x.AvgFps * x.Seconds; w += x.Seconds; } return w > 0 ? s / w : 0; }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    //  Tendencia por jogo: recordes e FPS ao longo das semanas
+    // ══════════════════════════════════════════════════════════════════════════
+    public class TrendChart : Control
+    {
+        public List<SessionInfo> Data = new List<SessionInfo>();
+        public TrendChart() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true); }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics; g.Clear(Theme.Input); g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using (Pen p = new Pen(Theme.Line2)) g.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
+            using (Font f = new Font("Segoe UI", 7.5f))
+            {
+                if (Data.Count < 2) { TextRenderer.DrawText(g, Lang.T("S\u00F3 h\u00E1 uma partida deste jogo: o gr\u00E1fico aparece com duas ou mais."), f, new Rectangle(0, 0, Width, Height), Theme.Dim, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter); return; }
+                int top = 22, bot = Height - 22, n = Data.Count; int max = 10; foreach (SessionInfo s in Data) if (s.AvgFps > max) max = s.AvgFps; max = (int)(max * 1.15) + 1;
+                TextRenderer.DrawText(g, Lang.T("FPS m\u00E9dio por partida (verde = com Modo Gamer, ciano = sem)") + "  \u00B7  " + max + " FPS", f, new Point(6, 4), Theme.Dim, TextFormatFlags.NoPadding);
+                PointF prev = PointF.Empty;
+                for (int i = 0; i < n; i++)
+                {
+                    SessionInfo s = Data[i]; float x = 14 + (Width - 28) * (float)i / Math.Max(1, n - 1), y = bot - (float)s.AvgFps / max * (bot - top); PointF pt = new PointF(x, y);
+                    if (i > 0) using (Pen pn = new Pen(Theme.Line2, 1.4f)) g.DrawLine(pn, prev, pt);
+                    using (SolidBrush b = new SolidBrush(s.GameMode ? Theme.Lime : Theme.Accent2)) g.FillEllipse(b, x - 3.5f, y - 3.5f, 7, 7);
+                    prev = pt;
+                }
+                TextRenderer.DrawText(g, Data[0].Start.ToString("dd/MM"), f, new Point(6, Height - 16), Theme.Dim, TextFormatFlags.NoPadding);
+                TextRenderer.DrawText(g, Data[n - 1].Start.ToString("dd/MM"), f, new Point(Width - 40, Height - 16), Theme.Dim, TextFormatFlags.NoPadding);
+            }
+        }
+    }
+
+    public static class TrendData
+    {
+        public static List<string> Text(List<SessionInfo> l)   // l = partidas de UM jogo, em qualquer ordem
+        {
+            List<string> r = new List<string>(); if (l.Count == 0) return r;
+            List<SessionInfo> s = new List<SessionInfo>(l); s.Sort(delegate(SessionInfo a, SessionInfo b) { return a.Start.CompareTo(b.Start); });
+            SessionInfo best = s[0], bestLow = s[0]; int total = 0;
+            foreach (SessionInfo x in s) { if (x.AvgFps > best.AvgFps) best = x; if (x.P1Fps > bestLow.P1Fps) bestLow = x; total += x.Seconds; }
+            r.Add(string.Format(Lang.T("{0} partidas, {1} jogados no total."), s.Count, total >= 3600 ? (total / 3600.0).ToString("0.#") + " h" : (total / 60) + " min"));
+            r.Add(string.Format(Lang.T("Melhor FPS m\u00E9dio: {0} (em {1})."), best.AvgFps, best.Start.ToString("dd/MM/yyyy")));
+            r.Add(string.Format(Lang.T("Melhor 1% low: {0} (em {1})."), bestLow.P1Fps, bestLow.Start.ToString("dd/MM/yyyy")));
+            if (s.Count >= 6)
+            {
+                int k = Math.Max(2, s.Count / 3); double a = 0, b = 0;
+                for (int i = 0; i < k; i++) { a += s[i].AvgFps; b += s[s.Count - 1 - i].AvgFps; }
+                a /= k; b /= k; double d = a > 0 ? (b - a) * 100 / a : 0;
+                if (Math.Abs(d) < 3) r.Add(Lang.T("Tend\u00EAncia: o FPS est\u00E1 est\u00E1vel desde as primeiras partidas."));
+                else r.Add(d > 0 ? string.Format(Lang.T("Tend\u00EAncia: o FPS m\u00E9dio das partidas recentes est\u00E1 {0}% maior que o das primeiras."), ((int)d).ToString()) : string.Format(Lang.T("Tend\u00EAncia: o FPS m\u00E9dio das partidas recentes est\u00E1 {0}% menor que o das primeiras."), ((int)(-d)).ToString()));
+            }
+            return r;
+        }
+    }
+
+    public class TrendForm : Form
+    {
+        ComboBox game; TrendChart chart; TextBox text; Dictionary<string, List<SessionInfo>> by = new Dictionary<string, List<SessionInfo>>();
+
+        public TrendForm()
+        {
+            Text = Lang.T("Tend\u00EAncia por jogo"); StartPosition = FormStartPosition.CenterScreen; TopMost = true; ShowInTaskbar = false;
+            Font = new Font("Segoe UI", 9); ClientSize = new Size(680, 520); MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
+            Label l = new Label(); l.Text = Lang.T("Jogo:"); l.SetBounds(10, 14, 50, 20); Controls.Add(l);
+            game = new ComboBox(); game.DropDownStyle = ComboBoxStyle.DropDownList; game.SetBounds(60, 11, 260, 24); game.SelectedIndexChanged += delegate { Fill(); }; Controls.Add(game);
+            chart = new TrendChart(); chart.SetBounds(10, 46, 660, 230); Controls.Add(chart);
+            text = new TextBox(); text.Multiline = true; text.ReadOnly = true; text.ScrollBars = ScrollBars.Vertical; text.SetBounds(10, 286, 660, 180); Controls.Add(text);
+            Button close = new GamerButton(); close.Text = Lang.T("Fechar"); close.SetBounds(570, 476, 100, 34); close.Click += delegate { Close(); }; Controls.Add(close);
+            Theme.Apply(this);
+            foreach (SessionInfo s in SessionStore.Load()) { List<SessionInfo> x; string k = s.Name.ToLowerInvariant(); if (!by.TryGetValue(k, out x)) { x = new List<SessionInfo>(); by[k] = x; } x.Add(s); }
+            List<string> names = new List<string>(by.Keys); names.Sort(delegate(string a, string b) { return by[b].Count.CompareTo(by[a].Count); });
+            foreach (string n in names) game.Items.Add(n);
+            if (game.Items.Count > 0) game.SelectedIndex = 0; else text.Text = Lang.T("Ainda n\u00E3o h\u00E1 partidas gravadas.");
+        }
+
+        void Fill()
+        {
+            string k = game.SelectedItem as string; if (k == null) return;
+            List<SessionInfo> l = new List<SessionInfo>(by[k]); l.Sort(delegate(SessionInfo a, SessionInfo b) { return a.Start.CompareTo(b.Start); });
+            chart.Data = l; chart.Invalidate();
+            text.Text = string.Join("\r\n\r\n", TrendData.Text(l).ConvertAll<string>(delegate(string s) { return "\u2022 " + s; }).ToArray());
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    //  Diagnostico do Wi-Fi: canal, banda e redes vizinhas (netsh wlan)
+    // ══════════════════════════════════════════════════════════════════════════
+    public static class WifiScan
+    {
+        static string Run(string args)
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("netsh", args); psi.UseShellExecute = false; psi.CreateNoWindow = true; psi.RedirectStandardOutput = true;
+                using (Process p = Process.Start(psi)) { string o = p.StandardOutput.ReadToEnd(); p.WaitForExit(10000); return o; }
+            }
+            catch { return ""; }
+        }
+        public static string Interfaces() { return Run("wlan show interfaces"); }
+        public static string Networks() { return Run("wlan show networks mode=bssid"); }
+
+        class Ap { public string Ssid = ""; public int Channel, Signal; }
+
+        static List<Ap> ParseNetworks(string text)
+        {
+            List<Ap> l = new List<Ap>(); string ssid = ""; int sig = -1;
+            foreach (string line in text.Replace("\r", "").Split('\n'))
+            {
+                Match m = Regex.Match(line, @"^\s*SSID\s+\d+\s*:\s*(.*)$"); if (m.Success) { ssid = m.Groups[1].Value.Trim(); continue; }
+                m = Regex.Match(line, @"^\s*(Signal|Sinal)\s*:\s*(\d+)\s*%"); if (m.Success) { sig = int.Parse(m.Groups[2].Value); continue; }
+                m = Regex.Match(line, @"^\s*(Channel|Canal)\s*:\s*(\d+)"); if (m.Success) { Ap a = new Ap(); a.Ssid = ssid; a.Channel = int.Parse(m.Groups[2].Value); a.Signal = Math.Max(0, sig); l.Add(a); sig = -1; }
+            }
+            return l;
+        }
+
+        // Interpreta as duas saidas do netsh e devolve frases de diagnostico (vazio se nao for Wi-Fi)
+        public static List<string> Analyze(string ifaceText, string netText)
+        {
+            List<string> r = new List<string>(); string mySsid = ""; int myCh = 0, mySig = -1;
+            foreach (string line in ifaceText.Replace("\r", "").Split('\n'))
+            {
+                Match m = Regex.Match(line, @"^\s*SSID\s*:\s*(.+)$"); if (m.Success && mySsid.Length == 0) mySsid = m.Groups[1].Value.Trim();
+                m = Regex.Match(line, @"^\s*(Channel|Canal)\s*:\s*(\d+)"); if (m.Success && myCh == 0) myCh = int.Parse(m.Groups[2].Value);
+                m = Regex.Match(line, @"^\s*(Signal|Sinal)\s*:\s*(\d+)\s*%"); if (m.Success && mySig < 0) mySig = int.Parse(m.Groups[2].Value);
+            }
+            if (myCh == 0) return r;
+            List<Ap> others = new List<Ap>(); foreach (Ap a in ParseNetworks(netText)) if (!string.Equals(a.Ssid, mySsid, StringComparison.OrdinalIgnoreCase) && a.Signal >= 25) others.Add(a);
+            if (myCh <= 14)
+            {
+                Func<int, double> score = delegate(int ch) { double s = 0; foreach (Ap a in others) if (a.Channel <= 14 && Math.Abs(a.Channel - ch) <= 4) s += a.Signal / 100.0 * (a.Channel == ch ? 1.0 : 0.6); return s; };
+                int near = 0; foreach (Ap a in others) if (a.Channel <= 14 && Math.Abs(a.Channel - myCh) <= 4) near++;
+                r.Add(string.Format(Lang.T("Seu Wi-Fi é de 2,4 GHz (canal {0}) e há {1} rede(s) vizinha(s) no mesmo canal ou em canais que se sobrepõem."), myCh, near));
+                int best = 1; foreach (int c in new int[] { 1, 6, 11 }) if (score(c) < score(best)) best = c;
+                if (best != myCh && score(best) < score(myCh) * 0.7) r.Add(string.Format(Lang.T("O canal {0} está menos congestionado: troque o canal do roteador para ele (na página de configuração do roteador)."), best));
+                r.Add(Lang.T("Se o roteador tiver banda de 5 GHz, use-a para jogar: ela é bem menos congestionada e tem menos variação."));
+            }
+            else
+            {
+                int same = 0; foreach (Ap a in others) if (a.Channel == myCh) same++;
+                r.Add(string.Format(Lang.T("Seu Wi-Fi é de 5 GHz (canal {0}), uma boa escolha para jogar."), myCh) + (same >= 3 ? " " + string.Format(Lang.T("Mesmo assim há {0} redes no mesmo canal."), same) : ""));
+            }
+            if (mySig >= 0 && mySig < 60) r.Add(string.Format(Lang.T("O sinal está fraco ({0}%): aproxime-se do roteador ou use um cabo de rede."), mySig));
+            return r;
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    //  Painel no celular: pagina simples servida na rede local, protegida por uma chave
+    // ══════════════════════════════════════════════════════════════════════════
+    public static class PhoneServer
+    {
+        public const int Port = 8765; public static string TestPrefix;   // so para testes (sem administrador)
+        static HttpListener l; static Sampler m; public static string LastError = ""; static bool has443;
+        public static bool Running { get { return l != null && l.IsListening; } }
+        public static string FirewallNote = "";   // vazio = porta liberada no firewall; senao, o motivo de nao ter dado certo
+        const string RuleName = "BMonitor HUD - painel no celular";
+
+        // O HttpListener usa o http.sys, entao o Windows NAO pergunta sobre o firewall: sem uma regra, o celular nunca consegue conectar
+        // (principalmente em redes marcadas como "Publica"). A regra libera so a porta do painel, so para a rede local, e some ao desligar o painel.
+        static bool Netsh(string args)
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("netsh", args); psi.UseShellExecute = false; psi.CreateNoWindow = true; psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
+                using (Process p = Process.Start(psi)) { p.StandardOutput.ReadToEnd(); if (!p.WaitForExit(10000)) { try { p.Kill(); } catch { } return false; } return p.ExitCode == 0; }
+            }
+            catch { return false; }
+        }
+        static void OpenFirewall()
+        {
+            if (TestPrefix != null) return;
+            Netsh("advfirewall firewall delete rule name=\"" + RuleName + "\"");
+            bool ok = Netsh("advfirewall firewall add rule name=\"" + RuleName + "\" dir=in action=allow protocol=TCP localport=" + Port + (has443 ? ",443" : "") + " remoteip=LocalSubnet profile=any");
+            FirewallNote = ok ? "" : Lang.T("N\u00E3o consegui liberar a porta no firewall do Windows. Libere a porta TCP 8765 para a rede local, ou o celular n\u00E3o conecta.");
+            Log.Write("Painel no celular: firewall " + (ok ? "liberado (porta " + Port + (has443 ? " e 443" : "") + ", so rede local)" : "FALHOU"));
+        }
+        static void CloseFirewall() { if (TestPrefix != null) return; Netsh("advfirewall firewall delete rule name=\"" + RuleName + "\""); }
+
+        public static bool Start(Sampler s)
+        {
+            try
+            {
+                Stop(); m = s; GameAnalyzer.SessionEnded -= OnSessionEnded; GameAnalyzer.SessionEnded += OnSessionEnded; if (lastSession == null) LoadLastSession();
+                l = new HttpListener(); l.Prefixes.Add(TestPrefix ?? ("http://+:" + Port + "/")); l.Start(); LastError = "";
+                if (TestPrefix == null) StartRefuse443();
+                OpenFirewall();
+                Thread th = new Thread(Loop); th.IsBackground = true; th.Start();
+                return true;
+            }
+            catch (Exception ex) { LastError = ex.Message; l = null; Log.Write("Painel no celular: " + ex.Message); return false; }
+        }
+
+        // O Safari do iPhone tenta HTTPS antes de HTTP. Como o painel e HTTP, essa tentativa so falhava depois de ~12 s de espera (tempo esgotado).
+        // Atender a porta 443 so para recusar a conexao na hora faz o Safari desistir do HTTPS logo e cair no HTTP. Cada tentativa fica no log.
+        static System.Net.Sockets.TcpListener t443;
+        static void StartRefuse443()
+        {
+            has443 = false;
+            try
+            {
+                System.Net.Sockets.TcpListener tl = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Any, 443); tl.Start(); t443 = tl; has443 = true;
+                Thread th = new Thread(delegate()
+                {
+                    while (true)
+                    {
+                        System.Net.Sockets.TcpClient cl;
+                        try { cl = tl.AcceptTcpClient(); } catch { break; }
+                        try { Log.Write("Painel: tentativa HTTPS na porta 443 de " + cl.Client.RemoteEndPoint + " (recusada de proposito)"); cl.Client.LingerState = new System.Net.Sockets.LingerOption(true, 0); cl.Close(); } catch { }
+                    }
+                });
+                th.IsBackground = true; th.Start();
+            }
+            catch (Exception ex) { Log.Write("Painel: nao consegui atender a porta 443 (" + ex.Message + ")"); }
+        }
+
+        public static void Stop() { bool was = l != null; try { if (t443 != null) t443.Stop(); } catch { } t443 = null; try { if (l != null) { l.Stop(); l.Close(); } } catch { } l = null; if (was) CloseFirewall(); }
+
+        static void Loop()
+        {
+            while (true)
+            {
+                HttpListener cur = l; if (cur == null || !cur.IsListening) break;
+                HttpListenerContext c;
+                try { c = cur.GetContext(); } catch { break; }
+                // cada pedido em sua propria tarefa: um pedido lento (ex.: lista de programas, celular com Wi-Fi dormindo) nao trava os outros
+                HttpListenerContext cc = c;
+                ThreadPool.QueueUserWorkItem(delegate { try { Handle(cc); } catch { try { cc.Response.Abort(); } catch { } } });
+            }
+        }
+
+        static void Send(HttpListenerContext c, int code, string type, string body)
+        {
+            byte[] b = Encoding.UTF8.GetBytes(body); c.Response.StatusCode = code; c.Response.ContentType = type + "; charset=utf-8"; c.Response.ContentLength64 = b.Length;
+            c.Response.Headers["Cache-Control"] = "no-store"; c.Response.OutputStream.Write(b, 0, b.Length); c.Response.OutputStream.Close();
+        }
+
+        static string J(double v) { return v.ToString("0.#", CultureInfo.InvariantCulture); }
+
+        // Texto seguro para dentro de uma string JSON (e JS)
+        static string Esc(string t)
+        {
+            if (t == null) return "";
+            StringBuilder b = new StringBuilder();
+            foreach (char ch in t) { if (ch == '\\' || ch == '"') b.Append('\\').Append(ch); else if (ch < ' ') b.Append(' '); else b.Append(ch); }
+            return b.ToString();
+        }
+        static string JsEsc(string t) { return Esc(t).Replace("'", "\\'"); }   // para dentro de aspas simples em JavaScript
+        static string Hex(Color c) { return "#" + c.R.ToString("x2") + c.G.ToString("x2") + c.B.ToString("x2"); }
+
+        // Frase curta sobre o que esta limitando o PC agora
+        static string Verdict(Limit l)
+        {
+            switch (l)
+            {
+                case Limit.Cpu: return Lang.T("O limite agora é a CPU; a placa de vídeo está sobrando.");
+                case Limit.Gpu: return Lang.T("O limite agora é a placa de vídeo (GPU), normal em jogos pesados.");
+                case Limit.Ram: return Lang.T("A memória RAM está quase cheia.");
+                case Limit.Vram: return Lang.T("A memória de vídeo está cheia.");
+                case Limit.Temp: return Lang.T("A temperatura está no limite e o PC pode reduzir o desempenho.");
+                case Limit.Cap: return Lang.T("O FPS está preso num limite (V-Sync ou limitador do jogo).");
+                default: return Lang.T("Nada está no limite: desempenho equilibrado.");
+            }
+        }
+
+        static SessionInfo lastSession;
+        static void OnSessionEnded(SessionInfo i) { lastSession = i; }
+        static void LoadLastSession()
+        {
+            try
+            {
+                SessionInfo best = null;
+                foreach (SessionInfo i in SessionStore.Load()) if (best == null || i.Start > best.Start) best = i;
+                if (best != null && (DateTime.Now - best.Start).TotalHours < 12) lastSession = best;
+            }
+            catch { }
+        }
+
+        public static Func<string, bool> OnAction;   // botoes do celular (ligar o Modo Gamer, limpar a RAM, barra compacta); definido pelo HUD
+
+        public static string Json(Sampler s, int lv)
+        {
+            string game = s.GameName ?? ""; if (game.Length > 24) game = game.Substring(0, 24);
+            Limit cur = GameAnalyzer.Active ? GameAnalyzer.Current : Limit.None;
+            Color[] c = AppSettings.Colors;
+            StringBuilder b = new StringBuilder();
+            b.Append("{\"fps\":").Append(s.Fps).Append(",\"cpu\":").Append((int)s.CpuTotal).Append(",\"cpuT\":").Append(s.CpuTemp).Append(",\"gpu\":").Append(s.GpuUsage).Append(",\"gpuT\":").Append(s.GpuTemp)
+             .Append(",\"ram\":").Append((int)s.RamPercent).Append(",\"ping\":").Append(s.PingMs)
+             .Append(",\"vram\":\"").Append(s.GpuMemTotalMB >= 1024 && s.GpuMemUsedMB >= 0 ? J(s.GpuMemUsedMB / 1024.0) + "/" + J(s.GpuMemTotalMB / 1024.0) + " GB" : "").Append("\"")
+             .Append(",\"vramP\":").Append(s.GpuMemTotalMB >= 1024 && s.GpuMemUsedMB >= 0 ? ((int)(s.GpuMemUsedMB * 100.0 / s.GpuMemTotalMB)).ToString() : "-1")
+             .Append(",\"limit\":\"").Append(GameAnalyzer.Active ? LimitText.Short(cur) : "").Append("\",\"lc\":").Append((int)cur).Append(",\"act\":").Append(GameAnalyzer.Active ? 1 : 0)
+             .Append(",\"gm\":").Append(GameMode.On ? 1 : 0).Append(",\"game\":\"").Append(Esc(game)).Append("\"")
+             .Append(",\"vd\":\"").Append(GameAnalyzer.Active ? Esc(Verdict(cur)) : "").Append("\",\"title\":\"").Append(Esc(AppSettings.HudTitle)).Append("\"")
+             .Append(",\"th\":{\"lo\":\"").Append(Hex(c[0])).Append("\",\"mid\":\"").Append(Hex(c[1])).Append("\",\"hi\":\"").Append(Hex(c[2])).Append("\",\"cr\":\"").Append(Hex(c[3])).Append("\",\"lb\":\"").Append(Hex(c[4])).Append("\",\"bg\":\"").Append(Hex(c[6])).Append("\"}");
+            SessionInfo ls = lastSession;
+            if (ls != null) b.Append(",\"ls\":{\"n\":\"").Append(Esc(ls.Name.Length > 24 ? ls.Name.Substring(0, 24) : ls.Name)).Append("\",\"avg\":").Append(ls.AvgFps).Append(",\"p1\":").Append(ls.P1Fps).Append(",\"st\":").Append(ls.Stutters)
+             .Append(",\"ct\":").Append(ls.MaxCpuTemp).Append(",\"gt\":").Append(ls.MaxGpuTemp).Append(",\"lim\":\"").Append(Esc(LimitText.Long(ls.Main))).Append("\"}");
+            b.Append(",\"lv\":").Append(lv).Append(",\"rc\":").Append(AppSettings.RemoteOn ? 1 : 0);
+            if (lv >= 1 && ObsConfig.Enabled) b.Append(",\"ob\":").Append(ObsProto.StateJson(ObsClient.Snapshot(), Desk.WatchedMics()));
+            if (lv >= 1) { string au = SysVol.Json(); if (au != null) b.Append(",\"au\":").Append(au); }
+            if (lv >= 1) { bool nd, nm; Desk.AudioNeeds(out nd, out nm); if (nd || nm) b.Append(AppAudio.Json(nd, nm)); }   // Discord e microfone (so se a Mesa tem esses botoes)   // volume, mudo e nivel de som (widgets animados da Mesa)
+            return b.Append("}").ToString();
+        }
+
+        // o app na tela inicial tem armazenamento separado do navegador: o token do aparelho pareado vai junto no endereco do atalho
+        static string StartTk(string t) { return t != null && System.Text.RegularExpressions.Regex.IsMatch(t, "^[0-9a-fA-F]{16,128}$") ? "&t=" + t : ""; }
+
+        // registro de quem acessa o painel (para achar problemas): pedidos frequentes (/d, /x/apps) so entram quando o estado do aparelho muda
+        static readonly Dictionary<string, string> seenReq = new Dictionary<string, string>();
+        static void LogReq(HttpListenerContext c, string path, string tk)
+        {
+            try
+            {
+                string ip = c.Request.RemoteEndPoint != null ? c.Request.RemoteEndPoint.Address.ToString() : "?";
+                System.Collections.Specialized.NameValueCollection qq = c.Request.QueryString;
+                string sig = (string.IsNullOrEmpty(tk) ? "sem-token" : "com-token") + " nivel=" + RemoteControl.LevelOf(tk)
+                    + (qq["s"] != null ? " [app=" + qq["s"] + " token-no-endereco=" + qq["u"] + " token-guardado=" + qq["l"] + " inicio=" + (qq["f"] ?? "") + "]" : "");
+                if (path == "/d" || path == "/x/apps")
+                {
+                    lock (seenReq) { string old; if (seenReq.TryGetValue(ip + path, out old) && old == sig) return; seenReq[ip + path] = sig; }
+                }
+                string ua = c.Request.UserAgent ?? ""; string kind = ua.Contains("iPhone") ? "iPhone" : ua.Contains("iPad") ? "iPad" : ua.Contains("Android") ? "Android" : "outro";
+                Log.Write("Painel: " + c.Request.HttpMethod + " " + path + (c.Request.QueryString["p"] != null ? " +codigo-de-pareamento" : "") + (c.Request.QueryString["t"] != null ? " +token-no-endereco" : "") + " de " + ip + " [" + kind + "] " + sig);
+            }
+            catch { }
+        }
+
+        static void Handle(HttpListenerContext c)
+        {
+            string k = c.Request.QueryString["k"];
+            if (string.IsNullOrEmpty(AppSettings.PhoneKey) || k != AppSettings.PhoneKey) { Send(c, 403, "text/plain", "403"); return; }
+            string path = c.Request.Url.AbsolutePath, tk = c.Request.Headers["X-Tk"];
+            bool post = c.Request.HttpMethod == "POST";
+            LogReq(c, path, tk);
+            if (path == "/pair")
+            {
+                // pareamento: o codigo de 6 digitos mostrado no PC troca por um token que fica so no celular
+                int plv = 0; string nt = post ? RemoteControl.TryPair(c.Request.QueryString["p"], c.Request.QueryString["n"], out plv) : null;
+                Send(c, nt != null ? 200 : 403, "application/json", nt != null ? "{\"ok\":1,\"tk\":\"" + nt + "\",\"lv\":" + plv + "}" : "{\"ok\":0}"); return;
+            }
+            int lv = RemoteControl.LevelOf(tk);
+            if (path == "/d") { Send(c, 200, "application/json", Json(m, lv)); return; }
+            if (path.StartsWith("/x/")) { HandleRemote(c, path, lv, tk, post); return; }
+            if (path == "/a")
+            {
+                // acoes do celular: so por POST (um link aberto sem querer nao pode ligar nada) e so as tres conhecidas
+                string a = c.Request.QueryString["do"]; bool ok = false;
+                if (post && (a == "game" || a == "clean" || a == "compact") && OnAction != null) { try { ok = OnAction(a); } catch { } Log.Write("Painel no celular: acao '" + a + "' " + (ok ? "feita" : "falhou")); }
+                Send(c, ok ? 200 : 400, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}"); return;
+            }
+            if (path == "/i")
+            {
+                // icone do atalho na tela inicial do celular (a logo do programa)
+                try
+                {
+                    using (Stream rs = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("phone-icon.png"))
+                    {
+                        byte[] ib = new byte[rs.Length]; int got = 0; while (got < ib.Length) { int n = rs.Read(ib, got, ib.Length - got); if (n <= 0) break; got += n; }
+                        c.Response.StatusCode = 200; c.Response.ContentType = "image/png"; c.Response.ContentLength64 = got; c.Response.Headers["Cache-Control"] = "max-age=3600";
+                        c.Response.OutputStream.Write(ib, 0, got); c.Response.OutputStream.Close();
+                    }
+                }
+                catch { Send(c, 404, "text/plain", "404"); }
+                return;
+            }
+            if (path == "/m")
+            {
+                Send(c, 200, "application/manifest+json", "{\"name\":\"" + Esc(AppSettings.HudTitle) + "\",\"short_name\":\"BMonitor\",\"start_url\":\"/?k=" + Uri.EscapeDataString(k) + StartTk(c.Request.QueryString["t"]) + "\",\"display\":\"fullscreen\",\"icons\":[{\"src\":\"/i?k=" + Uri.EscapeDataString(k) + "\",\"sizes\":\"256x256\",\"type\":\"image/png\",\"purpose\":\"any\"}],\"background_color\":\"" + Hex(AppSettings.Colors[6]) + "\",\"theme_color\":\"" + Hex(AppSettings.Colors[6]) + "\"}");
+                return;
+            }
+            Send(c, 200, "text/html", Page().Replace("@@K@@", Uri.EscapeDataString(k)));
+        }
+
+        // Controle do PC (so aparelhos pareados): programas abertos, energia e aparencia. Tudo que e perigoso exige nivel Administrador + PIN.
+        static void HandleRemote(HttpListenerContext c, string path, int lv, string tk, bool post)
+        {
+            System.Collections.Specialized.NameValueCollection q = c.Request.QueryString; string dev = RemoteControl.NameOf(tk);
+            if (lv < 1) { Send(c, 403, "application/json", "{\"ok\":0,\"e\":\"perm\"}"); return; }
+            if (!post)
+            {
+                if (path == "/x/apps") { Send(c, 200, "application/json", RemoteControl.AppsJson()); return; }
+                if (path == "/x/s") { Send(c, 200, "application/json", SettingsJson()); return; }
+                if (path == "/x/profiles") { Send(c, 200, "application/json", DeskPresets.ProfilesJson()); return; }
+                if (path == "/x/deck") { Send(c, 200, "application/json", Desk.Get(q["d"]).Json()); return; }
+                if (path == "/x/catalog") { Send(c, 200, "application/json", DeskPresets.CatalogJson(Desk.Catalog(q["d"]))); return; }
+                Send(c, 405, "application/json", "{\"ok\":0}"); return;
+            }
+            bool ok = false; string err = "";
+            try
+            {
+                if (path == "/x/close") { long h; uint pid; if (long.TryParse(q["h"], out h) && uint.TryParse(q["p"], out pid)) ok = RemoteControl.CloseWindow(h, pid, dev); }
+                else if (path == "/x/kill")
+                {
+                    if (lv < 2) err = "perm"; else if (!RemoteControl.CheckPin(c.Request.Headers["X-Pin"])) err = "pin";
+                    else { int pid; ok = int.TryParse(q["p"], out pid) && RemoteControl.KillProcess(pid, dev); }
+                }
+                else if (path == "/x/power")
+                {
+                    string d = q["do"];
+                    if (d == "lock" || d == "cancel") ok = RemoteControl.Power(d, dev);
+                    else if (d == "sleep" || d == "restart" || d == "shutdown")
+                    {
+                        if (lv < 2) err = "perm"; else if (!RemoteControl.CheckPin(c.Request.Headers["X-Pin"])) err = "pin"; else ok = RemoteControl.Power(d, dev);
+                    }
+                }
+                else if (path == "/x/deckmv") { int mi, md; ok = int.TryParse(q["i"], out mi) && int.TryParse(q["m"], out md) && Desk.Get(q["d"]).Move(mi, md); }
+                else if (path == "/x/deckset") { int si; ok = int.TryParse(q["i"], out si) && Desk.Get(q["d"]).SetLook(si, q["n"], q["c"], q["s"]); }
+                else if (path == "/x/deckorder") ok = Desk.Get(q["d"]).Reorder(q["o"]);
+                else if (path == "/x/deckdel") { int di; ok = int.TryParse(q["i"], out di) && Desk.Get(q["d"]).Remove(di); }
+                else if (path == "/x/deckadd") { int ai; ok = int.TryParse(q["p"], out ai) && Desk.Get(q["d"]).AddPreset(Desk.Catalog(q["d"]), ai); }
+                else if (path == "/x/profile") { int pi; ok = int.TryParse(q["i"], out pi) && Desk.Mesa.ApplyProfile(pi, q["r"] == "1"); }
+                else if (path == "/x/vol") { int vv; ok = int.TryParse(q["v"], out vv) && vv >= 0 && vv <= 100 && SysVol.SetPercent(vv); }
+                else if (path == "/x/dcvol") { int vv; ok = int.TryParse(q["v"], out vv) && vv >= 0 && vv <= 100 && AppAudio.SetDiscordPercent(vv); }
+                else if (path == "/x/btn") { int bi; ok = int.TryParse(q["i"], out bi) && Desk.Get(q["d"]).Run(bi, dev); }
+                else if (path == "/x/s") { if (RemoteControl.OnSetting != null) { ok = RemoteControl.OnSetting(q["set"], q["a"], q["b"]); Log.Write("Controle remoto (" + dev + "): ajuste '" + q["set"] + "' " + (ok ? "feito" : "recusado")); } }
+            }
+            catch (Exception ex) { Log.Write("Controle remoto: " + ex.Message); }
+            Send(c, ok ? 200 : (err == "pin" ? 401 : err == "perm" ? 403 : 400), "application/json", "{\"ok\":" + (ok ? 1 : 0) + (err.Length > 0 ? ",\"e\":\"" + err + "\"" : "") + "}");
+        }
+
+        static string HexRgb(int r, int g, int b) { return "#" + r.ToString("x2") + g.ToString("x2") + b.ToString("x2"); }
+        static string SettingsJson()
+        {
+            StringBuilder b = new StringBuilder("{\"pr\":["); int[][] pr = SettingsForm.PresetRgb;
+            for (int i = 0; i < pr.Length; i++)
+            {
+                int[] x = pr[i];
+                b.Append(i > 0 ? "," : "").Append("{\"n\":\"").Append(Esc(SettingsForm.PresetNames[i])).Append("\",\"c\":[");
+                for (int j = 0; j < 5; j++) b.Append(j > 0 ? "," : "").Append("\"").Append(HexRgb(x[j * 3], x[j * 3 + 1], x[j * 3 + 2])).Append("\"");
+                b.Append(",\"").Append(HexRgb(x[15], x[16], x[17])).Append("\"]}");
+            }
+            Color[] cc = AppSettings.Colors; int[] idx = new int[] { 0, 1, 2, 3, 4, 6 };
+            b.Append("],\"cur\":[");
+            for (int j = 0; j < idx.Length; j++) b.Append(j > 0 ? "," : "").Append("\"").Append(Hex(cc[idx[j]])).Append("\"");
+            b.Append("],\"tg\":{\"stream\":").Append(AppSettings.Streamer ? 1 : 0).Append(",\"f\":").Append(AppSettings.Fahrenheit ? 1 : 0).Append(",\"clock\":").Append(AppSettings.ShowClock ? 1 : 0).Append(",\"fps\":").Append(AppSettings.ShowFpsStats ? 1 : 0)
+             .Append("},\"title\":\"").Append(Esc(AppSettings.HudTitle)).Append("\"}");
+            return b.ToString();
+        }
+        // Textos da pagina (traduzidos) e frases de "personalidade", entregues como objetos JS
+        static string Texts()
+        {
+            string[][] t = new string[][] {
+                new string[] { "cpu", "CPU" }, new string[] { "gpu", "GPU" }, new string[] { "ram", "RAM" }, new string[] { "vram", "VRAM" }, new string[] { "ping", "Ping" },
+                new string[] { "cpuT", Lang.T("CPU temp.") }, new string[] { "gpuT", Lang.T("GPU temp.") },
+                new string[] { "noGame", Lang.T("Nenhum jogo em foco") }, new string[] { "avg", Lang.T("média") }, new string[] { "min", Lang.T("mín.") }, new string[] { "mn", Lang.T("mín") }, new string[] { "me", Lang.T("méd") }, new string[] { "mx", Lang.T("máx") },
+                new string[] { "off", Lang.T("Sem conexão com o PC...") },
+                new string[] { "aGame", Lang.T("Modo Gamer") }, new string[] { "aClean", Lang.T("Limpar RAM") }, new string[] { "aCompact", Lang.T("Barra compacta") },
+                new string[] { "done", Lang.T("Pronto!") }, new string[] { "fail", Lang.T("Não deu certo") },
+                new string[] { "edHint", Lang.T("Escolha o que aparece e a ordem dos cards: use as setas ou arraste os cards (fica salvo neste aparelho).") }, new string[] { "reset", Lang.T("Restaurar o padrão") },
+                new string[] { "lastGame", Lang.T("Última partida") }, new string[] { "lim", Lang.T("Limite principal:") },
+                new string[] { "sAvg", Lang.T("FPS médio") }, new string[] { "s1", "1% low" }, new string[] { "sSt", Lang.T("travadas") }, new string[] { "sT", Lang.T("temp. máx.") },
+                new string[] { "alT", Lang.T("Temperatura alta: {0}°C") }, new string[] { "alP", Lang.T("Ping alto: {0} ms") }, new string[] { "alF", Lang.T("Queda forte de FPS!") },
+                new string[] { "tPanel", Lang.T("Painel") }, new string[] { "tApps", Lang.T("Programas") }, new string[] { "tSet", Lang.T("Ajustes") }, new string[] { "tDesk", Lang.T("Mesa") }, new string[] { "pcPh", Lang.T("Código ou senha") }, new string[] { "pcGo", Lang.T("Parear") }, new string[] { "hintShort", Lang.T("Aparelho não pareado: só mostra os números. Digite a senha de pareamento ou o código do PC.") }, new string[] { "hintLink", Lang.T("Parear para controlar") }, new string[] { "hintNone", Lang.T("Este aparelho ainda não está pareado, por isso só mostra os números. Para controlar o PC, no PC abra Ajustes > Ferramentas > Parear novo aparelho e leia o QR Code de lá.") }, new string[] { "hintBad", Lang.T("O pareamento deste aparelho não vale mais (foi removido no PC). Pareie de novo em Ajustes > Ferramentas > Parear novo aparelho.") }, new string[] { "instIos", Lang.T("Para abrir como um app: toque em Compartilhar e depois em Adicionar à Tela de Início.") }, new string[] { "instAnd", Lang.T("Para abrir como um app: toque no menu ⋮ do navegador e depois em Adicionar à tela inicial.") }, new string[] { "instNo", Lang.T("Agora não") }, new string[] { "dkEdit", Lang.T("Editar") }, new string[] { "dkDone", Lang.T("Concluir") }, new string[] { "dkName", Lang.T("Nome") }, new string[] { "dkCol", Lang.T("Cor") }, new string[] { "dkNoCol", Lang.T("Sem cor") }, new string[] { "dkSave", Lang.T("Salvar") }, new string[] { "dkHint", Lang.T("Arraste para mudar a ordem, toque para editar") }, new string[] { "noDesk", Lang.T("Nenhum widget na Mesa. Toque em Editar e depois em + para adicionar.") },
+                new string[] { "szH", Lang.T("Tamanho") }, new string[] { "sz1", Lang.T("Pequeno") }, new string[] { "sz2", Lang.T("Largo") }, new string[] { "sz3", Lang.T("Grande") }, new string[] { "dkDel", Lang.T("Remover") }, new string[] { "dkDelQ", Lang.T("Remover {0} da Mesa?") }, new string[] { "addH", Lang.T("Adicionar widget") }, new string[] { "added", Lang.T("Adicionado") }, new string[] { "dkFull", Lang.T("Limite de 24 widgets atingido") }, new string[] { "dkCancel", Lang.T("Cancelar") },
+                new string[] { "appsH", Lang.T("Programas abertos") }, new string[] { "close", Lang.T("Fechar") }, new string[] { "force", Lang.T("Forçar") }, new string[] { "noApps", Lang.T("Nenhum programa com janela aberta.") },
+                new string[] { "pwrH", Lang.T("Energia do PC") }, new string[] { "lock", Lang.T("Bloquear") }, new string[] { "sleep", Lang.T("Suspender") }, new string[] { "restart", Lang.T("Reiniciar") }, new string[] { "shutdown", Lang.T("Desligar") }, new string[] { "cancelPwr", Lang.T("Cancelar") },
+                new string[] { "pinAsk", Lang.T("Digite o PIN para continuar") }, new string[] { "pinBad", Lang.T("PIN errado (ou bloqueado por alguns minutos).") }, new string[] { "confirmQ", Lang.T("Confirmar: {0}?") }, new string[] { "shutIn", Lang.T("O PC vai {0} em 20 segundos.") },
+                new string[] { "setH", Lang.T("Aparência do HUD") }, new string[] { "themeH", Lang.T("Temas") }, new string[] { "colH", Lang.T("Cores") },
+                new string[] { "cLo", Lang.T("Baixo (ok)") }, new string[] { "cMid", Lang.T("Médio") }, new string[] { "cHi", Lang.T("Alto") }, new string[] { "cCr", Lang.T("Crítico") }, new string[] { "cLb", Lang.T("Rótulos") }, new string[] { "cBg", Lang.T("Fundo") },
+                new string[] { "tgH", Lang.T("Opções") }, new string[] { "tgStream", Lang.T("Modo streamer") }, new string[] { "tgF", Lang.T("Temperatura em °F") }, new string[] { "tgClock", Lang.T("Mostrar o relógio") }, new string[] { "tgFps", Lang.T("Média e 1% low do FPS") }, new string[] { "titleL", Lang.T("Título do HUD") },
+                new string[] { "noPerm", Lang.T("Sem permissão para isso.") }, new string[] { "paired", Lang.T("Aparelho pareado!") }, new string[] { "pairFail", Lang.T("Código inválido ou expirado.") },
+                new string[] { "tStream", Lang.T("Stream") }, new string[] { "profH", Lang.T("Perfis prontos") }, new string[] { "profRep", Lang.T("Substituir") }, new string[] { "profAdd", Lang.T("Adicionar") }, new string[] { "profQ", Lang.T("Substituir todos os botões da Mesa pelo perfil {0}?") }, new string[] { "profOk", Lang.T("Perfil aplicado.") }, new string[] { "obsOff", Lang.T("OBS não conectado") }, new string[] { "obsLive", Lang.T("AO VIVO") }, new string[] { "obsOffline", Lang.T("OFFLINE") }, new string[] { "obsRec", Lang.T("Gravando") }, new string[] { "obsPaused", Lang.T("Pausado") }, new string[] { "obsStopQ", Lang.T("Parar a transmissão ao vivo?") }, new string[] { "obsStop", Lang.T("Parar") }, new string[] { "obsGone", Lang.T("Não encontrado no OBS") }, new string[] { "noStream", Lang.T("Nenhum widget na aba Stream. Crie no PC, em Ajustes > Ferramentas.") },
+                new string[] { "foot", Lang.T("Mantenha o PC e o celular na mesma rede. Feche esta página quando não precisar.") } };
+            StringBuilder b = new StringBuilder("{");
+            for (int i = 0; i < t.Length; i++) b.Append(i > 0 ? "," : "").Append(t[i][0]).Append(":'").Append(JsEsc(t[i][1])).Append("'");
+            return b.Append("}").ToString();
+        }
+
+        static string Moods()
+        {
+            string[][] m = new string[][] {
+                new string[] { "idle", Lang.T("Tudo calmo por aqui... bora jogar?"), Lang.T("Painel pronto. Abra um jogo e eu acompanho.") },
+                new string[] { "ok", Lang.T("PC feliz, partida liberada!"), Lang.T("Tudo tranquilo, jogue à vontade.") },
+                new string[] { "gpu", Lang.T("A GPU está suando, mas aguenta!"), Lang.T("Placa de vídeo no talo: jogo pesado!") },
+                new string[] { "cpu", Lang.T("O processador está sofrendo um pouco."), Lang.T("CPU no limite, e a GPU de folga.") },
+                new string[] { "ram", Lang.T("A memória está apertada por aqui."), Lang.T("Memória quase cheia: feche alguma coisa.") },
+                new string[] { "hot", Lang.T("Está esquentando por aqui!"), Lang.T("Temperatura alta: a ventilação está em dia?") },
+                new string[] { "ping", Lang.T("Ping alto: a rede está pesada."), Lang.T("Conexão instável, cuidado com o lag.") },
+                new string[] { "cap", Lang.T("FPS travado num limite, e o PC está de boa."), Lang.T("Limite de FPS ativo: o PC trabalha leve.") } };
+            StringBuilder b = new StringBuilder("{");
+            for (int i = 0; i < m.Length; i++)
+            {
+                b.Append(i > 0 ? "," : "").Append(m[i][0]).Append(":[");
+                for (int j = 1; j < m[i].Length; j++) b.Append(j > 1 ? "," : "").Append("'").Append(JsEsc(m[i][j])).Append("'");
+                b.Append("]");
+            }
+            return b.Append("}").ToString();
+        }
+
+        static string pageCache;
+        static string Page()
+        {
+            if (pageCache == null)
+            {
+                using (Stream rs = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("phone.html"))
+                using (StreamReader sr = new StreamReader(rs, Encoding.UTF8)) pageCache = sr.ReadToEnd();
+            }
+            return pageCache.Replace("@@S@@", Texts()).Replace("@@M@@", Moods());
+        }
+        // Enderecos do PC na rede local: {nome da placa de rede, IP}. O PC pode estar em mais de uma rede (cabo + Wi-Fi), e o celular
+        // precisa estar na mesma da que for escolhida. Placas virtuais (VPN, VMware, Hyper-V...) ficam de fora; enderecos antigos vao para o fim.
+        public static List<string[]> Addresses()
+        {
+            List<string[]> good = new List<string[]>(), old = new List<string[]>();
+            try
+            {
+                foreach (NetworkInterface ni in NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != OperationalStatus.Up || ni.NetworkInterfaceType == NetworkInterfaceType.Loopback || ni.NetworkInterfaceType == NetworkInterfaceType.Tunnel) continue;
+                    string desc = (ni.Description + " " + ni.Name).ToLowerInvariant();
+                    if (desc.Contains("virtual") || desc.Contains("vmware") || desc.Contains("hyper-v") || desc.Contains("vethernet") || desc.Contains("vpn") || desc.Contains("tap-") || desc.Contains("bluetooth") || desc.Contains("loopback")) continue;
+                    IPInterfaceProperties p = ni.GetIPProperties(); if (p.GatewayAddresses.Count == 0) continue;
+                    foreach (UnicastIPAddressInformation u in p.UnicastAddresses)
+                    {
+                        if (u.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) continue;
+                        string ip = u.Address.ToString(); if (ip.StartsWith("169.254.") || ip.StartsWith("127.")) continue;
+                        (u.DuplicateAddressDetectionState == DuplicateAddressDetectionState.Preferred ? good : old).Add(new string[] { ni.Name, ip });
+                    }
+                }
+            }
+            catch { }
+            good.Sort(delegate(string[] a, string[] b) { return string.Compare(a[0], b[0], StringComparison.OrdinalIgnoreCase); });   // "Ethernet" antes de "Wi-Fi"
+            good.AddRange(old);
+            return good;
+        }
+
+        public static int Pick;   // qual endereco da lista esta escolhido
+        public static string UrlFor(string ip) { return "http://" + ip + ":" + Port + "/?k=" + AppSettings.PhoneKey; }
+
+        // Endereco para abrir no celular (o escolhido; por padrao o primeiro da lista)
+        public static string LocalUrl()
+        {
+            List<string[]> a = Addresses();
+            if (a.Count == 0) return UrlFor("IP-DO-PC");
+            return UrlFor(a[Math.Max(0, Math.Min(Pick, a.Count - 1))][1]);
+        }
+    }
+}

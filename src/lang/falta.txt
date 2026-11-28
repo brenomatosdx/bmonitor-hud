@@ -1,0 +1,63 @@
+172|nvidia share
+176|-duplicatescheme 
+177|/changename 
+178|/setactive 
+179|/delete 
+181| SUB_PROCESSOR SYSCOOLPOL 1
+182| SUB_PROCESSOR PROCTHROTTLEMIN 100
+183| SUB_VIDEO VIDEOIDLE 0
+184| SUB_SLEEP STANDBYIDLE 0
+185| SUB_PCIEXPRESS ASPM 0
+186| SUB_PROCESSOR PROCTHROTTLEMAX 100
+187| SUB_PROCESSOR PERFBOOSTMODE 2
+188| SUB_PROCESSOR PERFEPP 0
+189| SUB_PROCESSOR CPMINCORES 100
+190| SUB_PROCESSOR CPMAXCORES 100
+191| 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0
+199|-install -silent
+200|-uninstall -silent
+201|GPU Engine
+202|Utilization Percentage
+220|--query-gpu=utilization.gpu,temperature.gpu,power.draw,name --format=csv,noheader,nounits -lms 1500
+262|Segoe UI Semibold
+263|Segoe UI Symbol
+264|Segoe UI
+265|BMonitor HUD
+546|★ ProPrayer
+547|ProPrayer ★ tema secreto
+548|⚔ Fatality
+549|FATALITY ⚔ tema secreto
+725|streamlabs obs
+1040|nvidia overlay
+1041|nvidia app
+1042|dedicated server
+1043|unreal engine
+1057|Breno Matos
+1058|" --desinstalar
+1059|@echo off
+1060|tasklist /FI "PID eq 
+1061|" 2>nul | find "
+1062|" >nul
+1063|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
+1064|del /f /q "
+1065|" 2>nul
+1066|rmdir "
+1067|start "" "
+1080|rmdir /s /q "
+1106|Discord: mutar o microfone (atalho)
+1107|Discord: ensurdecer (atalho)
+1108|Discord: barra de volume
+1109|Discord: silenciar o som
+1110|Discord: volume -
+1111|Discord: volume +
+1112|Microfone do Windows: mudo
+1114|Mesmo atalho cadastrado no Discord (Configurações > Atalhos de teclado):
+1158|BMONITOR HUD
+1181|Mutar mic
+1182|Ensurdecer
+1183|Volume do Discord
+1184|Silenciar Discord
+1185|Discord -
+1186|Discord +
+1187|Mic do Windows
+1211|nvidia display

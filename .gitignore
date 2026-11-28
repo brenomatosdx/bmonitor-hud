@@ -3,3 +3,12 @@ dist/
 *.ini
 # instalador do driver PawnIO: baixe do repositorio oficial (namazso/PawnIO.Setup), nao versionamos o binario
 lib/PawnIO_setup.exe
+# copia do programa pronto na pasta principal (gerada pelo Compilar.bat)
+/BMonitorHUD.exe
+/BMonitorHUD.exe.config
+/*.dll
+/Driver/
+
+# gerados pelo empacotamento (tools\Empacotar.ps1)
+/ARQUIVOS.txt
+/NOVIDADES.txt
