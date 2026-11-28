@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.11.6.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.11.6.0")]
+[assembly: System.Reflection.AssemblyVersion("2.11.7.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.11.7.0")]
 
 namespace PCMonitor
 {
@@ -2996,13 +2996,13 @@ namespace PCMonitor
             if (err != null)
             {
                 if (manual) MessageBox.Show(this, Lang.T("N\u00E3o foi poss\u00EDvel verificar atualiza\u00E7\u00F5es:\n") + err, Lang.T("Atualiza\u00E7\u00F5es"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                else if (AppSettings.AutoUpdateCheck) ScheduleUpdateCheck(6 * 3600);   // falhou (sem internet?): tenta na proxima verificacao de 6 em 6 horas
+                else if (AppSettings.AutoUpdateCheck) ScheduleUpdateCheck(3600);   // falhou (sem internet?): tenta de novo em 1 hora
                 return;
             }
             if (info == null)
             {
                 if (manual) MessageBox.Show(this, Lang.T("Voc\u00EA j\u00E1 est\u00E1 na vers\u00E3o mais recente (") + Updater.Current + ").", Lang.T("Atualiza\u00E7\u00F5es"), MessageBoxButtons.OK, MessageBoxIcon.Information);
-                else if (AppSettings.AutoUpdateCheck) ScheduleUpdateCheck(6 * 3600);   // com o programa sempre aberto, verifica de novo de tempos em tempos
+                else if (AppSettings.AutoUpdateCheck) ScheduleUpdateCheck(3600);   // com o programa sempre aberto, verifica de novo de hora em hora
                 return;
             }
             pendingUpdate = info;
@@ -3150,7 +3150,7 @@ namespace PCMonitor
             }
             Log.Write("Janela aberta.");
             try { BeginInvoke(new MethodInvoker(AskSensorDriver)); } catch { }
-            if (AppSettings.AutoUpdateCheck) ScheduleUpdateCheck(10 * 60);   // primeira verificacao 10 min apos iniciar (a internet ja esta pronta), depois de 6 em 6 horas
+            if (AppSettings.AutoUpdateCheck) ScheduleUpdateCheck(60);   // primeira verificacao 1 min apos iniciar, depois de hora em hora
             if (AppSettings.LastCompact) try { BeginInvoke(new MethodInvoker(ToggleCompact)); } catch { }
             System.Windows.Forms.Timer newsTimer = new System.Windows.Forms.Timer(); newsTimer.Interval = 4000;
             newsTimer.Tick += delegate { newsTimer.Stop(); newsTimer.Dispose(); ShowWhatsNew(); };
