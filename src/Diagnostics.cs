@@ -721,7 +721,7 @@ namespace PCMonitor
 
             lv = new ListView();
             lv.View = View.Details; lv.CheckBoxes = true; lv.FullRowSelect = true;
-            lv.Columns.Add(Lang.T("Programa"), 200); lv.Columns.Add(Lang.T("Origem"), 140); lv.Columns.Add("Comando", 320);
+            lv.Columns.Add(Lang.T("Programa"), 180); lv.Columns.Add(Lang.T("Fabricante"), 150); lv.Columns.Add(Lang.T("Origem"), 110); lv.Columns.Add("Comando", 220);
             lv.SetBounds(10, 64, 680, 380);
             lv.ItemCheck += delegate(object s, ItemCheckEventArgs e) { StartItem it = lv.Items[e.Index].Tag as StartItem; if (it != null && it.Protected) e.NewValue = e.CurrentValue; };
             Controls.Add(lv);
@@ -735,6 +735,20 @@ namespace PCMonitor
             Reload();
         }
 
+        // fabricante do programa (campo "Empresa" do exe), para a pessoa reconhecer o que esta desativando
+        static string Maker(string cmd)
+        {
+            try
+            {
+                string c = Environment.ExpandEnvironmentVariables((cmd ?? "").Trim()), exe;
+                if (c.StartsWith("\"")) { int e = c.IndexOf('"', 1); exe = e > 1 ? c.Substring(1, e - 1) : c.Substring(1); }
+                else { int e = c.ToLowerInvariant().IndexOf(".exe"); exe = e > 0 ? c.Substring(0, e + 4) : c; }
+                if (!File.Exists(exe)) return "";
+                return System.Diagnostics.FileVersionInfo.GetVersionInfo(exe).CompanyName ?? "";
+            }
+            catch { return ""; }
+        }
+
         void Reload()
         {
             items = StartupTools.List();
@@ -742,7 +756,7 @@ namespace PCMonitor
             foreach (StartItem s in items)
             {
                 ListViewItem li = new ListViewItem(s.Name);
-                li.SubItems.Add(s.Source); li.SubItems.Add(s.Command);
+                li.SubItems.Add(Maker(s.Command)); li.SubItems.Add(s.Source); li.SubItems.Add(s.Command);
                 li.Tag = s; li.Checked = s.Enabled;
                 if (s.Protected) li.ForeColor = Color.Gray;
                 lv.Items.Add(li);
@@ -1133,7 +1147,16 @@ namespace PCMonitor
 
     public class HealthForm : Form
     {
-        Panel box;
+        Panel box; Label score; int penalty;
+
+        // nota de 0 a 100: cada item que pede atencao tira 8 pontos
+        void UpdateScore(bool final)
+        {
+            int s = Math.Max(0, 100 - penalty);
+            string word = s >= 85 ? Lang.T("ótima") : (s >= 60 ? Lang.T("boa, dá para melhorar") : Lang.T("precisa de atenção"));
+            score.Text = Lang.T("Saúde do PC: ") + s + " / 100 (" + word + ")" + (final ? "" : "  ...");
+            score.ForeColor = s >= 85 ? Color.FromArgb(70, 200, 110) : (s >= 60 ? Color.FromArgb(235, 190, 60) : Color.FromArgb(235, 90, 80));
+        }
 
         public HealthForm()
         {
@@ -1149,7 +1172,8 @@ namespace PCMonitor
             top.Text = Lang.T("Itens do Windows que influenciam o desempenho em jogos. Os bot\u00F5es Corrigir s\u00F3 mudam configura\u00E7\u00F5es simples, que voc\u00EA pode reverter em Configura\u00E7\u00F5es do Windows.");
             top.SetBounds(10, 8, 660, 36); Controls.Add(top);
 
-            box = new Panel(); box.SetBounds(10, 48, 660, 456); box.AutoScroll = true; Controls.Add(box);
+            score = new Label(); score.Font = new Font("Segoe UI Semibold", 13f); score.SetBounds(10, 46, 660, 30); Controls.Add(score);
+            box = new Panel(); box.SetBounds(10, 82, 660, 422); box.AutoScroll = true; Controls.Add(box);
 
             Button re = new GamerButton(); re.Text = Lang.T("Verificar de novo"); re.SetBounds(10, 514, 150, 32);
             re.Click += delegate { Build(); };
@@ -1183,6 +1207,7 @@ namespace PCMonitor
 
         string row(ref int y, int status, string title, string detail, string btn, Action fix)
         {
+            if (status == 1) penalty += 8;
             StatusIcon st = new StatusIcon(status == 0 ? 0 : (status == 1 ? 1 : 2));
             st.SetBounds(4, y, 28, 28); box.Controls.Add(st);
             Label t = new Label(); t.Text = title; t.Font = new Font("Segoe UI Semibold", 9.5f); t.ForeColor = Theme.Text; t.SetBounds(36, y, 440, 20); box.Controls.Add(t);
@@ -1201,6 +1226,7 @@ namespace PCMonitor
         {
             box.SuspendLayout();
             box.Controls.Clear();
+            penalty = 0;
             int y = 0;
 
             // 1) Modo de Jogo do Windows
@@ -1225,13 +1251,34 @@ namespace PCMonitor
             bool saver = plan.ToLowerInvariant().Contains("a1841308-3541-4fab-bc81-f71556f20b4a");
             int pi = plan.IndexOf('('), pe = plan.LastIndexOf(')');
             string planName = pi >= 0 && pe > pi ? plan.Substring(pi + 1, pe - pi - 1) : Lang.T("n\u00E3o identificado");
-            row(ref y, saver ? 1 : 2, Lang.T("Plano de energia: ") + planName, saver ? Lang.T("Economia de energia reduz o desempenho. Troque para Equilibrado ou Alto desempenho (o Modo Gamer j\u00E1 faz isso s\u00F3 durante o jogo).") : Lang.T("O Modo Gamer usa Alto Desempenho tempor\u00E1rio s\u00F3 enquanto voc\u00EA joga."),
-                Lang.T("Op\u00E7\u00F5es de energia"), (Action)delegate { try { Process.Start("control.exe", "powercfg.cpl"); } catch { } });
+            bool perfOn = PerfPlan.IsOn();
+            row(ref y, perfOn ? 0 : (saver ? 1 : 2), Lang.T("Plano de energia: ") + planName,
+                perfOn ? Lang.T("Alta performance ligada: processador no m\u00E1ximo, refrigera\u00E7\u00E3o ativa e sem economia de energia. Em notebook gasta mais bateria e esquenta mais. Desligue para voltar ao plano de antes.")
+                       : (saver ? Lang.T("Economia de energia reduz o desempenho. Ligue a alta performance para o programa criar e usar um plano pr\u00F3prio, sem mexer nos seus planos.") : Lang.T("Liga um plano de alta performance criado pelo programa (CPU no m\u00E1ximo, refrigera\u00E7\u00E3o ativa). Os seus planos n\u00E3o s\u00E3o alterados e voc\u00EA desliga quando quiser.")),
+                perfOn ? Lang.T("Desligar") : Lang.T("Ligar alta performance"),
+                (Action)delegate
+                {
+                    Cursor = Cursors.WaitCursor;
+                    string err = perfOn ? PerfPlan.TurnOff() : PerfPlan.TurnOn();
+                    Cursor = Cursors.Default;
+                    if (err != null) MessageBox.Show(this, err, Lang.T("Plano de energia"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    Build();
+                });
 
             // 4) HAGS
             int hags = Int(RegGet(RegistryHive.LocalMachine, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode"), 0);
-            row(ref y, 2, Lang.T("Agendamento de GPU acelerado por hardware: ") + (hags == 2 ? "ligado" : (hags == 1 ? "desligado" : Lang.T("n\u00E3o dispon\u00EDvel"))), Lang.T("Pode ajudar ou atrapalhar conforme a placa e o jogo; teste os dois e compare nos Relat\u00F3rios. Muda em Configura\u00E7\u00F5es > Sistema > Tela > Elementos gr\u00E1ficos."), Lang.T("Abrir gr\u00E1ficos"),
-                (Action)delegate { try { Process.Start("ms-settings:display-advancedgraphics"); } catch { } });
+            int hs = GpuScheduling.State();
+            row(ref y, 2, Lang.T("Agendamento de GPU acelerado por hardware: ") + (hs == 2 ? Lang.T("ligado") : (hs == 1 ? Lang.T("desligado") : Lang.T("n\u00E3o dispon\u00EDvel"))),
+                hs == 0 ? Lang.T("Este PC ou o driver da placa de v\u00EDdeo n\u00E3o oferece esse recurso.") : Lang.T("Pode ajudar ou atrapalhar conforme a placa e o jogo; teste os dois e compare nos Relat\u00F3rios. A mudan\u00E7a s\u00F3 vale depois de reiniciar o PC."),
+                hs == 2 ? Lang.T("Desligar") : Lang.T("Ligar"),
+                hs == 0 ? null : (Action)delegate
+                {
+                    bool want = hs != 2;
+                    if (!GpuScheduling.Set(want)) { MessageBox.Show(this, Lang.T("N\u00E3o foi poss\u00EDvel mudar essa configura\u00E7\u00E3o."), Lang.T("Agendamento de GPU"), MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                    Build();
+                    if (MessageBox.Show(this, Lang.T("Pronto. A mudan\u00E7a s\u00F3 vale depois de reiniciar o PC.\n\nReiniciar agora? Salve o que estiver aberto antes."), Lang.T("Agendamento de GPU"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    { try { Process.Start("shutdown.exe", "/r /t 15"); } catch { } }
+                });
 
             // 5) Programas de inicializacao
             int startN = 0; try { foreach (StartItem s in StartupTools.List()) if (s.Enabled) startN++; } catch { }
@@ -1250,8 +1297,8 @@ namespace PCMonitor
 
             // 7) Temporarios
             long tmp = 0; try { tmp = TempCleaner.Scan(); } catch { }
-            row(ref y, tmp > 500L * 1048576 ? 1 : 2, Lang.T("Arquivos tempor\u00E1rios antigos: ") + (tmp / 1048576L) + " MB", Lang.T("Arquivos da pasta Temp com mais de 1 dia. Apagar \u00E9 seguro; os que est\u00E3o em uso s\u00E3o ignorados."), Lang.T("Limpar agora"),
-                (Action)delegate { long freed = TempCleaner.Clean(); MessageBox.Show(this, Lang.T("Liberados cerca de ") + (freed / 1048576L) + " MB.", Lang.T("Limpeza"), MessageBoxButtons.OK, MessageBoxIcon.Information); Build(); });
+            row(ref y, tmp > 500L * 1048576 ? 1 : 2, Lang.T("Arquivos tempor\u00E1rios antigos: ") + (tmp / 1048576L) + " MB", Lang.T("Arquivos da pasta Temp com mais de 1 dia. Apagar \u00E9 seguro; os que est\u00E3o em uso s\u00E3o ignorados. A limpeza completa tamb\u00E9m cobre lixeira, cache do Windows Update e relat\u00F3rios de erro."), Lang.T("Limpeza de disco..."),
+                (Action)delegate { using (CleanupForm f = new CleanupForm()) f.ShowDialog(this); Build(); });
 
             // 8) RAM instalada
             double ramGb = 0; try { using (System.Management.ManagementObjectSearcher s = new System.Management.ManagementObjectSearcher("SELECT TotalPhysicalMemory FROM Win32_ComputerSystem")) foreach (System.Management.ManagementObject o in s.Get()) ramGb = Convert.ToDouble(o["TotalPhysicalMemory"]) / 1073741824.0; } catch { }
@@ -1271,6 +1318,7 @@ namespace PCMonitor
             int token = ++buildToken; hwY = y;
             row(ref y, 2, Lang.T("Verificando o hardware..."), Lang.T("Monitor, memória, driver, discos e bateria."), null, null);
             box.ResumeLayout();
+            UpdateScore(false);
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
                 List<HRow> rows = new List<HRow>(); List<string> reg = new List<string>();
@@ -1290,6 +1338,7 @@ namespace PCMonitor
             foreach (string s in reg) row(ref y, 1, Lang.T("Possível regressão após trocar o driver"), s, null, null);
             foreach (HRow r in rows) row(ref y, r.Status, r.Title, r.Detail, r.Button, r.Fix);
             box.ResumeLayout();
+            UpdateScore(true);
         }
     }
 }

@@ -92,7 +92,8 @@ body{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-botto
 .nav button.on{color:var(--lo);box-shadow:inset 0 2px 0 var(--lo)}
 .view{flex:1;min-height:0;overflow:auto;padding:4px 14px 18px;display:none}
 .view.on{display:block}
-.pcr{display:flex;gap:8px;margin-top:10px}.pcr input{flex:1;min-width:0;font-size:18px;letter-spacing:3px;padding:8px 10px;border-radius:8px;border:1px solid var(--hi);background:transparent;color:inherit}.pcr button{padding:8px 16px;border-radius:8px;border:0;background:var(--hi);color:#000;font-weight:700}.hint{margin:2px 14px;text-align:right;font-size:11px;line-height:1.4;color:var(--lb)}.hint #hb{background:none;border:0;color:inherit;opacity:.6;font-size:11px;padding:4px 2px;text-decoration:underline}.hint #hx{margin-top:4px;text-align:left;background:var(--card);border:1px solid var(--hi);border-radius:12px;padding:8px 12px;opacity:.95}
+.pcr{display:flex;gap:8px;margin-top:10px}.pcr input{flex:1;min-width:0;font-size:18px;letter-spacing:3px;padding:8px 10px;border-radius:8px;border:1px solid var(--hi);background:transparent;color:inherit}.pcr button{padding:8px 16px;border-radius:8px;border:0;background:var(--hi);color:#000;font-weight:700}
+.lvr button{flex:1;padding:8px 6px}.pcr button.q{background:transparent;color:inherit;border:1px solid var(--hi);font-weight:400}.hint{margin:2px 14px;text-align:right;font-size:11px;line-height:1.4;color:var(--lb)}.hint #hb{background:none;border:0;color:inherit;opacity:.6;font-size:11px;padding:4px 2px;text-decoration:underline}.hint #hx{margin-top:4px;text-align:left;background:var(--card);border:1px solid var(--hi);border-radius:12px;padding:8px 12px;opacity:.95}
 .ins{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 64px);background:#1b212c;border:1px solid var(--lo);color:#e8eef6;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.35;z-index:9;display:flex;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .ins span{flex:1}.ins button{background:rgba(255,255,255,.1);border:0;color:#e8eef6;border-radius:10px;padding:8px 12px;font-weight:700;white-space:nowrap}
 .dk{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;padding-top:12px}
@@ -272,7 +273,7 @@ svg.i{width:20px;height:20px;display:block;flex:none}
 <div class="acts" id="acts">
  <button id="aGame" data-a="game"></button><button id="aClean" data-a="clean"></button><button id="aCompact" data-a="compact"></button>
 </div>
-<div class="hint" id="hint" hidden><button id="hb" type="button"></button><div id="hx" hidden><div id="hintT"></div><div class="pcr"><input id="pc" type="password" maxlength="32" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="pb" type="button"></button></div></div></div>
+<div class="hint" id="hint" hidden><button id="hb" type="button"></button><div id="hx" hidden><div id="hintT"></div><div class="pcr lvr"><button id="pv" type="button" class="q"></button><button id="p1" type="button"></button><button id="p2" type="button"></button></div><div class="pcr" id="pr" hidden><input id="pc" type="password" inputmode="numeric" maxlength="8" autocomplete="off"><button id="pb" type="button"></button></div></div></div>
 <div class="card ls" id="ls" hidden></div>
 <div class="card ed" id="ed" hidden></div>
 </div>
@@ -350,7 +351,7 @@ function alertNow(key,txt){
  try{if(navigator.vibrate)navigator.vibrate([220,90,220])}catch(e){}
 }
 function paint(d){
- last=d;LV=d.lv||0;$('nav').className=LV>=1?'nav on':'nav';$('hint').hidden=LV>=1;if(LV<1){$('hintT').textContent=S.hintShort;$('hb').textContent=S.hintLink;$('pc').placeholder=S.pcPh;$('pb').textContent=S.pcGo}OB=LV>=1&&d.ob?d.ob:null;$('nvO').hidden=!OB;var na=LV>=1&&d.au?d.au:null;if(na&&AU&&Date.now()<volHold){na.v=AU.v;na.m=AU.m}AU=na;var nd=LV>=1&&d.dc?d.dc:null;if(nd&&DC&&Date.now()<dcHold){nd.v=DC.v;nd.m=DC.m}DC=nd;if(Date.now()>=miHold)MI=LV>=1&&d.mi!==undefined?d.mi:null;refreshAudio();refreshStats();if((LV<1||!OB)&&view==='stream')show('main');if(LV<1&&view!=='main')show('main');refreshStream();setTheme(d.th);$('ttl').textContent=d.title||'BMONITOR';$('dot').className='';
+ last=d;LV=d.lv||0;$('nav').className=LV>=1?'nav on':'nav';$('hint').hidden=LV>=1||!d.rc;if(LV<1&&d.rc){if(!hintInit){hintInit=1;$('hx').hidden=ls('vo')==='1';$('hintT').textContent=S.hintShort;$('hb').textContent=S.hintLink;$('pv').textContent=S.lvView;$('p1').textContent=S.lvCtl;$('p2').textContent=S.lvAdm;$('pc').placeholder=S.pcPh;$('pb').textContent=S.pcGo}if(!autoTried){autoTried=1;doPair(0).then(function(r){if(r===1)toast(S.pairedSelf)}).catch(function(){})}}OB=LV>=1&&d.ob?d.ob:null;$('nvO').hidden=!OB;var na=LV>=1&&d.au?d.au:null;if(na&&AU&&Date.now()<volHold){na.v=AU.v;na.m=AU.m}AU=na;var nd=LV>=1&&d.dc?d.dc:null;if(nd&&DC&&Date.now()<dcHold){nd.v=DC.v;nd.m=DC.m}DC=nd;if(Date.now()>=miHold)MI=LV>=1&&d.mi!==undefined?d.mi:null;refreshAudio();refreshStats();if((LV<1||!OB)&&view==='stream')show('main');if(LV<1&&view!=='main')show('main');refreshStream();setTheme(d.th);$('ttl').textContent=d.title||'BMONITOR';$('dot').className='';
  $('gm').textContent=d.game||S.noGame;
  $('mood').textContent=mood(d);$('vd').textContent=d.vd||'';
  $('fps').textContent=d.fps>0?d.fps:'--';
@@ -398,16 +399,20 @@ var wl=null;
 if(navigator.wakeLock){$('bAw').hidden=false;$('bAw').onclick=function(){if(wl){wl.release();wl=null;this.style.color=''}else{var b=this;navigator.wakeLock.request('screen').then(function(x){wl=x;b.style.color='var(--lo)'}).catch(function(){})}}}
 $('foot').textContent=S.foot;
 // ---------- controle do PC (aparelho pareado) ----------
-var TK=(function(){var m=/[?&]t=([0-9a-fA-F]{16,128})/.exec(location.search);if(m){ls('tk',m[1]);return m[1]}return ls('tk')||''})(),LV=0,view='main',pinMem='',pinT=0,cur=null;
+var hintInit=0,autoTried=0,TK=(function(){var m=/[?&]t=([0-9a-fA-F]{16,128})/.exec(location.search);if(m){ls('tk',m[1]);return m[1]}return ls('tk')||''})(),LV=0,view='main',pinMem='',pinT=0,cur=null;
 function hd(x){var h={},k;if(TK)h['X-Tk']=TK;if(x)for(k in x)h[k]=x[k];return h}
 function api(p,m,x){return fetch(p+(p.indexOf('?')<0?'?':'&')+'k='+K,{method:m||'GET',headers:hd(x),cache:'no-store'}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
 function toast(t){var a=$('al');a.textContent=t;a.className='al show';setTimeout(function(){a.className='al'},3500)}
 // o endereco (e o manifesto) levam o token do aparelho: quem adiciona o painel a tela inicial leva o pareamento junto
-$('hb').onclick=function(){var x=$('hx');x.hidden=!x.hidden;if(!x.hidden)$('pc').focus()};$('pb').onclick=function(){var c=$('pc').value||'';if(c.length<6){toast(S.pairFail);return}api('/pair?p='+encodeURIComponent(c)+'&n='+encodeURIComponent(devName()),'POST').then(function(j){if(j.ok&&j.tk){TK=j.tk;ls('tk',TK);toast(S.paired);keepUrl();tick()}else toast(S.pairFail)}).catch(function(){toast(S.pairFail)})};
+function doPair(m,pin){return api('/pair?m='+m+'&n='+encodeURIComponent(devName()),'POST',pin?{'X-Pin':pin}:null).then(function(j){if(j.ok&&j.tk){TK=j.tk;ls('tk',TK);ls('vo','');keepUrl();tick();return 1}return j.e||'bad'})}
+function pairErr(e){toast(e==='pin'?S.pinBad:e==='nopin'?S.noPin:e==='off'?S.pairOff:S.pairFail)}
+$('hb').onclick=function(){var x=$('hx');x.hidden=!x.hidden};$('pv').onclick=function(){ls('vo','1');$('hx').hidden=true};
+$('p1').onclick=function(){doPair(1).then(function(r){if(r===1)toast(S.paired);else pairErr(r)}).catch(function(){toast(S.pairFail)})};
+$('p2').onclick=function(){var r=$('pr');r.hidden=!r.hidden;if(!r.hidden)$('pc').focus()};
+$('pb').onclick=function(){var c=$('pc').value||'';if(c.length<4){toast(S.pinBad);return}doPair(2,c).then(function(r){if(r===1){$('pc').value='';toast(S.paired)}else pairErr(r)}).catch(function(){toast(S.pairFail)})};
 function keepUrl(){try{history.replaceState(null,'','/?k='+encodeURIComponent(K)+(TK?'&t='+TK:''));var l=document.querySelector('link[rel=manifest]');if(l&&TK)l.href='/m?k='+encodeURIComponent(K)+'&t='+TK}catch(e){}}
 function devName(){var u=navigator.userAgent,n='';if(/iPhone/.test(u))n='iPhone';else if(/iPad/.test(u))n='iPad';else if(/Android/.test(u))n='Android';else if(/Windows/.test(u))n='Windows';else if(/Mac/.test(u))n='Mac';else n='Browser';return n}
-(function(){var m=/[?&]p=(\d{6})/.exec(location.search);if(!m){keepUrl();return}
- api('/pair?p='+m[1]+'&n='+encodeURIComponent(devName()),'POST').then(function(j){if(j.ok&&j.tk){TK=j.tk;ls('tk',TK);toast(S.paired)}else toast(S.pairFail);keepUrl();tick()}).catch(function(){toast(S.pairFail)})})();
+keepUrl();
 $('nvM').textContent=S.tPanel;$('nvD').textContent=S.tDesk;$('nvO').textContent=S.tStream||'Stream';$('nvA').textContent=S.tApps;$('nvS').textContent=S.tSet;
 // convite para por o painel na tela inicial (so no navegador, so uma vez; o navegador nao deixa fazer isso sozinho)
 (function(){var u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Mac/.test(u)&&navigator.maxTouchPoints>1),and=/Android/.test(u);

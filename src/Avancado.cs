@@ -571,9 +571,25 @@ namespace PCMonitor
                     lock (seenReq) { string old; if (seenReq.TryGetValue(ip + path, out old) && old == sig) return; seenReq[ip + path] = sig; }
                 }
                 string ua = c.Request.UserAgent ?? ""; string kind = ua.Contains("iPhone") ? "iPhone" : ua.Contains("iPad") ? "iPad" : ua.Contains("Android") ? "Android" : "outro";
-                Log.Write("Painel: " + c.Request.HttpMethod + " " + path + (c.Request.QueryString["p"] != null ? " +codigo-de-pareamento" : "") + (c.Request.QueryString["t"] != null ? " +token-no-endereco" : "") + " de " + ip + " [" + kind + "] " + sig);
+                Log.Write("Painel: " + c.Request.HttpMethod + " " + path + (path == "/pair" ? " modo=" + c.Request.QueryString["m"] : "") + (c.Request.QueryString["t"] != null ? " +token-no-endereco" : "") + " de " + ip + " [" + kind + "] " + sig);
             }
             catch { }
+        }
+
+        // o pedido veio do proprio PC? (loopback ou um dos enderecos deste PC: a conexao TCP nao deixa outro aparelho fingir isso)
+        static bool IsSelf(System.Net.IPEndPoint ep)
+        {
+            if (ep == null) return false;
+            System.Net.IPAddress a = ep.Address;
+            if (System.Net.IPAddress.IsLoopback(a)) return true;
+            try
+            {
+                foreach (System.Net.NetworkInformation.NetworkInterface ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                    foreach (System.Net.NetworkInformation.UnicastIPAddressInformation u in ni.GetIPProperties().UnicastAddresses)
+                        if (u.Address.Equals(a)) return true;
+            }
+            catch { }
+            return false;
         }
 
         static void Handle(HttpListenerContext c)
@@ -585,9 +601,14 @@ namespace PCMonitor
             LogReq(c, path, tk);
             if (path == "/pair")
             {
-                // pareamento: o codigo de 6 digitos mostrado no PC troca por um token que fica so no celular
-                int plv = 0; string nt = post ? RemoteControl.TryPair(c.Request.QueryString["p"], c.Request.QueryString["n"], out plv) : null;
-                Send(c, nt != null ? 200 : 403, "application/json", nt != null ? "{\"ok\":1,\"tk\":\"" + nt + "\",\"lv\":" + plv + "}" : "{\"ok\":0}"); return;
+                // pareamento: m=1 Controlar, m=2 Administrar (com o PIN em p), m=0 automatico (so vale aberto no proprio PC).
+                // Troca por um token que fica so no aparelho.
+                int want; int.TryParse(c.Request.QueryString["m"], out want);
+                bool self = IsSelf(c.Request.RemoteEndPoint);
+                int plv = 0; string perr = "bad", nt = null;
+                if (post && (want != 0 || self)) nt = RemoteControl.TryPair(want == 0 ? 2 : want, c.Request.Headers["X-Pin"], c.Request.QueryString["n"], self, out plv, out perr);
+                else if (post) perr = "ask";
+                Send(c, 200, "application/json", nt != null ? "{\"ok\":1,\"tk\":\"" + nt + "\",\"lv\":" + plv + "}" : "{\"ok\":0,\"e\":\"" + perr + "\"}"); return;
             }
             int lv = RemoteControl.LevelOf(tk);
             if (path == "/d") { Send(c, 200, "application/json", Json(m, lv)); return; }
@@ -701,7 +722,7 @@ namespace PCMonitor
                 new string[] { "lastGame", Lang.T("Última partida") }, new string[] { "lim", Lang.T("Limite principal:") },
                 new string[] { "sAvg", Lang.T("FPS médio") }, new string[] { "s1", "1% low" }, new string[] { "sSt", Lang.T("travadas") }, new string[] { "sT", Lang.T("temp. máx.") },
                 new string[] { "alT", Lang.T("Temperatura alta: {0}°C") }, new string[] { "alP", Lang.T("Ping alto: {0} ms") }, new string[] { "alF", Lang.T("Queda forte de FPS!") },
-                new string[] { "tPanel", Lang.T("Painel") }, new string[] { "tApps", Lang.T("Programas") }, new string[] { "tSet", Lang.T("Ajustes") }, new string[] { "tDesk", Lang.T("Mesa") }, new string[] { "pcPh", Lang.T("Código ou senha") }, new string[] { "pcGo", Lang.T("Parear") }, new string[] { "hintShort", Lang.T("Aparelho não pareado: só mostra os números. Digite a senha de pareamento ou o código do PC.") }, new string[] { "hintLink", Lang.T("Parear para controlar") }, new string[] { "hintNone", Lang.T("Este aparelho ainda não está pareado, por isso só mostra os números. Para controlar o PC, no PC abra Ajustes > Ferramentas > Parear novo aparelho e leia o QR Code de lá.") }, new string[] { "hintBad", Lang.T("O pareamento deste aparelho não vale mais (foi removido no PC). Pareie de novo em Ajustes > Ferramentas > Parear novo aparelho.") }, new string[] { "instIos", Lang.T("Para abrir como um app: toque em Compartilhar e depois em Adicionar à Tela de Início.") }, new string[] { "instAnd", Lang.T("Para abrir como um app: toque no menu ⋮ do navegador e depois em Adicionar à tela inicial.") }, new string[] { "instNo", Lang.T("Agora não") }, new string[] { "dkEdit", Lang.T("Editar") }, new string[] { "dkFill", Lang.T("Preencher") }, new string[] { "dkDone", Lang.T("Concluir") }, new string[] { "dkName", Lang.T("Nome") }, new string[] { "dkCol", Lang.T("Cor") }, new string[] { "dkNoCol", Lang.T("Sem cor") }, new string[] { "dkSave", Lang.T("Salvar") }, new string[] { "dkHint", Lang.T("Arraste para mudar a ordem, toque para editar") }, new string[] { "noDesk", Lang.T("Nenhum widget na Mesa. Toque em Editar e depois em + para adicionar.") },
+                new string[] { "tPanel", Lang.T("Painel") }, new string[] { "tApps", Lang.T("Programas") }, new string[] { "tSet", Lang.T("Ajustes") }, new string[] { "tDesk", Lang.T("Mesa") }, new string[] { "pcPh", Lang.T("PIN do PC") }, new string[] { "pcGo", Lang.T("Entrar") }, new string[] { "hintShort", Lang.T("Este aparelho só mostra os números. O que ele pode fazer no PC? Controlar: programas, volume e Mesa. Administrar: também desligar e reiniciar (pede o PIN).") }, new string[] { "lvView", Lang.T("Só ver") }, new string[] { "lvCtl", Lang.T("Controlar") }, new string[] { "lvAdm", Lang.T("Administrar") }, new string[] { "hintLink", Lang.T("Parear para controlar") }, new string[] { "hintNone", Lang.T("Este aparelho ainda não está pareado, por isso só mostra os números. Para controlar o PC, no PC abra Ajustes > Ferramentas > Parear novo aparelho e leia o QR Code de lá.") }, new string[] { "hintBad", Lang.T("O pareamento deste aparelho não vale mais (foi removido no PC). Pareie de novo em Ajustes > Ferramentas > Parear novo aparelho.") }, new string[] { "instIos", Lang.T("Para abrir como um app: toque em Compartilhar e depois em Adicionar à Tela de Início.") }, new string[] { "instAnd", Lang.T("Para abrir como um app: toque no menu ⋮ do navegador e depois em Adicionar à tela inicial.") }, new string[] { "instNo", Lang.T("Agora não") }, new string[] { "dkEdit", Lang.T("Editar") }, new string[] { "dkFill", Lang.T("Preencher") }, new string[] { "dkDone", Lang.T("Concluir") }, new string[] { "dkName", Lang.T("Nome") }, new string[] { "dkCol", Lang.T("Cor") }, new string[] { "dkNoCol", Lang.T("Sem cor") }, new string[] { "dkSave", Lang.T("Salvar") }, new string[] { "dkHint", Lang.T("Arraste para mudar a ordem, toque para editar") }, new string[] { "noDesk", Lang.T("Nenhum widget na Mesa. Toque em Editar e depois em + para adicionar.") },
                 new string[] { "szH", Lang.T("Tamanho") }, new string[] { "sz1", Lang.T("Pequeno") }, new string[] { "sz2", Lang.T("Largo") }, new string[] { "sz3", Lang.T("Grande") }, new string[] { "dkDel", Lang.T("Remover") }, new string[] { "dkDelQ", Lang.T("Remover {0} da Mesa?") }, new string[] { "addH", Lang.T("Adicionar widget") }, new string[] { "added", Lang.T("Adicionado") }, new string[] { "libRm", Lang.T("Removido da lista") }, new string[] { "dkFull", Lang.T("Limite de 24 widgets atingido") }, new string[] { "dkCancel", Lang.T("Cancelar") },
                 new string[] { "appsH", Lang.T("Programas abertos") }, new string[] { "close", Lang.T("Fechar") }, new string[] { "force", Lang.T("Forçar") }, new string[] { "noApps", Lang.T("Nenhum programa com janela aberta.") },
                 new string[] { "pwrH", Lang.T("Energia do PC") }, new string[] { "lock", Lang.T("Bloquear") }, new string[] { "sleep", Lang.T("Suspender") }, new string[] { "restart", Lang.T("Reiniciar") }, new string[] { "shutdown", Lang.T("Desligar") }, new string[] { "cancelPwr", Lang.T("Cancelar") },
@@ -709,7 +730,7 @@ namespace PCMonitor
                 new string[] { "setH", Lang.T("Aparência do HUD") }, new string[] { "themeH", Lang.T("Temas") }, new string[] { "colH", Lang.T("Cores") },
                 new string[] { "cLo", Lang.T("Baixo (ok)") }, new string[] { "cMid", Lang.T("Médio") }, new string[] { "cHi", Lang.T("Alto") }, new string[] { "cCr", Lang.T("Crítico") }, new string[] { "cLb", Lang.T("Rótulos") }, new string[] { "cBg", Lang.T("Fundo") },
                 new string[] { "tgH", Lang.T("Opções") }, new string[] { "tgStream", Lang.T("Modo streamer") }, new string[] { "tgF", Lang.T("Temperatura em °F") }, new string[] { "tgClock", Lang.T("Mostrar o relógio") }, new string[] { "tgFps", Lang.T("Média e 1% low do FPS") }, new string[] { "titleL", Lang.T("Título do HUD") },
-                new string[] { "noPerm", Lang.T("Sem permissão para isso.") }, new string[] { "paired", Lang.T("Aparelho pareado!") }, new string[] { "pairFail", Lang.T("Código inválido ou expirado.") },
+                new string[] { "noPerm", Lang.T("Sem permissão para isso.") }, new string[] { "paired", Lang.T("Aparelho pareado!") }, new string[] { "pairFail", Lang.T("Não foi possível parear.") }, new string[] { "noPin", Lang.T("Defina um PIN no PC antes (Configurações > Painel remoto).") }, new string[] { "pairOff", Lang.T("O controle está desligado no PC.") }, new string[] { "pairedSelf", Lang.T("Aberto no próprio PC: entrou como Administrador.") },
                 new string[] { "tStream", Lang.T("Stream") }, new string[] { "profH", Lang.T("Perfis prontos") }, new string[] { "profRep", Lang.T("Substituir") }, new string[] { "profAdd", Lang.T("Adicionar") }, new string[] { "profQ", Lang.T("Substituir todos os botões da Mesa pelo perfil {0}?") }, new string[] { "profOk", Lang.T("Perfil aplicado.") }, new string[] { "obsOff", Lang.T("OBS não conectado") }, new string[] { "obsLive", Lang.T("AO VIVO") }, new string[] { "obsOffline", Lang.T("OFFLINE") }, new string[] { "obsRec", Lang.T("Gravando") }, new string[] { "obsPaused", Lang.T("Pausado") }, new string[] { "obsStopQ", Lang.T("Parar a transmissão ao vivo?") }, new string[] { "obsStop", Lang.T("Parar") }, new string[] { "obsGone", Lang.T("Não encontrado no OBS") }, new string[] { "noStream", Lang.T("Nenhum widget na aba Stream. Crie no PC, em Ajustes > Ferramentas.") },
                 new string[] { "foot", Lang.T("Mantenha o PC e o celular na mesma rede. Feche esta página quando não precisar.") } };
             StringBuilder b = new StringBuilder("{");

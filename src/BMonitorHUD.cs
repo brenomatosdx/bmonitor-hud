@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.11.7.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.11.7.0")]
+[assembly: System.Reflection.AssemblyVersion("2.11.8.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.11.8.0")]
 
 namespace PCMonitor
 {
@@ -4529,17 +4529,17 @@ namespace PCMonitor
             Section(p, Lang.T("Resumo da semana"), ref y);
             Chk(p, Lang.T("Mostrar um aviso na bandeja uma vez por semana com o resumo das suas partidas"), 20, y, 480, 24,
                 delegate { return AppSettings.WeeklyNotice; }, delegate(bool v) { AppSettings.WeeklyNotice = v; }, false); y += 40;
-            Section(p, Lang.T("Painel no celular"), ref y);
+            Section(p, Lang.T("Painel remoto (celular, tablet ou outra tela)"), ref y);
             y += 30;   // a caixa de selecao fica em y - 30; o QR code vem logo abaixo
             QrBox qr = new QrBox(); qr.Placeholder = Lang.T("O QR code aparece aqui quando o painel estiver ligado."); qr.SetBounds(38, y, 176, 176); p.Controls.Add(qr);
             Label phoneInfo = Lbl(p, "", 228, y + 112, 300, 34); phoneInfo.ForeColor = Theme.Dim; phoneInfo.Font = new Font(Lang.T("Segoe UI"), 7.5f);
             ComboBox netPick = new ComboBox(); netPick.DropDownStyle = ComboBoxStyle.DropDownList; netPick.SetBounds(228, y + 150, 300, 24); p.Controls.Add(netPick);
             bool fillingNets = false;
-            string hintText = Lang.T("Aponte a câmera do celular para o código ao lado e toque no link que aparecer. O celular precisa estar na mesma rede do PC; se o PC estiver em duas redes, escolha abaixo a do seu celular.");
+            string hintText = Lang.T("Aponte a câmera do celular para o código ou copie o endereço para abrir em outra tela, como um segundo monitor. O aparelho precisa estar na mesma rede do PC; se o PC estiver em duas redes, escolha abaixo a certa.");
             Label qrHint = Lbl(p, "", 228, y, 300, 66); qrHint.ForeColor = Theme.Text;
-            Button phoneCopy = new GamerButton(); phoneCopy.Text = Lang.T("Copiar endereço"); phoneCopy.SetBounds(228, y + 76, 180, 28);
+            Button phoneCopy = new GamerButton(); phoneCopy.Text = Lang.T("Copiar endereço"); phoneCopy.SetBounds(228, y + 76, 180, 28);   // ao lado: Ver tutorial
             Action refreshPhone = null;
-            Chk(p, Lang.T("Mostrar os números do PC no navegador do celular (na mesma rede Wi-Fi)"), 20, y - 30, 480, 24,
+            Chk(p, Lang.T("Mostrar os números do PC no navegador de outro aparelho ou tela"), 20, y - 30, 480, 24,
                 delegate { return AppSettings.PhoneOn; }, delegate(bool v) { AppSettings.PhoneOn = v; hud.SyncPhone(); if (refreshPhone != null) refreshPhone(); }, false);
             refreshPhone = delegate
             {
@@ -4559,24 +4559,21 @@ namespace PCMonitor
             refreshers.Add(refreshPhone);
             refreshPhone();
             phoneCopy.Click += delegate { try { if (PhoneServer.Running) { Clipboard.SetText(PhoneServer.LocalUrl()); phoneCopy.Text = Lang.T("Endereço copiado"); } } catch { } };
-            p.Controls.Add(phoneCopy); y += 186;
+            p.Controls.Add(phoneCopy);
+            // video curto mostrando o pareamento (baixa na primeira vez; sempre disponivel, mesmo com o painel desligado)
+            GamerButton tutB = new GamerButton(); tutB.Text = Lang.T("Ver tutorial"); tutB.SetBounds(418, y + 76, 110, 28); p.Controls.Add(tutB);
+            new ToolTip().SetToolTip(tutB, Lang.T("Vídeo curto mostrando como conectar o celular, o tablet ou um segundo monitor."));
+            tutB.Click += delegate { Tutorial.Open(this, Tutorial.Pairing); };
+            y += 186;
             Label phoneNote = Lbl(p, Lang.T("Enquanto o painel estiver ligado, o programa libera sozinho a porta 8765 no firewall do Windows, só para a sua rede local, e remove a liberação ao desligar. A chave no endereço protege o acesso: quem tiver o link, na sua rede, vê os números do PC."), 38, y, 470, 40); phoneNote.ForeColor = Theme.Dim; y += 48;
-            Section(p, Lang.T("Controle pelo celular"), ref y);
-            Chk(p, Lang.T("Permitir controlar o PC pelo celular (programas abertos, energia e aparência)"), 20, y, 480, 24,
+            // controle pelo mesmo painel (antes era uma secao separada): o aparelho escolhe o nivel ao abrir o QR ou o link
+            Chk(p, Lang.T("Permitir controlar o PC por esses aparelhos (programas, volume, Mesa e energia)"), 20, y, 480, 24,
                 delegate { return AppSettings.RemoteOn; }, delegate(bool v) { AppSettings.RemoteOn = v; }, false); y += 30;
-            Label remNote = Lbl(p, Lang.T("Desligado por padrão. Só aparelhos pareados por aqui controlam o PC. Desligar, reiniciar, suspender e forçar o fechamento de programas exigem um aparelho Administrador e o PIN. Use só em redes em que você confia."), 38, y, 470, 52); remNote.ForeColor = Theme.Dim; y += 58;
+            Label remNote = Lbl(p, Lang.T("Desligado por padrão. Aberto neste PC (por exemplo, num segundo monitor), o painel entra direto como Administrador. Em outro aparelho, a pessoa escolhe ao abrir: Controlar entra na hora e avisa aqui; Administrar pede o PIN. Desligar, reiniciar, suspender e forçar o fechamento de programas sempre pedem o PIN. Use só em redes em que você confia."), 38, y, 470, 96); remNote.ForeColor = Theme.Dim; y += 100;
             GamerButton pinB = new GamerButton(); pinB.Text = RemoteControl.HasPin ? Lang.T("Alterar PIN") : Lang.T("Definir PIN"); pinB.SetBounds(38, y, 140, 30); p.Controls.Add(pinB);
             pinB.Click += delegate { if (PinForm.Ask(this)) pinB.Text = Lang.T("Alterar PIN"); };
-            GamerButton pairB = new GamerButton(); pairB.Primary = true; pairB.Text = Lang.T("Parear novo aparelho"); pairB.SetBounds(188, y, 200, 30); p.Controls.Add(pairB);
-            y += 40;
-            GamerButton passB = new GamerButton(); passB.Text = RemoteControl.HasPass ? Lang.T("Alterar senha de pareamento") : Lang.T("Definir senha de pareamento"); passB.SetBounds(38, y, 350, 30); p.Controls.Add(passB);
-            GamerButton rmPassB = new GamerButton(); rmPassB.Text = Lang.T("Remover senha"); rmPassB.SetBounds(398, y, 110, 30); p.Controls.Add(rmPassB);
-            // com a senha fixa cadastrada, o pareamento por QR/codigo some (a permissao de cada aparelho muda na lista abaixo)
-            Action syncPass = delegate { bool h = RemoteControl.HasPass; pairB.Visible = !h; rmPassB.Visible = h; passB.Text = h ? Lang.T("Alterar senha de pareamento") : Lang.T("Definir senha de pareamento"); };
-            passB.Click += delegate { if (PinForm.AskPass(this)) syncPass(); };
-            rmPassB.Click += delegate { RemoteControl.ClearPass(); syncPass(); };
-            syncPass(); y += 36;
-            GamerButton deskB = new GamerButton(); deskB.Text = Lang.T("Editar a mesa de botões do celular..."); deskB.SetBounds(38, y, 350, 30); p.Controls.Add(deskB); deskB.Click += delegate { DeskForm.Open(this, Desk.Mesa); }; y += 40;
+            GamerButton deskB = new GamerButton(); deskB.Text = Lang.T("Editar a mesa de botões..."); deskB.SetBounds(188, y, 320, 30); p.Controls.Add(deskB); deskB.Click += delegate { DeskForm.Open(this, Desk.Mesa); }; y += 40;
+            Label devsH = Lbl(p, Lang.T("Aparelhos pareados"), 38, y, 470, 20); devsH.ForeColor = Theme.Text; y += 22;
             ListBox devs = new ListBox(); devs.SetBounds(38, y, 470, 84); p.Controls.Add(devs); y += 92;
             Action refreshDevs = delegate
             {
@@ -4584,11 +4581,11 @@ namespace PCMonitor
                 lock (RemoteControl.Sync) foreach (RemoteDevice d in RemoteControl.Devices) devs.Items.Add(d.Name + "  \u00B7  " + d.LevelText + "  \u00B7  " + Lang.T("último acesso ") + d.LastSeen.ToString("dd/MM HH:mm"));
             };
             refreshDevs();
-            pairB.Click += delegate
-            {
-                if (!AppSettings.RemoteOn) { MessageBox.Show(this, Lang.T("Marque primeiro a opção de permitir o controle pelo celular."), Lang.T("BMonitor HUD"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-                PairForm.Open(this); refreshDevs();
-            };
+            // aparelho novo pareado pelo QR/link com a janela aberta: a lista acompanha
+            int devCount = RemoteControl.Devices.Count;
+            System.Windows.Forms.Timer devT = new System.Windows.Forms.Timer(); devT.Interval = 2000;
+            devT.Tick += delegate { int n = RemoteControl.Devices.Count; if (n != devCount) { devCount = n; refreshDevs(); } };
+            devT.Start(); Disposed += delegate { devT.Stop(); devT.Dispose(); };
             GamerButton lvB = new GamerButton(); lvB.Text = Lang.T("Mudar permissão"); lvB.SetBounds(38, y, 150, 30); p.Controls.Add(lvB);
             lvB.Click += delegate
             {
