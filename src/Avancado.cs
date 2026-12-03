@@ -311,7 +311,7 @@ namespace PCMonitor
 
         public TrendForm()
         {
-            Text = Lang.T("Tend\u00EAncia por jogo"); StartPosition = FormStartPosition.CenterScreen; TopMost = true; ShowInTaskbar = false;
+            Text = Lang.T("Tend\u00EAncia por jogo"); StartPosition = FormStartPosition.CenterScreen; ShowInTaskbar = true;
             Font = new Font("Segoe UI", 9); ClientSize = new Size(680, 520); MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
             Label l = new Label(); l.Text = Lang.T("Jogo:"); l.SetBounds(10, 14, 50, 20); Controls.Add(l);
             game = new ComboBox(); game.DropDownStyle = ComboBoxStyle.DropDownList; game.SetBounds(60, 11, 260, 24); game.SelectedIndexChanged += delegate { Fill(); }; Controls.Add(game);

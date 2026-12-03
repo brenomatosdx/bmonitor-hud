@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.11.8.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.11.8.0")]
+[assembly: System.Reflection.AssemblyVersion("2.11.9.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.11.9.0")]
 
 namespace PCMonitor
 {
@@ -2031,7 +2031,7 @@ namespace PCMonitor
             if (CpuTemp >= 0) add(Lang.T("Temperatura da CPU"), "ok", CpuTemp + " \u00B0C"); else add(Lang.T("Temperatura da CPU"), AppSettings.AntiCheat ? "info" : "aviso", CpuTempHint.Length > 0 ? CpuTempHint : Lang.T("sem leitura"));
             if (hw.Ok) add(Lang.T("Sensores avan\u00E7ados"), "ok", hw.FullMode ? Lang.T("ativos (CPU + placa-m\u00E3e + GPU)") : Lang.T("ativos (s\u00F3 GPU)"));
             else if (AppSettings.AntiCheat) add(Lang.T("Sensores avan\u00E7ados"), "info", Lang.T("modo anti-cheat ativo (sem leitura da CPU)"));
-            else if (!AppSettings.UseSensors) add(Lang.T("Sensores avan\u00E7ados"), "info", Lang.T("sensores desligados (\u2699 > Sensores)"));
+            else if (!AppSettings.UseSensors) add(Lang.T("Sensores avan\u00E7ados"), "info", Lang.T("sensores desligados (Configura\u00E7\u00F5es > Sensores)"));
             else add(Lang.T("Sensores avan\u00E7ados"), "aviso", hw.Error.Length > 0 ? hw.Error : Lang.T("n\u00E3o iniciaram"));
             add(Lang.T("Driver de sensores (PawnIO)"), PawnIo.Installed() ? "ok" : "info", PawnIo.Installed() ? Lang.T("instalado") : Lang.T("n\u00E3o instalado (a temperatura da CPU precisa dele)"));
             string gsrc = nvml.Ok ? "NVML (NVIDIA)" : (hw.Ok && hw.GpuLoad >= 0 ? "LibreHardwareMonitor" : Lang.T("contadores do Windows"));
@@ -2084,8 +2084,8 @@ namespace PCMonitor
         string ComputeTempHint()
         {
             if (AppSettings.AntiCheat) return Lang.T("modo anti-cheat ativo (sem leitura da CPU)");
-            if (!AppSettings.UseSensors) return Lang.T("sensores desligados (\u2699 > Sensores)");
-            if (!PawnIo.Installed()) return Lang.T("driver n\u00E3o instalado (\u2699 > Sensores)");
+            if (!AppSettings.UseSensors) return Lang.T("sensores desligados (Configura\u00E7\u00F5es > Sensores)");
+            if (!PawnIo.Installed()) return Lang.T("driver n\u00E3o instalado (Configura\u00E7\u00F5es > Sensores)");
             if (!hw.Ok) return Lang.T("falha ao abrir sensores (veja o log)");
             return Lang.T("sem leitura nesta CPU");
         }
@@ -2294,9 +2294,9 @@ namespace PCMonitor
     {
         // ── Tema (edite as cores aqui: FromArgb(opacidade, R, G, B)) ──
         static Color BgDark { get { return AppSettings.Colors[6]; } }
-        static readonly Color Border = Color.FromArgb(180, 50, 65, 85);
-        static readonly Color GameRed = Color.FromArgb(255, 255, 45, 60);       // Modo Gamer ligado: borda/título/botão em vermelho
-        static readonly Color GameRedFill = Color.FromArgb(235, 105, 12, 22);
+        static readonly Color Border = Color.FromArgb(150, 62, 68, 74);   // hairline neutra
+        static readonly Color GameRed = Color.FromArgb(255, 163, 230, 53);      // Modo Gamer ligado: contorno no acento (lima)
+        static readonly Color GameRedFill = Color.FromArgb(235, 30, 40, 16);
         static readonly Color TextC = Color.FromArgb(255, 225, 230, 240);
         static Color Pick(int i) { return AppSettings.SingleColor ? AppSettings.Colors[5] : AppSettings.Colors[i]; }
         static Color TextDim { get { return AppSettings.Colors[4]; } }
@@ -2304,11 +2304,11 @@ namespace PCMonitor
         static Color Accent { get { return Pick(1); } }
         static Color Warn { get { return Pick(2); } }
         static Color Crit { get { return Pick(3); } }
-        static readonly Color BarBg = Color.FromArgb(130, 35, 42, 58);
-        static readonly Color HeaderBg = Color.FromArgb(220, 28, 34, 48);
-        static readonly Color CloseC = Color.FromArgb(255, 255, 75, 95);
-        static readonly Color MinimizeC = Color.FromArgb(255, 255, 200, 50);
-        static readonly Color MsgBg = Color.FromArgb(210, 30, 34, 42);
+        static readonly Color BarBg = Color.FromArgb(130, 40, 44, 48);
+        static readonly Color HeaderBg = Color.FromArgb(220, 22, 25, 29);
+        static readonly Color CloseC = Color.FromArgb(255, 160, 167, 175);
+        static readonly Color MinimizeC = Color.FromArgb(255, 160, 167, 175);
+        static readonly Color MsgBg = Color.FromArgb(210, 24, 28, 32);
 
         // ── Barra compacta ──
         const int TopBarWidth = 740;
@@ -2316,16 +2316,16 @@ namespace PCMonitor
         const int TopBarY = 0;
         const bool MinimizeToTop = true;
 
-        Font fTitle = new Font(Lang.T("Segoe UI Semibold"), 10.5f);
-        Font fSection = new Font(Lang.T("Segoe UI Semibold"), 9f);
+        Font fTitle = Fonts.SansSemi(10f);
+        Font fSection = Fonts.SansSemi(8.75f);
         Font fIcon = new Font(Lang.T("Segoe UI Symbol"), 9.5f);
         Font fIconSm = new Font(Lang.T("Segoe UI Symbol"), 8.5f);
-        Font fNormal = new Font(Lang.T("Segoe UI"), 8.5f);
-        Font fSmall = new Font(Lang.T("Segoe UI"), 7.5f);
-        Font fMono = new Font("Consolas", 9, FontStyle.Bold);   // numeros principais: maiores e de largura fixa
-        Font fMonoSm = new Font("Consolas", 7.5f);
-        Font fCompact = new Font("Consolas", 9, FontStyle.Bold);
-        Font fCompactLabel = new Font("Consolas", 8);
+        Font fNormal = Fonts.Sans(8.25f);
+        Font fSmall = Fonts.Sans(7.25f);
+        Font fMono = Fonts.MonoSemi(8.5f);   // numeros principais: maiores e de largura fixa
+        Font fMonoSm = Fonts.Mono(7.25f);
+        Font fCompact = Fonts.MonoSemi(8.5f);
+        Font fCompactLabel = Fonts.Mono(7.5f);
 
         StringFormat sfRight = new StringFormat();
         Dictionary<int, SolidBrush> brushes = new Dictionary<int, SolidBrush>();
@@ -3012,7 +3012,7 @@ namespace PCMonitor
             if (manual) ConfirmAndInstall(info);
             else
             {
-                ShowToast(Lang.T("Nova vers\u00E3o ") + info.Version + Lang.T(" dispon\u00EDvel (\u2B06)"));
+                ShowToast(Lang.T("Nova vers\u00E3o ") + info.Version + Lang.T(" dispon\u00EDvel"));
                 // avisa uma vez por versao com a janela de novidades; durante o Modo Gamer so o icone fica na barra, sem interromper o jogo
                 if (askedVersion != info.Version.ToString() && !GameMode.On)
                 {
@@ -3128,6 +3128,7 @@ namespace PCMonitor
             autoGameTimer.Start();
             GameAnalyzer.SessionEnded += delegate(SessionInfo si) { try { BeginInvoke(new MethodInvoker(delegate { ShowSessionBalloon(si); })); } catch { } };
             GameAnalyzer.Alert += delegate(int kind, string msg) { try { BeginInvoke(new MethodInvoker(delegate { AlertToast.Show(msg); })); } catch { } };
+            Boost.Notice += delegate(string s) { try { BeginInvoke(new MethodInvoker(delegate { AlertToast.Show(s); })); } catch { } };
             // aviso de saude (temperatura em repouso / disco): 3 min apos iniciar e depois de 12 em 12 horas, no maximo 1 vez por semana
             System.Windows.Forms.Timer healthTimer = new System.Windows.Forms.Timer(); healthTimer.Interval = 3 * 60 * 1000;
             healthTimer.Tick += delegate
@@ -3497,7 +3498,7 @@ namespace PCMonitor
             float gw = g.MeasureString("GAMER", fCompactLabel).Width - 4;   // a pilula acompanha o tamanho do texto
             RectangleF pill = new RectangleF(cx, 1.5f, gw + 12, 15);
             RoundRect(g, pill, 7, gon ? GameRedFill : BarBg, gon ? GameRed : Border, 1);
-            g.DrawString("GAMER", fCompactLabel, B(gon ? Color.White : TextDim), pill.X + 4, pill.Y + 0.5f);
+            g.DrawString("GAMER", fCompactLabel, B(gon ? GameRed : TextDim), pill.X + 4, pill.Y + 0.5f);
             hit["_game"] = pill;
             cx += pill.Width + 10;
             if (!tst && AppSettings.SecretTheme == "proprayer") cx += SecretThemes.PaintMascot(g, cx - 4, 1) + 6;
@@ -3581,8 +3582,10 @@ namespace PCMonitor
             if (!tst && AppSettings.Bar(128))
             {
                 CSep(g, ref any);
-                SegS(g, "\u25BC " + Speed(m.NetDown), "\u25BC 000,0 Mb/s", fCompactLabel, TextC, 6, 1);
-                SegS(g, "\u25B2 " + Speed(m.NetUp), "\u25B2 000,0 Mb/s", fCompactLabel, TextC, 12, 1);
+                Glyph.Draw(g, "arrow-down", cx, 4, 10, TextDim); cx += 12;
+                SegS(g, Speed(m.NetDown), "000,0 Mb/s", fCompactLabel, TextC, 8, 1);
+                Glyph.Draw(g, "arrow-up", cx, 4, 10, TextDim); cx += 12;
+                SegS(g, Speed(m.NetUp), "000,0 Mb/s", fCompactLabel, TextC, 12, 1);
             }
 
             if (!tst) compactNeed = cx + iconsW + 4;   // largura que os numeros pedem (o aviso nao conta)
@@ -3646,9 +3649,9 @@ namespace PCMonitor
             bool gon = GameMode.On;
             RectangleF gb = new RectangleF(6, y, width - 12, 24);
             RoundRect(g, gb, 6, gon ? GameRedFill : HeaderBg, gon ? GameRed : Border, 1);
-            g.DrawString(Lang.T("Modo Gamer"), fSection, B(gon ? Color.White : TextC), gb.X + 10, gb.Y + 4);
+            g.DrawString(Lang.T("Modo Gamer"), fSection, B(TextC), gb.X + 10, gb.Y + 4);
             string gst = gameBusy ? Lang.T("aguarde") : (gon ? Lang.T("ligado") : Lang.T("desligado"));
-            g.DrawString(gst, fSmall, B(gon ? Color.White : TextDim), new RectangleF(gb.X, gb.Y + 5, gb.Width - 10, 18), sfRight);
+            g.DrawString(gst, fSmall, B(gon ? GameRed : TextDim), new RectangleF(gb.X, gb.Y + 5, gb.Width - 10, 18), sfRight);
             hit["_game"] = gb;
             y += 30;
 
@@ -3920,8 +3923,7 @@ namespace PCMonitor
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            TopMost = true;
-            ShowInTaskbar = false;
+            ShowInTaskbar = true;
             Font = new Font(Lang.T("Segoe UI"), 9);
             ClientSize = new Size(790, 694);
             KeyPreview = true;
@@ -3939,7 +3941,8 @@ namespace PCMonitor
             nav = new NavList(); nav.SetBounds(0, 108, 190, 532); Controls.Add(nav);
             content = new Panel(); content.SetBounds(194, 72, 592, 568); content.BackColor = Theme.Panel; Controls.Add(content);
             string[] navNames = new string[] { Lang.T("Aparência"), Lang.T("Exibição"), Lang.T("Modo Gamer"), Lang.T("Ferramentas"), Lang.T("Sensores"), Lang.T("Atalhos"), Lang.T("Geral") };
-            for (int i = 0; i < navNames.Length; i++) { nav.Items.Add(navNames[i]); Panel pg = Page(); pages.Add(pg); content.Controls.Add(pg); }
+            string[] navIcons = new string[] { "sliders", "monitor", "gamepad", "wrench", "activity", "keyboard", "settings" };
+            for (int i = 0; i < navNames.Length; i++) { nav.Items.Add(navNames[i]); nav.Icons.Add(navIcons[i]); Panel pg = Page(); pages.Add(pg); content.Controls.Add(pg); }
             BuildGeneral(pages[6]);
 
             BuildVisual(pages[0]);
@@ -3948,6 +3951,7 @@ namespace PCMonitor
             BuildTools(pages[3]);
             BuildSensors(pages[4]);
             BuildHotkeys(pages[5]);
+            foreach (Panel pg in pages) MakeAccordion(pg);
             nav.SelectedChanged += delegate { ShowPage(nav.Selected); if (nav.Selected == 3 && phoneRefresh != null) phoneRefresh(); };
             ShowPage(0);
 
@@ -4022,7 +4026,7 @@ namespace PCMonitor
         {
             if (helpTips == null) { helpTips = new ToolTip(); helpTips.AutoPopDelay = 30000; helpTips.InitialDelay = 150; helpTips.ReshowDelay = 100; helpTips.ShowAlways = true; }
             Label q = new Label(); q.Text = "?"; q.SetBounds(x, y, 20, 20); q.TextAlign = ContentAlignment.MiddleCenter;
-            q.Font = new Font("Segoe UI Semibold", 9); q.ForeColor = Theme.Dim; q.Cursor = Cursors.Help;
+            q.Font = Fonts.SansSemi(9f); q.ForeColor = Theme.Dim; q.Cursor = Cursors.Help;
             helpTips.SetToolTip(q, Wrap(tip, 70)); p.Controls.Add(q);
         }
 
@@ -4057,7 +4061,7 @@ namespace PCMonitor
         void ClearHighlights()
         {
             foreach (KeyValuePair<Control, Color> kv in hl) { try { kv.Key.ForeColor = kv.Value; } catch { } } hl.Clear();
-            foreach (Control c in hlBox) { GamerCheck gc = c as GamerCheck; if (gc != null) { gc.Highlight = false; gc.Invalidate(); } GamerButton gb = c as GamerButton; if (gb != null) { gb.Highlight = false; gb.Invalidate(); } }
+            foreach (Control c in hlBox) { GamerCheck gc = c as GamerCheck; if (gc != null) { gc.Highlight = false; gc.Invalidate(); } GamerButton gb = c as GamerButton; if (gb != null) { gb.Highlight = false; gb.Invalidate(); } if (c is ToolItem) { ((ToolItem)c).Highlight = false; c.Invalidate(); } }
             hlBox.Clear();
         }
         void Mark(Control c)
@@ -4065,6 +4069,7 @@ namespace PCMonitor
             GamerCheck gc = c as GamerCheck; GamerButton gb = c as GamerButton;
             if (gc != null) { gc.Highlight = true; gc.Invalidate(); hlBox.Add(c); }
             else if (gb != null) { gb.Highlight = true; gb.Invalidate(); hlBox.Add(c); }
+            else if (c is ToolItem) { ((ToolItem)c).Highlight = true; c.Invalidate(); hlBox.Add(c); }
             else { hl[c] = c.ForeColor; c.ForeColor = Theme.Accent; }
         }
 
@@ -4082,7 +4087,7 @@ namespace PCMonitor
             }
             nav.Hits = hits; nav.Invalidate();
             int target = hits[nav.Selected] > 0 ? nav.Selected : firstPage;
-            if (target >= 0) { nav.Selected = target; try { pages[target].ScrollControlIntoView(found[target][0]); } catch { } }
+            if (target >= 0) { nav.Selected = target; try { RevealSection(pages[target], found[target][0]); } catch { } try { pages[target].ScrollControlIntoView(found[target][0]); } catch { } }
         }
 
         // ── helpers ──
@@ -4210,9 +4215,71 @@ namespace PCMonitor
         void Section(Control p, string text, ref int y)
         {
             Label l = Lbl(p, text, 8, y, 500, 20);
-            l.Font = new Font("Segoe UI Semibold", 10f); l.ForeColor = Theme.Text;
+            l.Font = Fonts.SansSemi(10f); l.ForeColor = Theme.Text;
             Label line = new Label(); line.SetBounds(8, y + 24, 520, 1); line.BackColor = Theme.Line; p.Controls.Add(line);
             y += 32;
+            List<SecGroup> gl; if (!secsByPanel.TryGetValue(p, out gl)) { gl = new List<SecGroup>(); secsByPanel[p] = gl; }
+            SecGroup sg = new SecGroup(); sg.Head = l; sg.Line = line; sg.Text = text; gl.Add(sg);
+        }
+
+        // ── Secoes recolhiveis: o titulo vira um menu e so uma secao fica aberta por vez ──
+        class SecGroup { public Label Head, Line; public string Text; public int Top, Height; public bool Open; public List<Control> Body = new List<Control>(); public List<int> Tops = new List<int>(); }
+        Dictionary<Control, List<SecGroup>> secsByPanel = new Dictionary<Control, List<SecGroup>>();
+
+        void MakeAccordion(Panel p)
+        {
+            List<SecGroup> gs; if (!secsByPanel.TryGetValue(p, out gs) || gs.Count < 2) return;
+            foreach (SecGroup g in gs) g.Top = g.Head.Top;
+            gs.Sort(delegate(SecGroup a, SecGroup b) { return a.Top.CompareTo(b.Top); });
+            List<Control> all = new List<Control>(); foreach (Control c in p.Controls) all.Add(c);
+            int maxBottom = 0;
+            foreach (Control c in all)
+            {
+                bool isHead = false; foreach (SecGroup g in gs) if (g.Head == c || g.Line == c) isHead = true;
+                if (isHead) continue;
+                SecGroup owner = null; foreach (SecGroup g in gs) if (g.Top <= c.Top) owner = g;
+                if (owner == null) continue;   // acima da primeira secao: fica fixo
+                owner.Body.Add(c); owner.Tops.Add(c.Top); maxBottom = Math.Max(maxBottom, c.Bottom);
+            }
+            int end = Math.Max(p.AutoScrollMinSize.Height, maxBottom + 10);
+            for (int i = 0; i < gs.Count; i++) gs[i].Height = (i + 1 < gs.Count ? gs[i + 1].Top : end) - (gs[i].Top + 32);
+            for (int i = 0; i < gs.Count; i++)
+            {
+                SecGroup g = gs[i]; g.Open = i == 0;
+                Action<SecGroup> toggle = null;
+                SecGroup me = g;
+                toggle = delegate(SecGroup s) { bool was = s.Open; foreach (SecGroup o in gs) o.Open = false; s.Open = !was; LayoutAcc(p, gs); };
+                g.Head.Cursor = Cursors.Hand; g.Head.Click += delegate { toggle(me); };
+                g.Line.Cursor = Cursors.Hand; g.Line.Click += delegate { toggle(me); };
+            }
+            LayoutAcc(p, gs);
+        }
+
+        void LayoutAcc(Panel p, List<SecGroup> gs)
+        {
+            p.AutoScrollPosition = new Point(0, 0);
+            int cur = gs[0].Top;
+            foreach (SecGroup g in gs)
+            {
+                g.Head.Top = cur; g.Line.Top = cur + 24;
+                g.Head.Text = (g.Open ? "▾  " : "▸  ") + g.Text;
+                cur += 32;
+                for (int i = 0; i < g.Body.Count; i++)
+                {
+                    if (g.Open) { g.Body[i].Top = cur + (g.Tops[i] - (g.Top + 32)); g.Body[i].Visible = true; }
+                    else g.Body[i].Visible = false;
+                }
+                cur += g.Open ? g.Height : 6;
+            }
+            p.AutoScrollMinSize = new Size(0, cur + 6);
+        }
+
+        // abre a secao que contem o controle (usado pela busca)
+        void RevealSection(Panel p, Control c)
+        {
+            List<SecGroup> gs; if (!secsByPanel.TryGetValue(p, out gs)) return;
+            foreach (SecGroup g in gs)
+                if (g.Body.Contains(c) && !g.Open) { foreach (SecGroup o in gs) o.Open = false; g.Open = true; LayoutAcc(p, gs); return; }
         }
 
         void BuildVisual(Panel p)
@@ -4284,7 +4351,7 @@ namespace PCMonitor
         void OrderRow(Panel p, string title, ref int y, Func<string> get, Action<string> set)
         {
             Label l = Lbl(p, title, 20, y + 6, 46, 20);
-            l.Font = new Font("Segoe UI Semibold", 9); l.ForeColor = Theme.Dim;
+            l.Font = Fonts.SansSemi(9f); l.ForeColor = Theme.Dim;
             Panel box = new Panel(); box.SetBounds(70, y, 430, 32); box.BackColor = Theme.Panel; p.Controls.Add(box);
             Action fill = null;
             fill = delegate
@@ -4499,9 +4566,9 @@ namespace PCMonitor
         // ── Aba: Ferramentas (analisar, testar e melhorar) ──
         void ToolRow(Panel p, ref int y, string text, string caption, Action act)
         {
-            Button b = new GamerButton(); b.Text = text; b.SetBounds(20, y, 230, 30); b.Click += delegate { try { act(); } catch (Exception ex) { Log.Write("Ferramenta: " + ex.Message); } }; p.Controls.Add(b);
-            Label c = Lbl(p, caption, 262, y, 290, 50); c.ForeColor = Theme.Dim;
-            y += 54;
+            ToolItem t = new ToolItem(); t.Title = text; t.Caption = caption; t.Act = act; t.Text = text;
+            t.SetBounds(0, y, 536, 60); p.Controls.Add(t);
+            y += 60;
         }
 
         void BuildTools(Panel p)
@@ -4519,6 +4586,15 @@ namespace PCMonitor
             Section(p, Lang.T("Testar"), ref y);
             ToolRow(p, ref y, Lang.T("Modo benchmark..."), Lang.T("Grava um trecho do jogo para comparar antes e depois de mudar algo."), delegate { hud.OpenBenchmark(); });
             ToolRow(p, ref y, Lang.T("Teste de estabilidade..."), Lang.T("Coloca a CPU em 100% e mostra se a temperatura e o clock se mantêm."), delegate { hud.OpenStability(); });
+            y += 6;
+            Section(p, Lang.T("Otimizar"), ref y);
+            ToolRow(p, ref y, Lang.T("Modo Foco e perfis..."), Lang.T("Fecha apps pesados, liga o plano de alta performance e muda tudo de uma vez: Economia, Equilibrado ou Máximo."), delegate { new FocusForm(hud.Mon).Show(); });
+            ToolRow(p, ref y, Lang.T("Wi-Fi e internet..."), Lang.T("Testa o sinal, a banda e o canal, mede o ping e a velocidade e liga a internet no máximo."), delegate { new WifiForm().Show(); });
+            ToolRow(p, ref y, Lang.T("Programas pesados..."), Lang.T("Lista o que mais gasta CPU e memória agora e fecha com um clique."), delegate { new HogForm().Show(); });
+            ToolRow(p, ref y, Lang.T("Rede e DNS..."), Lang.T("Mede os DNS e usa o mais rápido; limpa o cache de DNS."), delegate { new NetForm().Show(); });
+            ToolRow(p, ref y, Lang.T("Prioridade por jogo..."), Lang.T("Define prioridade do processo e núcleos da CPU para cada jogo, aplicada ao abrir."), delegate { new GamePrioForm().Show(); });
+            ToolRow(p, ref y, Lang.T("Serviços do Windows..."), Lang.T("Desativa serviços inúteis (telemetria, mapas, fax) e restaura quando quiser."), delegate { new TuneServicesForm().Show(); });
+            ToolRow(p, ref y, Lang.T("Manutenção e drivers..."), Lang.T("Saúde dos discos, driver da placa de vídeo, otimizar discos e reparar o Windows (SFC e DISM)."), delegate { new MaintForm().Show(); });
             y += 6;
             Section(p, Lang.T("Melhorar"), ref y);
             ToolRow(p, ref y, Lang.T("Correções rápidas..."), Lang.T("Ajustes simples do Windows, com um clique e botão Desfazer."), delegate { hud.OpenQuickFix(); });
@@ -4649,7 +4725,7 @@ namespace PCMonitor
         void BuildGeneral(Panel p)
         {
             Label ver = Lbl(p, Lang.T("BMonitor HUD  –  versão ") + Updater.VersionText, 8, 12, 450, 26);
-            ver.Font = new Font("Segoe UI Semibold", 12);
+            ver.Font = Fonts.SansSemi(12f);
 
             // O "iniciar com o Windows" vale na hora (é uma tarefa do sistema); não faz parte do Salvar/Cancelar.
             CheckBox cb = new GamerCheck();
@@ -4787,7 +4863,7 @@ namespace PCMonitor
                 Lang.T("O HUD segue mostrando GPU NVIDIA, RAM, rede e FPS; ficam sem leitura a temperatura da CPU e as ventoinhas da placa-m\u00E3e."), 8, ay, 500, 62);
             ay += 66;
             GamerButton acBtn = new GamerButton(); acBtn.SetBounds(8, ay, 320, 34); p.Controls.Add(acBtn);
-            Label acState = Lbl(p, "", 340, ay + 8, 170, 20); acState.Font = new Font("Segoe UI Semibold", 9);
+            Label acState = Lbl(p, "", 340, ay + 8, 170, 20); acState.Font = Fonts.SansSemi(9f);
             Action refreshAc = delegate
             {
                 acBtn.Text = AppSettings.AntiCheat ? Lang.T("Desativar modo anti-cheat") : Lang.T("Ativar modo compat\u00EDvel com anti-cheat");
@@ -4873,8 +4949,7 @@ namespace PCMonitor
         {
             Text = Lang.T("Programas para fechar");
             StartPosition = FormStartPosition.CenterScreen;
-            TopMost = true;
-            ShowInTaskbar = false;
+            ShowInTaskbar = true;
             Font = new Font(Lang.T("Segoe UI"), 9);
             ClientSize = new Size(640, 520);
             MinimizeBox = false; MaximizeBox = false;

@@ -13,8 +13,7 @@ namespace PCMonitor
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ShowInTaskbar = false;
-            TopMost = true;
+            ShowInTaskbar = true;
             Font = new Font(Lang.T("Segoe UI"), 9);
             ClientSize = new Size(520, 440);
 

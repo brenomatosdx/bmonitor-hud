@@ -219,7 +219,7 @@ namespace PCMonitor
             original = initial; Result = initial; live = livePreview;
             Text = Lang.T("Escolher cor");
             FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false; TopMost = true;
+            MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = true;
             StartPosition = FormStartPosition.CenterParent;
             Font = new Font(Lang.T("Segoe UI"), 9);
             ClientSize = new Size(500, 432);

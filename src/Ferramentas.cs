@@ -172,7 +172,7 @@ namespace PCMonitor
 
         public QuickFixForm()
         {
-            Text = Lang.T("Correções rápidas"); StartPosition = FormStartPosition.CenterScreen; TopMost = true; ShowInTaskbar = false;
+            Text = Lang.T("Correções rápidas"); StartPosition = FormStartPosition.CenterScreen; ShowInTaskbar = true;
             Font = new Font("Segoe UI", 9); ClientSize = new Size(680, 560); MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
             Label top = new Label(); top.Text = Lang.T("Ajustes simples que costumam ajudar nos jogos. Cada um muda só uma configuração e quase todos têm o botão Desfazer. Nada é aplicado sem o seu clique.");
             top.SetBounds(10, 8, 660, 36); Controls.Add(top);
@@ -205,7 +205,7 @@ namespace PCMonitor
                 shown++;
                 Fix fx = f;
                 StatusIcon ic = new StatusIcon(applied ? 0 : 1); ic.SetBounds(4, y, 28, 28); box.Controls.Add(ic);
-                Label t = new Label(); t.Text = f.Title; t.Font = new Font("Segoe UI Semibold", 9.5f); t.ForeColor = Theme.Text; t.SetBounds(36, y, 450, 20); box.Controls.Add(t);
+                Label t = new Label(); t.Text = f.Title; t.Font = Fonts.SansSemi(9.5f); t.ForeColor = Theme.Text; t.SetBounds(36, y, 450, 20); box.Controls.Add(t);
                 Label d = new Label(); d.Text = applied ? Lang.T("Aplicado.") : f.Detail; d.ForeColor = Theme.Dim; d.SetBounds(36, y + 20, 450, 36); box.Controls.Add(d);
                 if (applied && f.Undo != null)
                 {
@@ -372,7 +372,7 @@ namespace PCMonitor
         public NetDoctorForm(Sampler sampler)
         {
             m = sampler;
-            Text = Lang.T("Diagnóstico de rede"); StartPosition = FormStartPosition.CenterScreen; TopMost = true; ShowInTaskbar = false;
+            Text = Lang.T("Diagnóstico de rede"); StartPosition = FormStartPosition.CenterScreen; ShowInTaskbar = true;
             Font = new Font("Segoe UI", 9); ClientSize = new Size(620, 500); MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
             Label top = new Label(); top.Text = Lang.T("Mede o roteador, a internet, o DNS e o servidor do jogo (se houver um jogo aberto) e diz de onde vem o problema. Leva cerca de 40 segundos.");
             top.SetBounds(10, 8, 600, 38); Controls.Add(top);
@@ -546,7 +546,7 @@ namespace PCMonitor
         public BenchmarkForm(Sampler sampler, Action<bool> setStatsOnOff)
         {
             m = sampler; setStats = setStatsOnOff;
-            Text = Lang.T("Modo benchmark"); StartPosition = FormStartPosition.CenterScreen; TopMost = true; ShowInTaskbar = false;
+            Text = Lang.T("Modo benchmark"); StartPosition = FormStartPosition.CenterScreen; ShowInTaskbar = true;
             Font = new Font("Segoe UI", 9); ClientSize = new Size(680, 600); MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
             Label top = new Label(); top.Text = Lang.T("Grava um trecho fixo do jogo (FPS médio, 1% low, travadas e temperaturas) para você comparar antes e depois de mudar algo. Clique em Iniciar, volte ao jogo e faça sempre o mesmo trecho: o teste começa depois de 5 segundos.");
             top.SetBounds(10, 8, 660, 50); Controls.Add(top);
@@ -684,7 +684,7 @@ namespace PCMonitor
         public SelfCheckForm(Sampler sampler)
         {
             m = sampler;
-            Text = Lang.T("Estado do programa"); StartPosition = FormStartPosition.CenterScreen; TopMost = true; ShowInTaskbar = false;
+            Text = Lang.T("Estado do programa"); StartPosition = FormStartPosition.CenterScreen; ShowInTaskbar = true;
             Font = new Font("Segoe UI", 9); ClientSize = new Size(680, 560); MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
             Label top = new Label(); top.Text = Lang.T("De onde vem cada leitura do programa e o que está sem dados. Se algo não funcionar no seu PC, copie o relatório de suporte e envie para quem está ajudando: endereços de rede e o seu nome de usuário são ocultados.");
             top.SetBounds(10, 8, 660, 38); Controls.Add(top);
@@ -707,7 +707,7 @@ namespace PCMonitor
             {
                 bool ok = r[1] == "ok", warn = r[1] == "aviso";
                 StatusIcon ic = new StatusIcon(ok ? 0 : (warn ? 1 : 2)); ic.SetBounds(4, y - 3, 28, 28); box.Controls.Add(ic);
-                Label n = new Label(); n.Text = r[0]; n.Font = new Font("Segoe UI Semibold", 9.5f); n.ForeColor = Theme.Text; n.SetBounds(34, y, 200, 24); box.Controls.Add(n);
+                Label n = new Label(); n.Text = r[0]; n.Font = Fonts.SansSemi(9.5f); n.ForeColor = Theme.Text; n.SetBounds(34, y, 200, 24); box.Controls.Add(n);
                 Label d = new Label(); d.Text = r[2]; d.ForeColor = warn ? Theme.Text : Theme.Dim; d.SetBounds(240, y, 400, 36); box.Controls.Add(d);
                 y += d.Text.Length > 62 ? 42 : 30;
             }
@@ -859,7 +859,7 @@ namespace PCMonitor
 
         public WeeklyForm()
         {
-            Text = Lang.T("Resumo do período"); StartPosition = FormStartPosition.CenterScreen; TopMost = true; ShowInTaskbar = false;
+            Text = Lang.T("Resumo do período"); StartPosition = FormStartPosition.CenterScreen; ShowInTaskbar = true;
             Font = new Font("Segoe UI", 9); ClientSize = new Size(680, 640); MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
             Label l = new Label(); l.Text = Lang.T("Período:"); l.SetBounds(10, 14, 60, 20); Controls.Add(l);
             period = new ComboBox(); period.DropDownStyle = ComboBoxStyle.DropDownList; period.Items.AddRange(new object[] { Lang.T("Últimos 7 dias"), Lang.T("Últimos 30 dias") }); period.SelectedIndex = 0; period.SetBounds(70, 11, 160, 24);

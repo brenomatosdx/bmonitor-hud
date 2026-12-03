@@ -65,6 +65,7 @@ namespace PCMonitor
     public class NavList : Control
     {
         public List<string> Items = new List<string>();
+        public List<string> Icons = new List<string>();   // nome do icone vetorial de cada item (Glyph.Draw)
         public int[] Hits = new int[0];          // resultados da busca por categoria (-1 = sem busca ativa)
         int sel = 0, hover = -1; const int RowH = 36, Pad = 4;
         public event EventHandler SelectedChanged;
@@ -85,23 +86,24 @@ namespace PCMonitor
         {
             // item selecionado: superficie um tom acima, com um traco curto da cor de destaque; contagem da busca em texto discreto
             Graphics g = e.Graphics; g.Clear(Theme.Header);
-            using (Font f = new Font("Segoe UI", 9.75f), fs = new Font("Consolas", 9f))
-                for (int i = 0; i < Items.Count; i++)
+            Font f = Fonts.Sans(9.5f), fs = Fonts.Mono(8.5f);
+            for (int i = 0; i < Items.Count; i++)
+            {
+                Rectangle r = new Rectangle(8, Pad + i * RowH + 2, Width - 17, RowH - 4);
+                bool isSel = i == sel, none = Hits.Length > i && Hits[i] == 0;
+                if (isSel)
                 {
-                    Rectangle r = new Rectangle(8, Pad + i * RowH + 2, Width - 17, RowH - 4);
-                    bool isSel = i == sel, none = Hits.Length > i && Hits[i] == 0;
-                    if (isSel)
-                    {
-                        Theme.RoundBox(g, r, 6, Theme.Panel2, Color.Empty);
-                        using (SolidBrush a = new SolidBrush(Theme.Accent)) g.FillRectangle(a, r.X, r.Y + 9, 3, r.Height - 18);
-                    }
-                    else if (i == hover) Theme.RoundBox(g, r, 6, Theme.Panel, Color.Empty);
-                    Color c = isSel ? Theme.Text : (none ? Theme.Line2 : Theme.Dim);
-                    TextRenderer.DrawText(g, Items[i], f, new Rectangle(r.X + 14, r.Y, r.Width - 48, r.Height), c, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
-                    if (Hits.Length > i && Hits[i] > 0)
-                        TextRenderer.DrawText(g, Hits[i].ToString(), fs, new Rectangle(r.X, r.Y, r.Width - 10, r.Height), isSel ? Theme.Text : Theme.Dim, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                    Theme.RoundBox(g, r, 6, Theme.Panel2, Color.Empty);
+                    using (SolidBrush a = new SolidBrush(Theme.Accent)) g.FillRectangle(a, r.X, r.Y + 9, 2, r.Height - 18);
                 }
-            using (Pen p = new Pen(Theme.Line)) g.DrawLine(p, Width - 1, 0, Width - 1, Height);
+                else if (i == hover) Theme.RoundBox(g, r, 6, Theme.Panel, Color.Empty);
+                Color c = isSel ? Theme.Text : (none ? Theme.Muted : Theme.Dim);
+                int tx = r.X + 14;
+                if (i < Icons.Count && Icons[i] != null) { Glyph.Draw(g, Icons[i], r.X + 12, r.Y + (r.Height - 16) / 2f, 16, isSel ? Theme.Accent : c); tx = r.X + 38; }
+                TextRenderer.DrawText(g, Items[i], f, new Rectangle(tx, r.Y, r.Width - (tx - r.X) - 34, r.Height), c, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                if (Hits.Length > i && Hits[i] > 0)
+                    TextRenderer.DrawText(g, Hits[i].ToString(), fs, new Rectangle(r.X, r.Y, r.Width - 10, r.Height), isSel ? Theme.Text : Theme.Dim, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            }            using (Pen p = new Pen(Theme.Line)) g.DrawLine(p, Width - 1, 0, Width - 1, Height);
         }
     }
 
@@ -385,7 +387,7 @@ namespace PCMonitor
         public StabilityForm(Sampler sampler)
         {
             m = sampler;
-            Text = Lang.T("Teste de estabilidade"); StartPosition = FormStartPosition.CenterScreen; TopMost = true; ShowInTaskbar = false;
+            Text = Lang.T("Teste de estabilidade"); StartPosition = FormStartPosition.CenterScreen; ShowInTaskbar = true;
             Font = new Font(Lang.T("Segoe UI"), 9); ClientSize = new Size(620, 520);
             MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
 
@@ -526,7 +528,7 @@ namespace PCMonitor
 
         public WelcomeForm()
         {
-            Text = Lang.T("Bem-vindo ao BMonitor HUD"); StartPosition = FormStartPosition.CenterScreen; TopMost = true; ShowInTaskbar = false;
+            Text = Lang.T("Bem-vindo ao BMonitor HUD"); StartPosition = FormStartPosition.CenterScreen; ShowInTaskbar = true;
             Font = new Font(Lang.T("Segoe UI"), 9.5f); ClientSize = new Size(560, 380);
             MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
 

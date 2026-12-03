@@ -9,7 +9,7 @@ namespace PCMonitor
     // sem bloquear cliques, com entrada/saida suave. Aparece sobre jogos em janela/tela cheia sem bordas.
     public class GameOsd : Form
     {
-        const int W = 580, H = 108, Cut = 18;
+        const int W = 440, H = 76, Cut = 18;
         static GameOsd current;
         readonly bool on;
         readonly string sub;
@@ -51,9 +51,7 @@ namespace PCMonitor
             Rectangle wa = Screen.PrimaryScreen.WorkingArea;
             Location = new Point(wa.Left + (wa.Width - W) / 2, wa.Top + 56);
             Opacity = 0;
-            GraphicsPath gp = new GraphicsPath();
-            gp.AddPolygon(Poly(0));
-            Region = new Region(gp);
+            Region = new Region(Theme.Round(new Rectangle(0, 0, W, H), 10));
             tm = new System.Windows.Forms.Timer();
             tm.Interval = 30;
             tm.Tick += OnTick;
@@ -97,27 +95,16 @@ namespace PCMonitor
 
         protected override void OnPaint(PaintEventArgs e)
         {
+            // cartao fosco: superficie grafite, hairline de 1 px, um traco de 3 px no acento (ligado) ou cinza (desligado)
             Graphics g = e.Graphics;
-            Color accent = on ? Theme.GameRed : Theme.Lime;
-            g.Clear(Theme.Header);
+            g.Clear(Theme.Panel);
+            using (Brush b = new SolidBrush(on ? Theme.Accent : Theme.Muted)) g.FillRectangle(b, 16, 18, 3, H - 36);
+            TextRenderer.DrawText(g, "BMonitor HUD", Fonts.Mono(8f), new Point(32, 15), Theme.Muted, TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, on ? Lang.T("Modo Gamer ligado") : Lang.T("Modo Gamer desligado"), Fonts.SansSemi(15f), new Point(31, 31), Theme.Text, TextFormatFlags.NoPadding);
+            if (!string.IsNullOrEmpty(sub))
+                TextRenderer.DrawText(g, sub, Fonts.Sans(8.5f), new Rectangle(W / 2, 17, W / 2 - 16, 16), Theme.Dim, TextFormatFlags.NoPadding | TextFormatFlags.Right | TextFormatFlags.EndEllipsis);
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            // faixa lateral inclinada
-            using (Brush b = new SolidBrush(accent))
-                g.FillPolygon(b, new Point[] { new Point(26, 18), new Point(44, 18), new Point(32, H - 18), new Point(14, H - 18) });
-            using (Brush b = new SolidBrush(Theme.Accent2))
-                g.FillPolygon(b, new Point[] { new Point(50, 18), new Point(58, 18), new Point(46, H - 18), new Point(38, H - 18) });
-            // brilho suave atras do texto
-            using (LinearGradientBrush lg = new LinearGradientBrush(new Rectangle(70, 0, W - 70, H), Color.FromArgb(on ? 60 : 36, accent), Color.FromArgb(0, accent), LinearGradientMode.Horizontal))
-                g.FillRectangle(lg, 70, 6, W - 80, H - 12);
-            g.SmoothingMode = SmoothingMode.None;
-            using (Font f = new Font(Lang.T("Segoe UI"), 8.5f, FontStyle.Bold))
-                TextRenderer.DrawText(g, Lang.T("BMONITOR HUD"), f, new Point(78, 14), Theme.Dim, TextFormatFlags.NoPadding);
-            using (Font f = new Font(Lang.T("Segoe UI"), 23f, FontStyle.Bold))
-                TextRenderer.DrawText(g, on ? Lang.T("MODO GAMER ATIVADO") : Lang.T("MODO GAMER DESATIVADO"), f, new Point(76, 28), on ? Color.White : Theme.Text, TextFormatFlags.NoPadding);
-            using (Font f = new Font(Lang.T("Segoe UI"), 10f))
-                TextRenderer.DrawText(g, sub, f, new Rectangle(78, 74, W - 96, 24), accent, TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-            // contorno neon com cantos cortados
-            using (Pen p = new Pen(accent, 2f)) g.DrawPolygon(p, Poly(1));
+            using (Pen p = new Pen(Theme.Line2)) g.DrawPath(p, Theme.Round(new Rectangle(0, 0, W - 1, H - 1), 10));
         }
     }
 }

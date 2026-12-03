@@ -243,7 +243,7 @@ namespace PCMonitor
         {
             Text = Lang.T("Escolher jogos");
             StartPosition = FormStartPosition.CenterScreen;
-            TopMost = true; ShowInTaskbar = false;
+            ShowInTaskbar = true;
             Font = new Font(Lang.T("Segoe UI"), 9);
             ClientSize = new Size(600, 520);
             MinimizeBox = false; MaximizeBox = false;

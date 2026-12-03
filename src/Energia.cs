@@ -64,6 +64,9 @@ namespace PCMonitor
             return s != null && Active() == s[1];
         }
 
+        public static bool SetSaver() { int rc; Run("/setactive a1841308-3541-4fab-bc81-f71556f20b4a", out rc); return rc == 0; }
+        public static bool SetBalanced() { int rc; Run("/setactive " + Balanced, out rc); return rc == 0; }
+
         public static string TurnOn()
         {
             string active = Active();
@@ -93,6 +96,7 @@ namespace PCMonitor
                 Run(a + " " + ours + " SUB_PROCESSOR CPMINCORES 100");       // sem estacionar núcleos
                 Run(a + " " + ours + " SUB_PROCESSOR CPMAXCORES 100");
                 Run(a + " " + ours + " SUB_PCIEXPRESS ASPM 0");              // placa de vídeo sem economia no PCIe
+                Run(a + " " + ours + " 19cbb8fa-5279-450e-9fac-8a3d5fedd0c1 12bbebe6-58d6-4636-95bb-3217ef867c1a 0"); // Wi-Fi sem economia de energia
                 Run(a + " " + ours + " 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0"); // USB sem suspensão
             }
             int rc; Run("/setactive " + ours, out rc);

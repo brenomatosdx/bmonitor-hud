@@ -132,7 +132,7 @@ namespace PCMonitor
         {
             Text = Lang.T("Limpeza de disco");
             StartPosition = FormStartPosition.CenterScreen;
-            TopMost = true; ShowInTaskbar = false;
+            ShowInTaskbar = true;
             Font = new Font(Lang.T("Segoe UI"), 9);
             ClientSize = new Size(760, 440);
             MinimizeBox = false; MaximizeBox = false;

@@ -232,6 +232,7 @@ namespace PCMonitor
                 else gameSecs = 0;
             }
             try { HealthTrend.Tick(m, game); } catch { }
+            try { Boost.Tick(m, game); } catch { }
         }
 
         public static void Flush() { try { if (samples != null) End(); } catch { } try { HealthTrend.Save(); } catch { } }
@@ -412,7 +413,7 @@ namespace PCMonitor
         {
             Text = Lang.T("Relat\u00F3rios das partidas");
             StartPosition = FormStartPosition.CenterScreen;
-            TopMost = true; ShowInTaskbar = false;
+            ShowInTaskbar = true;
             Font = new Font(Lang.T("Segoe UI"), 9);
             ClientSize = new Size(720, 640);
             MinimizeBox = false; MaximizeBox = false;
@@ -709,7 +710,7 @@ namespace PCMonitor
         {
             Text = Lang.T("Programas que iniciam com o Windows");
             StartPosition = FormStartPosition.CenterScreen;
-            TopMost = true; ShowInTaskbar = false;
+            ShowInTaskbar = true;
             Font = new Font(Lang.T("Segoe UI"), 9);
             ClientSize = new Size(700, 500);
             MinimizeBox = false; MaximizeBox = false;
@@ -1074,7 +1075,7 @@ namespace PCMonitor
         public ProfilesForm()
         {
             Text = Lang.T("Perfis por jogo");
-            StartPosition = FormStartPosition.CenterScreen; TopMost = true; ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterScreen; ShowInTaskbar = true;
             Font = new Font(Lang.T("Segoe UI"), 9); ClientSize = new Size(640, 420);
             MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
 
@@ -1162,7 +1163,7 @@ namespace PCMonitor
         {
             Text = Lang.T("Checagem de sa\u00FAde para jogos");
             StartPosition = FormStartPosition.CenterScreen;
-            TopMost = true; ShowInTaskbar = false;
+            ShowInTaskbar = true;
             Font = new Font(Lang.T("Segoe UI"), 9);
             ClientSize = new Size(680, 560);
             MinimizeBox = false; MaximizeBox = false;
@@ -1299,6 +1300,29 @@ namespace PCMonitor
             long tmp = 0; try { tmp = TempCleaner.Scan(); } catch { }
             row(ref y, tmp > 500L * 1048576 ? 1 : 2, Lang.T("Arquivos tempor\u00E1rios antigos: ") + (tmp / 1048576L) + " MB", Lang.T("Arquivos da pasta Temp com mais de 1 dia. Apagar \u00E9 seguro; os que est\u00E3o em uso s\u00E3o ignorados. A limpeza completa tamb\u00E9m cobre lixeira, cache do Windows Update e relat\u00F3rios de erro."), Lang.T("Limpeza de disco..."),
                 (Action)delegate { using (CleanupForm f = new CleanupForm()) f.ShowDialog(this); Build(); });
+
+            // 7b) Programas pesados em segundo plano
+            row(ref y, 2, Lang.T("Programas pesados em segundo plano"), Lang.T("Mostra o que mais usa memória e CPU agora. Marque e encerre o que você não precisa antes de jogar; a memória é liberada na hora."), Lang.T("Encerrar apps..."),
+                (Action)delegate { using (HogForm f = new HogForm()) f.ShowDialog(this); Build(); });
+
+            // 7c) Efeitos visuais do Windows
+            bool fx = VisualFx.IsOn();
+            row(ref y, 2, Lang.T("Efeitos visuais do Windows: ") + (fx ? Lang.T("reduzidos") : Lang.T("padrão")),
+                fx ? Lang.T("Transparência e animações desligadas para liberar GPU e memória. Restaure quando quiser: o programa guardou como estava antes.")
+                   : Lang.T("Desliga transparência e animações do Windows, que usam GPU e memória. Ajuda em PCs mais fracos e é reversível."),
+                fx ? Lang.T("Restaurar efeitos") : Lang.T("Reduzir efeitos"),
+                (Action)delegate
+                {
+                    Cursor = Cursors.WaitCursor;
+                    string err = fx ? VisualFx.TurnOff() : VisualFx.TurnOn();
+                    Cursor = Cursors.Default;
+                    if (err != null) MessageBox.Show(this, err, Lang.T("Efeitos visuais"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    Build();
+                });
+
+            // 7d) Rede e DNS
+            row(ref y, 2, Lang.T("Rede e DNS") + (NetTools.IsApplied() ? Lang.T(": trocado pelo programa") : ""), Lang.T("Limpa o cache DNS, mede a resposta de 4 servidores e troca para o mais rápido com um clique (dá para voltar ao anterior)."), Lang.T("Rede e DNS..."),
+                (Action)delegate { using (NetForm f = new NetForm()) f.ShowDialog(this); Build(); });
 
             // 8) RAM instalada
             double ramGb = 0; try { using (System.Management.ManagementObjectSearcher s = new System.Management.ManagementObjectSearcher("SELECT TotalPhysicalMemory FROM Win32_ComputerSystem")) foreach (System.Management.ManagementObject o in s.Get()) ramGb = Convert.ToDouble(o["TotalPhysicalMemory"]) / 1073741824.0; } catch { }

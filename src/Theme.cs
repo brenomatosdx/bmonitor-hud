@@ -10,29 +10,32 @@ namespace PCMonitor
     // usada com parcimonia: botao principal, item selecionado e caixa marcada.
     public static class Theme
     {
-        public static readonly Color Bg = Color.FromArgb(17, 18, 21);
-        public static readonly Color Header = Color.FromArgb(13, 14, 16);
-        public static readonly Color Panel = Color.FromArgb(22, 23, 27);
-        public static readonly Color Panel2 = Color.FromArgb(33, 35, 40);
-        public static readonly Color Input = Color.FromArgb(15, 16, 19);
-        public static readonly Color Line = Color.FromArgb(42, 44, 50);
-        public static readonly Color Line2 = Color.FromArgb(66, 69, 77);
-        public static readonly Color Lime = Color.FromArgb(140, 255, 0);
-        public static readonly Color GameRed = Color.FromArgb(255, 45, 60);
-        // Cor de destaque: verde-limão normalmente; vermelho enquanto o Modo Gamer está ligado.
-        public static Color Accent { get { return GameMode.On ? GameRed : Lime; } }
-        public static Color AccentHot { get { return GameMode.On ? Color.FromArgb(255, 95, 105) : Color.FromArgb(170, 255, 50); } }
-        public static Color AccentDown { get { return GameMode.On ? Color.FromArgb(190, 25, 40) : Color.FromArgb(110, 210, 0); } }
-        public static Color OnAccent { get { return GameMode.On ? Color.White : Color.FromArgb(8, 12, 4); } }
-        public static readonly Color Accent2 = Color.FromArgb(0, 230, 255);
-        public static readonly Color Text = Color.FromArgb(232, 234, 238);
-        public static readonly Color Dim = Color.FromArgb(148, 152, 161);
-        public static readonly Color Warn = Color.FromArgb(255, 170, 0);
-        public static readonly Color Danger = Color.FromArgb(255, 70, 90);
+        // Superficies de grafite fosco, sem tom azulado: base, painel e painel elevado
+        public static readonly Color Bg = Color.FromArgb(11, 13, 15);        // #0B0D0F
+        public static readonly Color Header = Color.FromArgb(9, 10, 12);
+        public static readonly Color Panel = Color.FromArgb(18, 21, 24);     // #121518
+        public static readonly Color Panel2 = Color.FromArgb(24, 28, 32);    // #181C20
+        public static readonly Color Input = Color.FromArgb(9, 11, 13);
+        public static readonly Color Line = Color.FromArgb(32, 36, 40);      // borda hairline (branco a ~6%)
+        public static readonly Color Line2 = Color.FromArgb(52, 57, 63);
+        // Uma unica cor de destaque (verde-lima tecnico). Nao muda com o Modo Gamer: ele ganha so um indicador.
+        public static readonly Color Lime = Color.FromArgb(163, 230, 53);    // #A3E635
+        public static readonly Color GameRed = Color.FromArgb(239, 68, 68);  // so para alerta
+        public static Color Accent { get { return Lime; } }
+        public static Color AccentHot { get { return Color.FromArgb(190, 242, 100); } }
+        public static Color AccentDown { get { return Color.FromArgb(132, 204, 22); } }
+        public static Color OnAccent { get { return Color.FromArgb(14, 20, 4); } }
+        // cor neutra para dados secundarios (antes era um ciano)
+        public static readonly Color Accent2 = Color.FromArgb(160, 167, 175);
+        public static readonly Color Text = Color.FromArgb(237, 239, 241);
+        public static readonly Color Dim = Color.FromArgb(139, 146, 153);
+        public static readonly Color Muted = Color.FromArgb(92, 99, 106);
+        // ambar e vermelho so para alerta de verdade
+        public static readonly Color Warn = Color.FromArgb(245, 158, 11);
+        public static readonly Color Danger = Color.FromArgb(239, 68, 68);
         // cores de estado suaves (icones de ok / atencao nas janelas)
         public static readonly Color Good = Color.FromArgb(124, 204, 98);
         public static readonly Color Caution = Color.FromArgb(230, 172, 60);
-
         [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)] static extern int SetWindowTheme(IntPtr hwnd, string subAppName, string subIdList);
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
@@ -110,13 +113,13 @@ namespace PCMonitor
         public static void Apply(Control root)
         {
             Form form = root as Form;
-            if (form != null) { form.BackColor = Bg; form.ForeColor = Text; DarkTitleBar(form); }
+            if (form != null) { form.BackColor = Bg; form.ForeColor = Text; Fonts.Restyle(form); DarkTitleBar(form); }
             foreach (Control c in root.Controls) ApplyTo(c);
         }
 
         static void ApplyTo(Control c)
         {
-            if (c is TabPage) { c.BackColor = Panel; c.ForeColor = Text; }
+            Fonts.Restyle(c); if (c is TabPage) { c.BackColor = Panel; c.ForeColor = Text; }
             else if (c is Label)
             {
                 Label l = (Label)c;
@@ -202,7 +205,7 @@ namespace PCMonitor
             if (Focused && ShowFocusCues && Enabled && !Primary) border = Theme.Dim;
             Theme.RoundBox(g, new Rectangle(0, 0, Width - 1, Height - 1), 6, fill, border);
             Font f = Font;
-            if (Primary) { if (semi == null || semi.Size != Font.Size) semi = new Font("Segoe UI Semibold", Font.Size); f = semi; }
+            if (Primary) { if (semi == null || semi.Size != Font.Size) semi = Fonts.SansSemi(Font.Size); f = semi; }
             TextRenderer.DrawText(g, Text, f, new Rectangle(0, 0, Width, Height), text, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
         }
     }
@@ -226,23 +229,99 @@ namespace PCMonitor
         {
             Graphics g = e.Graphics;
             g.Clear(Parent != null ? Parent.BackColor : Theme.Panel);
-            int s = 16, x = 0, y = Math.Min(3, Math.Max(0, (Height - s) / 2));
+            // switch: trilho 28x16, botao redondo; ligado = trilho na cor de destaque com o botao a direita
+            int s = 28, th = 16, x = 0, y = Math.Min(4, Math.Max(0, (Height - th) / 2));
             bool on = Checked && Enabled;
+            Color track = on ? Theme.Accent : (Checked ? Theme.Line2 : Theme.Input);
             Color border = !Enabled ? Theme.Line : (on ? Theme.Accent : (hot || Focused ? Theme.Dim : Theme.Line2));
-            Theme.RoundBox(g, new Rectangle(x, y, s, s), 4, on ? Theme.Accent : Theme.Input, border);
-            if (Checked)
-            {
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                using (Pen p = new Pen(Enabled ? Theme.OnAccent : Theme.Line2, 2f))
-                {
-                    p.StartCap = LineCap.Round; p.EndCap = LineCap.Round; p.LineJoin = LineJoin.Round;
-                    g.DrawLines(p, new PointF[] { new PointF(x + 4f, y + 8.5f), new PointF(x + 7f, y + 11.5f), new PointF(x + 12.5f, y + 5f) });
-                }
-            }
+            Theme.RoundBox(g, new Rectangle(x, y, s, th), th / 2, track, border);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float kx = Checked ? x + s - th + 3 : x + 3;
+            using (Brush kb = new SolidBrush(on ? Theme.OnAccent : (Enabled ? Theme.Dim : Theme.Line2)))
+                g.FillEllipse(kb, kx, y + 3, th - 6, th - 6);
+            g.SmoothingMode = SmoothingMode.None;
             Color tc = Enabled ? Theme.Text : Theme.Line2;
             if (Highlight) tc = Theme.Accent;
-            TextRenderer.DrawText(g, Text, Font, new Rectangle(s + 8, 0, Width - s - 8, Height), tc,
+            TextRenderer.DrawText(g, Text, Font, new Rectangle(s + 10, 0, Width - s - 10, Height), tc,
                 TextFormatFlags.Left | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | (Height > 30 ? TextFormatFlags.Top : TextFormatFlags.VerticalCenter));
+        }
+    }
+
+    // Linha de ferramenta: titulo, descricao objetiva e seta; a linha inteira e clicavel. Separada por hairline, sem cartao.
+    public class ToolItem : Control
+    {
+        public string Title, Caption; public Action Act; public bool Highlight; bool hot;
+
+        public ToolItem()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+            Cursor = Cursors.Hand; TabStop = true;
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { hot = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { hot = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+        protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
+        protected override void OnClick(EventArgs e) { base.OnClick(e); Run(); }
+        protected override void OnKeyDown(KeyEventArgs e) { base.OnKeyDown(e); if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) Run(); }
+        void Run() { if (Act != null) try { Act(); } catch (Exception ex) { Log.Write("Ferramenta: " + ex.Message); } }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            Color bg = Parent != null ? Parent.BackColor : Theme.Panel;
+            g.Clear(bg);
+            if (hot || Focused) Theme.RoundBox(g, new Rectangle(0, 2, Width - 1, Height - 5), 8, Theme.Panel2, Focused ? Theme.Line2 : Theme.Panel2);
+            string t = Title ?? ""; if (t.EndsWith("...")) t = t.Substring(0, t.Length - 3);
+            TextRenderer.DrawText(g, t, Fonts.SansSemi(9.5f), new Point(12, 9), Highlight ? Theme.Accent : Theme.Text, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            TextRenderer.DrawText(g, Caption ?? "", Fonts.Sans(8.5f), new Rectangle(12, 28, Width - 52, Height - 30), Theme.Dim,
+                TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+            Glyph.Draw(g, "chevron-right", Width - 28, (Height - 14) / 2f, 14, hot ? Theme.Text : Theme.Muted);
+            using (Pen p = new Pen(Theme.Line)) g.DrawLine(p, 12, Height - 1, Width - 12, Height - 1);
+        }
+    }
+
+    // Seletor segmentado (presets): um trilho com as opcoes lado a lado; a escolhida fica numa superficie mais clara com o texto em destaque.
+    public class Segmented : Control
+    {
+        public string[] Items = new string[0]; public int Selected = -1; public event Action<int> Picked; int hot = -1;
+
+        public Segmented()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+            Cursor = Cursors.Hand; TabStop = true;
+        }
+
+        Rectangle Seg(int i) { int w = (Width - 6) / Math.Max(1, Items.Length); return new Rectangle(3 + i * w, 3, i == Items.Length - 1 ? Width - 6 - i * w : w, Height - 6); }
+        int Hit(Point p) { for (int i = 0; i < Items.Length; i++) if (Seg(i).Contains(p)) return i; return -1; }
+        protected override void OnMouseMove(MouseEventArgs e) { int h = Hit(e.Location); if (h != hot) { hot = h; Invalidate(); } base.OnMouseMove(e); }
+        protected override void OnMouseLeave(EventArgs e) { hot = -1; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); Focus(); int h = Hit(e.Location); if (h >= 0) Pick(h); }
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.KeyCode == Keys.Left && Selected > 0) Pick(Selected - 1);
+            else if (e.KeyCode == Keys.Right && Selected < Items.Length - 1) Pick(Selected + 1);
+        }
+        protected override bool IsInputKey(Keys k) { return k == Keys.Left || k == Keys.Right || base.IsInputKey(k); }
+        protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+        protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
+        void Pick(int i) { Selected = i; Invalidate(); Update(); if (Picked != null) Picked(i); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(Parent != null ? Parent.BackColor : Theme.Panel);
+            Theme.RoundBox(g, new Rectangle(0, 0, Width - 1, Height - 1), 8, Theme.Input, Focused ? Theme.Line2 : Theme.Line);
+            for (int i = 0; i < Items.Length; i++)
+            {
+                Rectangle r = Seg(i); bool sel = i == Selected;
+                if (sel) Theme.RoundBox(g, new Rectangle(r.X, r.Y, r.Width - 1, r.Height - 1), 6, Theme.Panel2, Theme.Line2);
+                else if (i == hot) Theme.RoundBox(g, new Rectangle(r.X, r.Y, r.Width - 1, r.Height - 1), 6, Theme.Panel, Theme.Panel);
+                TextRenderer.DrawText(g, Items[i], sel ? Fonts.SansSemi(9f) : Fonts.Sans(9f), r, sel ? Theme.Text : Theme.Dim,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+                if (sel) using (Brush b = new SolidBrush(Theme.Accent)) g.FillRectangle(b, r.X + r.Width / 2 - 8, r.Bottom - 3, 16, 2);
+            }
         }
     }
 
@@ -311,23 +390,21 @@ namespace PCMonitor
             Graphics g = e.Graphics;
             g.Clear(Parent != null ? Parent.BackColor : Theme.Panel);
             Theme.RoundBox(g, new Rectangle(0, 0, Width - 1, Height - 1), 10, Theme.Input, Theme.Line);
-            using (Font f = new Font("Segoe UI", 9f))
-                TextRenderer.DrawText(g, Lang.T("Sobre o projeto"), f, new Point(20, 16), Theme.Dim, TextFormatFlags.NoPadding);
-            using (Font f = new Font("Segoe UI Semibold", 12.5f))
-                TextRenderer.DrawText(g, Lang.T("Obrigado por usar o BMonitor HUD"), f, new Point(19, 34), Theme.Text, TextFormatFlags.NoPadding);
-            using (Font f = new Font("Segoe UI", 9f))
+            Font f9 = Fonts.Sans(9f);
+            TextRenderer.DrawText(g, Lang.T("Sobre o projeto"), f9, new Point(20, 16), Theme.Dim, TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, Lang.T("Obrigado por usar o BMonitor HUD"), Fonts.SansSemi(12.5f), new Point(19, 34), Theme.Text, TextFormatFlags.NoPadding);
+            {
+                Font f = f9;
                 TextRenderer.DrawText(g,
                     Lang.T("Feito para quem leva o jogo a s\u00E9rio: mais FPS, menos distra\u00E7\u00E3o e o seu PC sob controle. ") +
                     Lang.T("Cada pessoa que usa e indica ajuda este projeto a crescer e a ficar ainda melhor."),
                     f, new Rectangle(20, 64, Width - 40, Height - 104), Theme.Dim, TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.Left | TextFormatFlags.Top);
+            }
             // creditos do criador
             using (Pen p = new Pen(Theme.Line)) g.DrawLine(p, 20, Height - 36, Width - 20, Height - 36);
-            using (Font f = new Font("Segoe UI", 9f))
-                TextRenderer.DrawText(g, Lang.T("Criado por"), f, new Point(20, Height - 27), Theme.Dim, TextFormatFlags.NoPadding);
-            using (Font f = new Font("Segoe UI Semibold", 9.5f))
-                TextRenderer.DrawText(g, "Breno Matos", f, new Point(84, Height - 28), Theme.Text, TextFormatFlags.NoPadding);
-            using (Font f = new Font("Segoe UI", 9f))
-                TextRenderer.DrawText(g, "\u00A9 2026", f, new Rectangle(0, Height - 27, Width - 20, 20), Theme.Dim, TextFormatFlags.Right | TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, Lang.T("Criado por"), f9, new Point(20, Height - 27), Theme.Dim, TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, "Breno Matos", Fonts.SansSemi(9.5f), new Point(Math.Max(84, 24 + TextRenderer.MeasureText(Lang.T("Criado por"), f9, Size.Empty, TextFormatFlags.NoPadding).Width), Height - 28), Theme.Text, TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, "\u00A9 2026", Fonts.Mono(8.5f), new Rectangle(0, Height - 27, Width - 20, 20), Theme.Dim, TextFormatFlags.Right | TextFormatFlags.NoPadding);
         }
     }
     // Cartao de tema pronto: uma amostra do HUD com as cores do tema (rotulo, numero e as quatro cores de uso) e o nome embaixo.
@@ -357,7 +434,7 @@ namespace PCMonitor
         {
             Graphics g = e.Graphics;
             g.Clear(Parent != null ? Parent.BackColor : Theme.Panel);
-            if (fig == null) { fig = new Font("Consolas", 9f, FontStyle.Bold); lab = new Font("Consolas", 8f); }
+            if (fig == null) { fig = Fonts.MonoBold(9f); lab = Fonts.Mono(8f); }
             bool cur = IsCurrent != null && IsCurrent();
             Rectangle r = new Rectangle(0, 0, Width - 1, Height - 1);
             Theme.RoundBox(g, r, 8, hot ? Color.FromArgb(40, 42, 48) : Theme.Panel2, Color.Empty);
@@ -513,9 +590,9 @@ namespace PCMonitor
             {
                 g.DrawString("Malau", mascotName, nb, tx, y + 1.5f);
                 float w = g.MeasureString("Malau", mascotName).Width - 4;
-                g.DrawString("♥", mascotHeart, hb, tx + w, y + 1f);
+                Glyph.Draw(g, "heart", tx + w, y + 1.5f, 9f, ((SolidBrush)hb).Color);
                 g.SmoothingMode = old;
-                return 15.5f + w + g.MeasureString("♥", mascotHeart).Width - 2;
+                return 15.5f + w + 9f;
             }
         }
 
@@ -565,13 +642,10 @@ namespace PCMonitor
             // marca: faixa larga na cor de destaque e faixa estreita neutra
             using (Brush b = new SolidBrush(Theme.Accent)) g.FillPolygon(b, new Point[] { new Point(28, 18), new Point(38, 18), new Point(30, h - 18), new Point(20, h - 18) });
             using (Brush b = new SolidBrush(Theme.Line2)) g.FillPolygon(b, new Point[] { new Point(42, 18), new Point(46, 18), new Point(38, h - 18), new Point(34, h - 18) });
-            using (Font f = new Font("Segoe UI", 8.5f))
-                TextRenderer.DrawText(g, Sub, f, new Point(60, 12), Theme.Dim, TextFormatFlags.NoPadding);
-            using (Font f = new Font("Segoe UI Semibold", 14f))
-                TextRenderer.DrawText(g, Title, f, new Point(59, 28), Theme.Text, TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, Sub.ToUpperInvariant(), Fonts.Sans(7.5f), new Point(60, 13), Theme.Muted, TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, Title, Fonts.SansSemi(14f), new Point(59, 28), Theme.Text, TextFormatFlags.NoPadding);
             if (RightText.Length > 0)
-                using (Font f = new Font("Consolas", 9.5f))
-                    TextRenderer.DrawText(g, RightText, f, new Rectangle(0, 0, Width - 20, h), Theme.Dim, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                TextRenderer.DrawText(g, RightText, Fonts.Mono(9f), new Rectangle(0, 0, Width - 20, h), Theme.Dim, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             g.SmoothingMode = SmoothingMode.None;
             using (Pen p = new Pen(Theme.Line)) g.DrawLine(p, 0, h - 1, Width, h - 1);
         }
