@@ -50,6 +50,8 @@ namespace PCMonitor
             l.Add(P(dc, Lang.T("Volume do Discord"), "dc_vol", "", "")); l.Add(P(dc, Lang.T("Silenciar Discord"), "dc_appmute", "", ""));
             l.Add(P(dc, Lang.T("Discord -"), "dc_voldown", "", "")); l.Add(P(dc, Lang.T("Discord +"), "dc_volup", "", ""));
             l.Add(P(dc, Lang.T("Mic do Windows"), "mic_mute", "", ""));
+            string perf = Lang.T("Desempenho");
+            l.Add(P(perf, Lang.T("Modo Foco"), "focus", "", "")); l.Add(P(perf, Lang.T("Saúde do PC"), "health", "", "")); l.Add(P(perf, Lang.T("FPS (60 s)"), "fpsg", "", ""));
             string ind = Lang.T("Indicadores ao vivo");
             l.Add(P(ind, Lang.T("Relógio"), "clock", "", "")); l.Add(P(ind, "CPU", "stat", "cpu", "")); l.Add(P(ind, "GPU", "stat", "gpu", "")); l.Add(P(ind, "RAM", "stat", "ram", ""));
             l.Add(P(ind, "FPS", "stat", "fps", "")); l.Add(P(ind, Lang.T("Temp. da GPU"), "stat", "gpuT", "")); l.Add(P(ind, Lang.T("Temp. da CPU"), "stat", "cpuT", "")); l.Add(P(ind, "Ping", "stat", "ping", ""));

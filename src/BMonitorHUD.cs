@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.12.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.12.1.0")]
+[assembly: System.Reflection.AssemblyVersion("2.12.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.12.2.0")]
 
 namespace PCMonitor
 {
@@ -2883,6 +2883,9 @@ namespace PCMonitor
             menu.Items.Add(show);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(cfg);
+            ToolStripMenuItem pal = new ToolStripMenuItem(Lang.T("Buscar comando...")); pal.ShortcutKeyDisplayString = "Ctrl+K";
+            pal.Click += delegate { OpenSettings(); try { SettingsForm d = dlg; d.BeginInvoke(new MethodInvoker(delegate { d.OpenPalette(); })); } catch { } };
+            menu.Items.Add(pal);
 
             // Ferramentas: analisar, testar, melhorar e acoes rapidas
             trayFps = new ToolStripMenuItem(Lang.T("Média e 1% low do FPS"));
@@ -3131,6 +3134,20 @@ namespace PCMonitor
             GameAnalyzer.SessionEnded += delegate(SessionInfo si) { try { BeginInvoke(new MethodInvoker(delegate { ShowSessionBalloon(si); })); } catch { } };
             GameAnalyzer.Alert += delegate(int kind, string msg) { try { BeginInvoke(new MethodInvoker(delegate { AlertToast.Show(msg); })); } catch { } };
             Boost.Notice += delegate(string s) { try { BeginInvoke(new MethodInvoker(delegate { AlertToast.Show(s); })); } catch { } };
+            Gains.Init();
+            // aviso unico: tela abaixo da taxa maxima ou memoria abaixo da velocidade de fabrica
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                Thread.Sleep(25000);
+                try
+                {
+                    List<DisplayIssue> hz = DisplayCheck.Find(); string key = "";
+                    foreach (DisplayIssue d in hz) key += d.Device + d.CurHz + ";";
+                    if (hz.Count > 0 && Prefs.Get("aviso_hz", "") != key) { Prefs.Set("aviso_hz", key); Boost.Say(DisplayCheck.Describe(hz[0]) + " " + Lang.T("Corrija em Configurações > Início.")); }
+                    if (RamCheck.Slow && !Prefs.On("aviso_ram")) { Prefs.Set("aviso_ram", true); Thread.Sleep(9000); Boost.Say(RamCheck.Describe()); }
+                }
+                catch { }
+            });
             // aviso de saude (temperatura em repouso / disco): 3 min apos iniciar e depois de 12 em 12 horas, no maximo 1 vez por semana
             System.Windows.Forms.Timer healthTimer = new System.Windows.Forms.Timer(); healthTimer.Interval = 3 * 60 * 1000;
             healthTimer.Tick += delegate
@@ -3944,7 +3961,7 @@ namespace PCMonitor
             Font = new Font(Lang.T("Segoe UI"), 9);
             ClientSize = new Size(790, 694);
             KeyPreview = true;
-            KeyDown += delegate(object s, KeyEventArgs ke) { if (ke.Control && ke.KeyCode == Keys.F) { search.Focus(); ke.SuppressKeyPress = true; } };
+            KeyDown += delegate(object s, KeyEventArgs ke) { if (ke.Control && ke.KeyCode == Keys.F) { search.Focus(); ke.SuppressKeyPress = true; } else if (ke.Control && ke.KeyCode == Keys.K) { OpenPalette(); ke.SuppressKeyPress = true; } };
 
             HeaderPanel head = new HeaderPanel(); head.RightText = "v" + Updater.VersionText; head.Title = Lang.T("Configura\u00E7\u00F5es"); head.SetBounds(0, 0, 790, 64); Controls.Add(head);
 
@@ -3957,19 +3974,21 @@ namespace PCMonitor
             Controls.Add(search);
             nav = new NavList(); nav.SetBounds(0, 108, 190, 532); Controls.Add(nav);
             content = new Panel(); content.SetBounds(194, 72, 592, 568); content.BackColor = Theme.Panel; Controls.Add(content);
-            string[] navNames = new string[] { Lang.T("Aparência"), Lang.T("Exibição"), Lang.T("Modo Gamer"), Lang.T("Ferramentas"), Lang.T("Sensores"), Lang.T("Atalhos"), Lang.T("Geral") };
-            string[] navIcons = new string[] { "sliders", "monitor", "gamepad", "wrench", "activity", "keyboard", "settings" };
+            string[] navNames = new string[] { Lang.T("Início"), Lang.T("Aparência"), Lang.T("Exibição"), Lang.T("Modo Gamer"), Lang.T("Ferramentas"), Lang.T("Sensores"), Lang.T("Atalhos"), Lang.T("Geral") };
+            string[] navIcons = new string[] { "home", "sliders", "monitor", "gamepad", "wrench", "activity", "keyboard", "settings" };
+            navTitles = navNames;
             for (int i = 0; i < navNames.Length; i++) { nav.Items.Add(navNames[i]); nav.Icons.Add(navIcons[i]); Panel pg = Page(); pages.Add(pg); content.Controls.Add(pg); }
-            BuildGeneral(pages[6]);
+            BuildGeneral(pages[7]);
 
-            BuildVisual(pages[0]);
-            BuildBar(pages[1]);
-            BuildGame(pages[2]);
-            BuildTools(pages[3]);
-            BuildSensors(pages[4]);
-            BuildHotkeys(pages[5]);
+            BuildVisual(pages[1]);
+            BuildBar(pages[2]);
+            BuildGame(pages[3]);
+            BuildTools(pages[4]);
+            BuildSensors(pages[5]);
+            BuildHotkeys(pages[6]);
+            BuildHome(pages[0]);
             foreach (Panel pg in pages) MakeAccordion(pg);
-            nav.SelectedChanged += delegate { ShowPage(nav.Selected); Motion.Cascade(pages[nav.Selected]); if (nav.Selected == 3 && phoneRefresh != null) phoneRefresh(); };
+            nav.SelectedChanged += delegate { ShowPage(nav.Selected); Motion.Cascade(pages[nav.Selected]); if (nav.Selected == 4 && phoneRefresh != null) phoneRefresh(); };
             ShowPage(0);
 
             Button def = new GamerButton(); def.Text = Lang.T("Restaurar padrão"); def.SetBounds(12, 652, 140, 32);
@@ -4581,6 +4600,188 @@ namespace PCMonitor
             p.AutoScrollMinSize = new Size(0, y);
         }
 
+        // ── Inicio: o PC agora, perfil, atalhos, prova de ganho e checagens ──
+        string[] navTitles = new string[0];
+        HomeTile[] tiles;
+
+        void Head(Panel p, string text, ref int y)
+        {
+            Label l = Lbl(p, text, 8, y, 500, 20); l.Font = Fonts.SansSemi(10f); l.ForeColor = Theme.Text;
+            Label line = new Label(); line.SetBounds(8, y + 24, 520, 1); line.BackColor = Theme.Line; p.Controls.Add(line);
+            y += 34;
+        }
+
+        void BuildHome(Panel p)
+        {
+            p.AutoScroll = true;
+            p.MouseEnter += delegate { p.Focus(); };
+            int y = 6;
+            Head(p, Lang.T("Agora"), ref y);
+            string[] caps = { "CPU", "GPU", Lang.T("Memória"), "FPS" };
+            tiles = new HomeTile[4];
+            for (int i = 0; i < 4; i++) { HomeTile t = new HomeTile(); t.Caption = caps[i]; t.SetBounds(8 + i * 132, y, 124, 84); if (i == 3) t.Max = 0; p.Controls.Add(t); tiles[i] = t; }
+            y += 100;
+            System.Windows.Forms.Timer tm = new System.Windows.Forms.Timer(); tm.Interval = 1000;
+            tm.Tick += delegate { if (p.Visible) TickHome(); };
+            tm.Start(); Disposed += delegate { tm.Stop(); tm.Dispose(); };
+            TickHome();
+
+            Head(p, Lang.T("Perfil"), ref y);
+            Segmented sg = new Segmented(); sg.Items = new string[] { Lang.T("Economia"), Lang.T("Equilibrado"), Lang.T("Máximo") };
+            int cur; if (!int.TryParse(Prefs.Get("perfil", "1"), out cur) || cur < 0 || cur > 2) cur = 1;
+            sg.Selected = cur; sg.SetBounds(8, y, 330, 32); p.Controls.Add(sg);
+            Label pm = Lbl(p, Lang.T("Máximo liga o Modo Foco, o plano de alto desempenho e a internet no máximo. Os outros voltam tudo ao normal."), 8, y + 38, 520, 36); pm.ForeColor = Theme.Dim;
+            sg.Picked += delegate(int i)
+            {
+                Cursor = Cursors.WaitCursor; string msg;
+                try { msg = Boost.SetProfile(i, hud.Mon); } catch (Exception ex) { msg = ex.Message; }
+                Cursor = Cursors.Default; pm.Text = msg;
+            };
+            y += 84;
+
+            Head(p, Lang.T("Ações rápidas"), ref y);
+            string[] an = { Lang.T("Modo Foco..."), Lang.T("Limpar memória"), Lang.T("Wi-Fi e internet..."), Lang.T("Checagem de saúde...") };
+            Action[] aa = { delegate { new FocusForm(hud.Mon).Show(); }, delegate { hud.CleanRamToast(); }, delegate { new WifiForm().Show(); }, delegate { hud.OpenHealth(); } };
+            for (int i = 0; i < 4; i++)
+            {
+                Action a = aa[i];
+                Button b = new GamerButton(); b.Text = an[i]; b.SetBounds(8 + (i % 2) * 264, y + (i / 2) * 38, 256, 32);
+                b.Click += delegate { try { a(); } catch (Exception ex) { Log.Write("Inicio: " + ex.Message); } };
+                p.Controls.Add(b);
+            }
+            y += 86;
+
+            Head(p, Lang.T("Prova de ganho"), ref y);
+            Label gl = Lbl(p, "", 8, y, 520, 40); gl.ForeColor = Theme.Dim;
+            List<GainResult> gr = new List<GainResult>(); try { gr = Gains.All(); } catch { }
+            if (gr.Count > 0) { gl.Text = Gains.Line(gr[0]); gl.ForeColor = Theme.Text; }
+            else gl.Text = Lang.T("Depois de otimizar, jogue algumas partidas: aqui aparece quanto o FPS mudou em cada jogo.");
+            Button gb = new GamerButton(); gb.Text = Lang.T("Antes e depois..."); gb.SetBounds(8, y + 44, 180, 30);
+            gb.Click += delegate { new GainsForm().Show(); }; p.Controls.Add(gb);
+            y += 88;
+
+            Head(p, Lang.T("Checagens"), ref y);
+            Label wait = Lbl(p, Lang.T("Verificando a tela e a memória..."), 8, y, 520, 24); wait.ForeColor = Theme.Dim;
+            int y0 = y;
+            p.AutoScrollMinSize = new Size(0, y + 40);
+            Shown += delegate
+            {
+                ThreadPool.QueueUserWorkItem(delegate
+                {
+                    List<DisplayIssue> hz = new List<DisplayIssue>();
+                    try { hz = DisplayCheck.Find(); RamCheck.Read(); } catch { }
+                    try { BeginInvoke(new MethodInvoker(delegate { if (IsDisposed) return; p.Controls.Remove(wait); wait.Dispose(); HomeChecks(p, y0, hz); })); } catch { }
+                });
+            };
+        }
+
+        void TickHome()
+        {
+            Sampler m = hud == null ? null : hud.Mon;
+            if (m == null || tiles == null) return;
+            try
+            {
+                float cpu = (float)m.CpuTotal;
+                tiles[0].Push(cpu, cpu.ToString("0") + "%" + (m.CpuTemp > 0 ? "  " + m.CpuTemp + "°" : ""));
+                tiles[1].Push(m.GpuUsage, m.GpuUsage < 0 ? "--" : m.GpuUsage + "%" + (m.GpuTemp > 0 ? "  " + m.GpuTemp + "°" : ""));
+                tiles[2].Push((float)m.RamPercent, m.RamPercent.ToString("0") + "%");
+                tiles[3].Push(m.Fps, m.Fps < 0 ? "--" : m.Fps.ToString());
+            }
+            catch { }
+        }
+
+        void HomeChecks(Panel p, int y, List<DisplayIssue> hz)
+        {
+            int off = p.AutoScrollPosition.Y, n = 0;
+            foreach (DisplayIssue d in hz)
+            {
+                DisplayIssue cur = d; Button b = null;
+                b = HomeCheck(p, ref y, off, Theme.Warn, string.Format(Lang.T("{0} abaixo da taxa máxima"), cur.Label), DisplayCheck.Describe(cur), string.Format(Lang.T("Usar {0} Hz"), cur.MaxHz),
+                    delegate
+                    {
+                        string e = DisplayCheck.Fix(cur);
+                        if (e != null) { MessageBox.Show(this, e, Lang.T("Taxa de atualização"), MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                        b.Enabled = false; b.Text = Lang.T("Feito");
+                    });
+                n++;
+            }
+            if (RamCheck.Slow) { HomeCheck(p, ref y, off, Theme.Warn, Lang.T("Memória abaixo da velocidade de fábrica"), RamCheck.Describe(), null, null); n++; }
+            if (n == 0) HomeCheck(p, ref y, off, Theme.Good, Lang.T("Tudo certo"), Lang.T("Telas na taxa máxima e memória na velocidade de fábrica."), null, null);
+            Button more = new GamerButton(); more.Text = Lang.T("Checagem de saúde completa..."); more.SetBounds(8, y + off + 4, 240, 30);
+            more.Click += delegate { hud.OpenHealth(); }; p.Controls.Add(more);
+            p.AutoScrollMinSize = new Size(0, y + 48);
+        }
+
+        Button HomeCheck(Panel p, ref int y, int off, Color c, string title, string detail, string btn, Action act)
+        {
+            Dot d = new Dot(); d.Fill = c; d.SetBounds(8, y + off + 3, 14, 14); p.Controls.Add(d);
+            int tw = act != null ? 360 : 500;
+            Label t = Lbl(p, title, 28, y + off, tw, 20); t.Font = Fonts.SansSemi(9.5f); t.ForeColor = Theme.Text;
+            Label dl = Lbl(p, detail, 28, y + off + 20, tw, 20); dl.ForeColor = Theme.Dim;
+            int dh = TextRenderer.MeasureText(detail ?? "", dl.Font, new Size(tw, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 4;
+            dl.Height = dh;
+            Button b = null;
+            if (act != null)
+            {
+                b = new GamerButton(); b.Text = btn; b.SetBounds(400, y + off + 4, 128, 30);
+                b.Click += delegate { act(); }; p.Controls.Add(b);
+            }
+            y += Math.Max(40, 20 + dh) + 14;
+            return b;
+        }
+
+        // ── Busca de comandos (Ctrl+K): ferramentas, secoes, opcoes e acoes ──
+        public void OpenPalette()
+        {
+            CommandPalette.Normalize = Norm;
+            List<PaletteCmd> cmds = new List<PaletteCmd>();
+            string go = Lang.T("Ir para");
+            for (int i = 0; i < pages.Count && i < navTitles.Length; i++)
+            {
+                int pi = i; string where = navTitles[i];
+                cmds.Add(new PaletteCmd(navTitles[i], go, delegate { nav.Selected = pi; }));
+                List<SecGroup> gs;
+                if (secsByPanel.TryGetValue(pages[i], out gs))
+                    foreach (SecGroup g in gs)
+                    {
+                        SecGroup sg = g;
+                        cmds.Add(new PaletteCmd(g.Text, where, delegate
+                        {
+                            nav.Selected = pi;
+                            if (!sg.Open) { foreach (SecGroup o in gs) o.Open = false; sg.Open = true; LayoutAcc(pages[pi], gs); }
+                            try { pages[pi].ScrollControlIntoView(sg.Head); } catch { }
+                        }));
+                    }
+                foreach (Control c in AllIn(pages[i]))
+                {
+                    Control k = c;
+                    ToolItem ti = c as ToolItem;
+                    if (ti != null) { if (ti.Act != null) cmds.Add(new PaletteCmd(ti.Title, where, ti.Act)); continue; }
+                    if ((c is CheckBox || c is GamerButton) && c.Text.Trim().Length > 2)
+                        cmds.Add(new PaletteCmd(c.Text.Trim(), where, delegate
+                        {
+                            nav.Selected = pi; ClearHighlights();
+                            try { RevealSection(pages[pi], k); } catch { }
+                            try { pages[pi].ScrollControlIntoView(k); } catch { }
+                            Mark(k); try { k.Focus(); } catch { }
+                        }));
+                }
+            }
+            string act = Lang.T("Ação");
+            cmds.Add(new PaletteCmd(Lang.T("Limpar memória agora"), act, delegate { hud.CleanRamToast(); }));
+            cmds.Add(new PaletteCmd(Lang.T("Antes e depois das otimizações..."), act, delegate { new GainsForm().Show(); }));
+            cmds.Add(new PaletteCmd(Lang.T("Ligar ou desligar o Modo Gamer"), act, delegate { hud.ToggleGame(); }));
+            // sem repetir o mesmo titulo no mesmo lugar
+            HashSet<string> seen = new HashSet<string>(); List<PaletteCmd> uniq = new List<PaletteCmd>();
+            foreach (PaletteCmd c in cmds) if (seen.Add(c.Title + "|" + c.Where)) uniq.Add(c);
+            new CommandPalette(uniq).ShowOver(this);
+        }
+
+        static IEnumerable<Control> AllIn(Control p)
+        {
+            foreach (Control c in p.Controls) { yield return c; foreach (Control d in AllIn(c)) yield return d; }
+        }
+
         // ── Aba: Ferramentas (analisar, testar e melhorar) ──
         void ToolRow(Panel p, ref int y, string text, string caption, Action act)
         {
@@ -4600,6 +4801,7 @@ namespace PCMonitor
             ToolRow(p, ref y, Lang.T("Relatórios das partidas..."), Lang.T("Todas as partidas gravadas: gráfico de FPS, o que limitou, comparação e recomendações."), delegate { hud.OpenReports(); });
             ToolRow(p, ref y, Lang.T("Resumo do período..."), Lang.T("Quanto você jogou na semana ou no mês e o que mais limitou o desempenho."), delegate { hud.OpenWeekly(); });
             ToolRow(p, ref y, Lang.T("Tendência por jogo..."), Lang.T("Recordes e o FPS de cada jogo ao longo das semanas."), delegate { hud.OpenTrend(); });
+            ToolRow(p, ref y, Lang.T("Antes e depois..."), Lang.T("Compara o FPS e o ping de cada jogo antes e depois das otimizações feitas pelo programa."), delegate { new GainsForm().Show(); });
             ToolRow(p, ref y, Lang.T("Diagnóstico de rede..."), Lang.T("Descobre se o problema está no Wi-Fi, no roteador, no provedor, no DNS ou no servidor do jogo."), delegate { hud.OpenNetDoctor(); });
             ToolRow(p, ref y, Lang.T("Estado do programa..."), Lang.T("De onde vem cada leitura e o que está sem dados. Copia um relatório de suporte."), delegate { hud.OpenSelfCheck(); });
             y += 6;

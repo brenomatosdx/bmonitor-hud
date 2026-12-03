@@ -178,6 +178,9 @@ namespace PCMonitor
                 case "dc_voldown": return Lang.T("Discord: volume -");
                 case "dc_volup": return Lang.T("Discord: volume +");
                 case "mic_mute": return Lang.T("Microfone do Windows: mudo");
+                case "focus": return Lang.T("Modo Foco: escolher o perfil");
+                case "health": return Lang.T("Nota da saúde do PC");
+                case "fpsg": return Lang.T("Gráfico de FPS (60 s)");
             }
             return k;
         }
@@ -289,6 +292,7 @@ namespace PCMonitor
                 case "dc_volup": return AppAudio.StepDiscord(10);
                 case "dc_vol": return true;   // so mostra; quem muda e o /x/dcvol (arrastar a barra)
                 case "mic_mute": return AppAudio.ToggleMic();
+                case "focus": case "health": case "fpsg": return true;   // o celular cuida do toque (perfil e checagem tem rotas proprias)
                 case "obs_live": case "obs_rectime": case "obs_curscene": return true;   // so mostram o estado
                 case "hotkey": return SendCombo(b.Target);
                 case "open":

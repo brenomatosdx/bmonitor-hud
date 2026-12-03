@@ -16,7 +16,7 @@ namespace PCMonitor
     public static class DeckStore
     {
         // tipos da Mesa (os 11 de sempre + atalho de teclado)
-        public static readonly string[] MesaKinds = new string[] { "play", "prev", "next", "mute", "voldown", "volup", "lock", "game", "clean", "compact", "open", "hotkey", "volume", "stat", "clock", "dc_mute", "dc_deaf", "dc_vol", "dc_appmute", "dc_voldown", "dc_volup", "mic_mute" };
+        public static readonly string[] MesaKinds = new string[] { "play", "prev", "next", "mute", "voldown", "volup", "lock", "game", "clean", "compact", "open", "hotkey", "volume", "stat", "clock", "dc_mute", "dc_deaf", "dc_vol", "dc_appmute", "dc_voldown", "dc_volup", "mic_mute", "focus", "health", "fpsg" };
         // tipos da aba Stream (OBS)
         public static readonly string[] StreamKinds = new string[] { "obs_live", "obs_rectime", "obs_scene", "obs_curscene", "obs_stream", "obs_record", "obs_pause", "obs_replay", "obs_mic" };
 

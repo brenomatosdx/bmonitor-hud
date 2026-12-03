@@ -1150,12 +1150,27 @@ namespace PCMonitor
     {
         Panel box; ScoreMeter score; int penalty;
 
+        // itens encontrados (estado 0 ok, 1 atencao, 2 informacao; titulo; detalhe) e aviso de fim, para o painel do celular
+        public readonly List<string[]> Found = new List<string[]>();
+        public readonly System.Threading.ManualResetEvent Done = new System.Threading.ManualResetEvent(false);
+        public int Score { get { return Math.Max(0, 100 - penalty); } }
+
+        // ultima nota calculada (no PC ou pelo celular), guardada entre aberturas do programa
+        public static int LastScore(out DateTime at)
+        {
+            at = DateTime.MinValue; string[] p = Prefs.Get("saude_nota", "").Split('|'); int sc; long t;
+            if (p.Length != 2 || !int.TryParse(p[0], out sc) || !long.TryParse(p[1], out t)) return -1;
+            try { at = new DateTime(t); } catch { return -1; }
+            return sc;
+        }
+
         // nota de 0 a 100: cada item que pede atencao tira 8 pontos
         void UpdateScore(bool final)
         {
             int s = Math.Max(0, 100 - penalty);
             string word = s >= 85 ? Lang.T("ótima") : (s >= 60 ? Lang.T("boa, dá para melhorar") : Lang.T("precisa de atenção"));
             score.Set(s, word, !final);
+            if (final) { Prefs.Set("saude_nota", s + "|" + DateTime.Now.Ticks); Done.Set(); }
             
         }
 
@@ -1209,6 +1224,7 @@ namespace PCMonitor
         string row(ref int y, int status, string title, string detail, string btn, Action fix)
         {
             if (status == 1) penalty += 8;
+            Found.Add(new string[] { status.ToString(), title ?? "", detail ?? "" });
             StatusIcon st = new StatusIcon(status == 0 ? 0 : (status == 1 ? 1 : 2));
             st.SetBounds(4, y, 28, 28); box.Controls.Add(st);
             Label t = new Label(); t.Text = title; t.Font = Fonts.SansSemi(9.5f); t.ForeColor = Theme.Text; t.SetBounds(36, y, 440, 20); box.Controls.Add(t);
@@ -1229,7 +1245,7 @@ namespace PCMonitor
         {
             box.SuspendLayout();
             box.Controls.Clear();
-            penalty = 0;
+            penalty = 0; Found.Clear(); Done.Reset();
             int y = 0;
 
             // 1) Modo de Jogo do Windows
@@ -1264,6 +1280,7 @@ namespace PCMonitor
                     Cursor = Cursors.WaitCursor;
                     string err = perfOn ? PerfPlan.TurnOff() : PerfPlan.TurnOn();
                     Cursor = Cursors.Default;
+                    if (err == null) Changes.Add(perfOn ? Lang.T("Plano de energia normal") : Lang.T("Plano de energia de alto desempenho"));
                     if (err != null) MessageBox.Show(this, err, Lang.T("Plano de energia"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     Build();
                 });
@@ -1278,6 +1295,7 @@ namespace PCMonitor
                 {
                     bool want = hs != 2;
                     if (!GpuScheduling.Set(want)) { MessageBox.Show(this, Lang.T("N\u00E3o foi poss\u00EDvel mudar essa configura\u00E7\u00E3o."), Lang.T("Agendamento de GPU"), MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                    Changes.Add(want ? Lang.T("Agendamento de GPU ligado") : Lang.T("Agendamento de GPU desligado"));
                     Build();
                     if (MessageBox.Show(this, Lang.T("Pronto. A mudan\u00E7a s\u00F3 vale depois de reiniciar o PC.\n\nReiniciar agora? Salve o que estiver aberto antes."), Lang.T("Agendamento de GPU"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     { try { Process.Start("shutdown.exe", "/r /t 15"); } catch { } }
@@ -1331,6 +1349,20 @@ namespace PCMonitor
             if (ramGb > 0)
                 row(ref y, ramGb <= 8.5 ? 1 : 0, Lang.T("Mem\u00F3ria RAM instalada: ") + ramGb.ToString("0") + " GB", ramGb <= 8.5 ? Lang.T("Com 8 GB ou menos, feche o navegador e outros programas ao jogar e use Limpar mem\u00F3ria. Mais RAM \u00E9 a melhoria mais barata.") : Lang.T("Boa quantidade para jogos atuais."), null, null);
 
+            // 8b) Velocidade da memoria (XMP/EXPO)
+            if (RamCheck.Configured > 0 || RamCheck.Slow)
+                row(ref y, RamCheck.Slow ? 1 : 0, RamCheck.Slow ? Lang.T("Memória abaixo da velocidade de fábrica") : Lang.T("Velocidade da memória"), RamCheck.Describe(), null, null);
+
+            // 8c) Taxa de atualizacao das telas
+            List<DisplayIssue> hz = DisplayCheck.Find();
+            if (hz.Count == 0) row(ref y, 0, Lang.T("Taxa de atualização da tela"), Lang.T("Todas as telas estão na taxa máxima que aceitam."), null, null);
+            foreach (DisplayIssue dz in hz)
+            {
+                DisplayIssue cur = dz;
+                row(ref y, 1, string.Format(Lang.T("{0} abaixo da taxa máxima"), cur.Label), DisplayCheck.Describe(cur), string.Format(Lang.T("Usar {0} Hz"), cur.MaxHz),
+                    (Action)delegate { string e = DisplayCheck.Fix(cur); if (e != null) MessageBox.Show(this, e, Lang.T("Taxa de atualização"), MessageBoxButtons.OK, MessageBoxIcon.Warning); Build(); });
+            }
+
             // 9) Tendencia ao longo do tempo (temperatura em repouso e disco)
             try
             {
@@ -1350,6 +1382,8 @@ namespace PCMonitor
                 List<HRow> rows = new List<HRow>(); List<string> reg = new List<string>();
                 try { rows = HwChecks.Rows(); } catch { }
                 try { reg = DriverWatch.Analyze(SessionStore.Load()); } catch { }
+                // pelo celular a janela e criada sem aparecer: espera o handle existir antes de voltar para ela
+                for (int w = 0; w < 50 && !IsHandleCreated && !IsDisposed; w++) System.Threading.Thread.Sleep(100);
                 try { BeginInvoke(new MethodInvoker(delegate { AddHardwareRows(token, rows, reg); })); } catch { }
             });
         }
@@ -1360,6 +1394,7 @@ namespace PCMonitor
             if (token != buildToken || IsDisposed) return;
             box.SuspendLayout();
             for (int k = 0; k < 3 && box.Controls.Count > 0; k++) box.Controls.RemoveAt(box.Controls.Count - 1);   // remove a linha "Verificando..."
+            if (Found.Count > 0) Found.RemoveAt(Found.Count - 1);
             int y = hwY;
             foreach (string s in reg) row(ref y, 1, Lang.T("Possível regressão após trocar o driver"), s, null, null);
             foreach (HRow r in rows) row(ref y, r.Status, r.Title, r.Detail, r.Button, r.Fix);

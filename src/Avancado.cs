@@ -547,6 +547,16 @@ namespace PCMonitor
             if (ls != null) b.Append(",\"ls\":{\"n\":\"").Append(Esc(ls.Name.Length > 24 ? ls.Name.Substring(0, 24) : ls.Name)).Append("\",\"avg\":").Append(ls.AvgFps).Append(",\"p1\":").Append(ls.P1Fps).Append(",\"st\":").Append(ls.Stutters)
              .Append(",\"ct\":").Append(ls.MaxCpuTemp).Append(",\"gt\":").Append(ls.MaxGpuTemp).Append(",\"lim\":\"").Append(Esc(LimitText.Long(ls.Main))).Append("\"}");
             b.Append(",\"lv\":").Append(lv).Append(",\"rc\":").Append(AppSettings.RemoteOn ? 1 : 0);
+            if (lv >= 1)
+            {
+                // Modo Foco (perfil 0 Economia, 1 Equilibrado, 2 Maximo), ultima nota da saude do PC e enderecos do PC (para o celular se achar se o IP mudar)
+                int pf; if (!int.TryParse(Prefs.Get("perfil", "1"), out pf) || pf < 0 || pf > 2) pf = 1;
+                DateTime hAt; int hs = HealthForm.LastScore(out hAt);
+                b.Append(",\"pf\":").Append(pf).Append(",\"hs\":").Append(hs).Append(",\"hsa\":").Append(hs >= 0 ? (long)(DateTime.Now - hAt).TotalMinutes : -1);
+                b.Append(",\"hn\":\"").Append(Esc(HostLabel())).Append("\",\"ad\":[");
+                List<string> ips = CachedIps(); for (int i = 0; i < ips.Count; i++) b.Append(i > 0 ? "," : "").Append('"').Append(ips[i]).Append('"');
+                b.Append("]");
+            }
             if (lv >= 1 && ObsConfig.Enabled) b.Append(",\"ob\":").Append(ObsProto.StateJson(ObsClient.Snapshot(), Desk.WatchedMics()));
             if (lv >= 1) { string au = SysVol.Json(); if (au != null) b.Append(",\"au\":").Append(au); }
             if (lv >= 1) { bool nd, nm; Desk.AudioNeeds(out nd, out nm); if (nd || nm) b.Append(AppAudio.Json(nd, nm)); }   // Discord e microfone (so se a Mesa tem esses botoes)   // volume, mudo e nivel de som (widgets animados da Mesa)
@@ -612,6 +622,12 @@ namespace PCMonitor
             }
             int lv = RemoteControl.LevelOf(tk);
             if (path == "/d") { Send(c, 200, "application/json", Json(m, lv)); return; }
+            if (path == "/p")
+            {
+                // "o PC esta aqui?": usado pelo celular para achar o PC num endereco novo; responde so a quem tem a chave
+                c.Response.Headers["Access-Control-Allow-Origin"] = "*";
+                Send(c, 200, "application/json", "{\"ok\":1}"); return;
+            }
             if (path.StartsWith("/x/")) { HandleRemote(c, path, lv, tk, post); return; }
             if (path == "/a")
             {
@@ -651,6 +667,73 @@ namespace PCMonitor
             Send(c, 200, "text/html", Page().Replace("@@K@@", Uri.EscapeDataString(k)));
         }
 
+        // enderecos do PC na rede (guardados 30 s: o status e pedido 1 vez por segundo por aparelho)
+        static List<string> ipCache = new List<string>(); static DateTime ipAt = DateTime.MinValue;
+        static List<string> CachedIps()
+        {
+            lock (ipCache)
+            {
+                if ((DateTime.Now - ipAt).TotalSeconds > 30) { ipCache.Clear(); foreach (string[] a in Addresses()) if (!ipCache.Contains(a[1])) ipCache.Add(a[1]); ipAt = DateTime.Now; }
+                return new List<string>(ipCache);
+            }
+        }
+        // nome do PC na rede local (o celular tenta <nome>.local quando o IP muda)
+        static string HostLabel()
+        {
+            string n = (Environment.MachineName ?? "").ToLowerInvariant();
+            return System.Text.RegularExpressions.Regex.IsMatch(n, "^[a-z0-9-]{1,63}$") ? n : "";
+        }
+
+        // checagem de saude sem abrir a janela: monta os itens fora da tela (na thread da interface) e espera o hardware terminar
+        static string HealthJson()
+        {
+            Form owner = Application.OpenForms.Count > 0 ? Application.OpenForms[0] : null;
+            HealthForm f = null;
+            MethodInvoker mk = delegate { f = new HealthForm(); IntPtr hw = f.Handle; };   // o handle deixa a checagem de hardware terminar sem mostrar a janela
+            if (owner != null && owner.InvokeRequired) owner.Invoke(mk); else mk();
+            if (f == null) return "{\"ok\":0}";
+            f.Done.WaitOne(30000);
+            StringBuilder b = new StringBuilder();
+            MethodInvoker rd = delegate
+            {
+                b.Append("{\"ok\":1,\"s\":").Append(f.Score).Append(",\"i\":[");
+                for (int i = 0; i < f.Found.Count; i++)
+                    b.Append(i > 0 ? "," : "").Append("{\"st\":").Append(f.Found[i][0]).Append(",\"t\":\"").Append(Esc(f.Found[i][1])).Append("\",\"d\":\"").Append(Esc(f.Found[i][2])).Append("\"}");
+                b.Append("]}");
+                f.Dispose();
+            };
+            if (owner != null && owner.InvokeRequired) owner.Invoke(rd); else rd();
+            return b.ToString();
+        }
+
+        // limpeza de disco: categorias com o tamanho que cada uma libera
+        static string CleanScanJson()
+        {
+            List<CleanCat> l = DiskCleaner.Categories(); StringBuilder b = new StringBuilder("{\"ok\":1,\"c\":[");
+            for (int i = 0; i < l.Count; i++)
+            {
+                long sz = 0; try { sz = DiskCleaner.Scan(l[i]); } catch { }
+                b.Append(i > 0 ? "," : "").Append("{\"n\":\"").Append(Esc(l[i].Name)).Append("\",\"d\":\"").Append(Esc(l[i].Desc)).Append("\",\"z\":").Append(sz)
+                 .Append(",\"f\":\"").Append(Esc(DiskCleaner.Fmt(sz))).Append("\",\"on\":").Append(l[i].Default ? 1 : 0).Append("}");
+            }
+            return b.Append("]}").ToString();
+        }
+
+        // limpa as categorias pedidas (indices separados por virgula); devolve o texto com o espaco liberado
+        static string CleanRun(string sel, string dev)
+        {
+            if (string.IsNullOrEmpty(sel)) return null;
+            List<CleanCat> l = DiskCleaner.Categories(); long total = 0; int n = 0;
+            foreach (string x in sel.Split(','))
+            {
+                int i; if (!int.TryParse(x, out i) || i < 0 || i >= l.Count) continue;
+                try { total += DiskCleaner.Clean(l[i]); n++; } catch { }
+            }
+            if (n == 0) return null;
+            Log.Write("Painel (" + dev + "): limpeza de disco, " + n + " categoria(s), " + DiskCleaner.Fmt(total));
+            return Lang.T("Limpeza concluída: ") + DiskCleaner.Fmt(total) + Lang.T(" liberados.");
+        }
+
         static readonly string[] PhoneFonts = { "Geist-Regular.ttf", "Geist-SemiBold.ttf", "Geist-Bold.ttf", "GeistMono-Regular.ttf", "GeistMono-SemiBold.ttf" };
 
         // envia um arquivo embutido no programa (fonte do painel) com cache no aparelho
@@ -681,7 +764,28 @@ namespace PCMonitor
                 if (path == "/x/profiles") { Send(c, 200, "application/json", DeskPresets.ProfilesJson()); return; }
                 if (path == "/x/deck") { Send(c, 200, "application/json", Desk.Get(q["d"]).Json()); return; }
                 if (path == "/x/catalog") { Send(c, 200, "application/json", DeskPresets.CatalogJson(Desk.Catalog(q["d"]))); return; }
+                if (path == "/x/health") { Log.Write("Painel (" + dev + "): checagem de saude"); Send(c, 200, "application/json", HealthJson()); return; }
+                if (path == "/x/cleanscan")
+                {
+                    if (lv < 2) { Send(c, 403, "application/json", "{\"ok\":0,\"e\":\"perm\"}"); return; }
+                    Send(c, 200, "application/json", CleanScanJson()); return;
+                }
                 Send(c, 405, "application/json", "{\"ok\":0}"); return;
+            }
+            if (path == "/x/perfil" || path == "/x/cleanrun")
+            {
+                if (lv < 2) { Send(c, 403, "application/json", "{\"ok\":0,\"e\":\"perm\"}"); return; }
+                string msg = null;
+                try
+                {
+                    if (path == "/x/perfil")
+                    {
+                        int p; if (int.TryParse(q["p"], out p) && p >= 0 && p <= 2) { msg = Boost.SetProfile(p, m); Log.Write("Painel (" + dev + "): perfil " + p); }
+                    }
+                    else msg = CleanRun(q["c"], dev);
+                }
+                catch (Exception ex) { Log.Write("Painel: " + ex.Message); }
+                Send(c, msg != null ? 200 : 400, "application/json", msg != null ? "{\"ok\":1,\"m\":\"" + Esc(msg) + "\"}" : "{\"ok\":0}"); return;
             }
             bool ok = false; string err = "";
             try
@@ -758,6 +862,19 @@ namespace PCMonitor
                 new string[] { "tgH", Lang.T("Opções") }, new string[] { "tgStream", Lang.T("Modo streamer") }, new string[] { "tgF", Lang.T("Temperatura em °F") }, new string[] { "tgClock", Lang.T("Mostrar o relógio") }, new string[] { "tgFps", Lang.T("Média e 1% low do FPS") }, new string[] { "titleL", Lang.T("Título do HUD") },
                 new string[] { "noPerm", Lang.T("Sem permissão para isso.") }, new string[] { "paired", Lang.T("Aparelho pareado!") }, new string[] { "pairFail", Lang.T("Não foi possível parear.") }, new string[] { "noPin", Lang.T("Defina um PIN no PC antes (Configurações > Painel remoto).") }, new string[] { "pairOff", Lang.T("O controle está desligado no PC.") }, new string[] { "pairedSelf", Lang.T("Aberto no próprio PC: entrou como Administrador.") },
                 new string[] { "tStream", Lang.T("Stream") }, new string[] { "profH", Lang.T("Perfis prontos") }, new string[] { "profRep", Lang.T("Substituir") }, new string[] { "profAdd", Lang.T("Adicionar") }, new string[] { "profQ", Lang.T("Substituir todos os botões da Mesa pelo perfil {0}?") }, new string[] { "profOk", Lang.T("Perfil aplicado.") }, new string[] { "obsOff", Lang.T("OBS não conectado") }, new string[] { "obsLive", Lang.T("AO VIVO") }, new string[] { "obsOffline", Lang.T("OFFLINE") }, new string[] { "obsRec", Lang.T("Gravando") }, new string[] { "obsPaused", Lang.T("Pausado") }, new string[] { "obsStopQ", Lang.T("Parar a transmissão ao vivo?") }, new string[] { "obsStop", Lang.T("Parar") }, new string[] { "obsGone", Lang.T("Não encontrado no OBS") }, new string[] { "noStream", Lang.T("Nenhum widget na aba Stream. Crie no PC, em Ajustes > Ferramentas.") },
+                new string[] { "pfH", Lang.T("Modo Foco") }, new string[] { "pf0", Lang.T("Economia") }, new string[] { "pf1", Lang.T("Equilibrado") }, new string[] { "pf2", Lang.T("Máximo") },
+                new string[] { "pfS0", Lang.T("Eco") }, new string[] { "pfS1", Lang.T("Equil.") }, new string[] { "pfS2", Lang.T("Máx") },
+                new string[] { "pfMaxQ", Lang.T("O perfil Máximo liga o Modo Foco e fecha os programas da lista dele. Continuar?") },
+                new string[] { "mtH", Lang.T("Manutenção") }, new string[] { "hsH", Lang.T("Saúde do PC") }, new string[] { "hsGo", Lang.T("Checar agora") }, new string[] { "hsRunS", Lang.T("Checando...") },
+                new string[] { "hsRun", Lang.T("Checando a saúde do PC, leva alguns segundos...") }, new string[] { "hsDone", Lang.T("Nota da saúde: {0}") },
+                new string[] { "hsOk", Lang.T("{0} itens em ordem.") }, new string[] { "hsFix", Lang.T("Para corrigir, abra a Checagem de saúde no PC.") }, new string[] { "hsNone", Lang.T("Ainda não foi checado.") },
+                new string[] { "agoN", Lang.T("agora") }, new string[] { "agoM", Lang.T("há {0} min") }, new string[] { "agoH", Lang.T("há {0} h") }, new string[] { "agoD", Lang.T("há {0} d") },
+                new string[] { "clH", Lang.T("Limpeza de disco") }, new string[] { "clScan", Lang.T("Analisar") }, new string[] { "clScanning", Lang.T("Analisando...") },
+                new string[] { "clHint", Lang.T("Veja quanto espaço dá para liberar antes de limpar.") }, new string[] { "clRun", Lang.T("Limpar") },
+                new string[] { "clQ", Lang.T("Apagar {0} de arquivos? Não dá para desfazer.") }, new string[] { "clSel", Lang.T("Marcado: {0}") }, new string[] { "clNone", Lang.T("Marque pelo menos um item.") },
+                new string[] { "seek", Lang.T("Procurando o PC na rede...") }, new string[] { "fixH", Lang.T("Endereço fixo") },
+                new string[] { "fixT", Lang.T("Este PC também responde em {0}. Esse endereço não muda quando o IP do PC muda: abra por ele e adicione de novo à tela inicial.") },
+                new string[] { "fixGo", Lang.T("Abrir pelo endereço fixo") }, new string[] { "fixOn", Lang.T("Você já está usando o endereço fixo deste PC.") },
                 new string[] { "foot", Lang.T("Mantenha o PC e o celular na mesma rede. Feche esta página quando não precisar.") } };
             StringBuilder b = new StringBuilder("{");
             for (int i = 0; i < t.Length; i++) b.Append(i > 0 ? "," : "").Append(t[i][0]).Append(":'").Append(JsEsc(t[i][1])).Append("'");

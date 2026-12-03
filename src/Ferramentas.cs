@@ -215,7 +215,7 @@ namespace PCMonitor
                 else if (!applied)
                 {
                     Button b = new GamerButton(); b.Text = f.Button; b.SetBounds(500, y + 8, 140, 30);
-                    b.Click += delegate { try { string r = fx.Apply(); if (r.Length > 0) status.Text = r; } catch (Exception ex) { status.Text = ex.Message; } Build(); }; box.Controls.Add(b);
+                    b.Click += delegate { try { string r = fx.Apply(); if (r.Length > 0) status.Text = r; Changes.Add(Lang.T("Correção: ") + fx.Title); } catch (Exception ex) { status.Text = ex.Message; } Build(); }; box.Controls.Add(b);
                 }
                 y += 62;
             }

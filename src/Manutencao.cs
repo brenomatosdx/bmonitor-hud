@@ -157,6 +157,7 @@ namespace PCMonitor
                 if (ServiceTuner.Set(s, li.Checked)) ok++; else fail++;
             }
             Cursor = Cursors.Default;
+            if (ok > 0) Changes.Add(ok + Lang.T(" serviço(s) do Windows alterado(s)"));
             MessageBox.Show(this, ok + Lang.T(" serviço(s) alterado(s).") + (fail > 0 ? "\n" + fail + Lang.T(" não puderam ser alterados.") : ""), Lang.T("Serviços do Windows"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             Reload();
         }

@@ -60,7 +60,7 @@ namespace PCMonitor
         {
             AppSettings.Language = lang;
             System.IO.Directory.CreateDirectory(pasta);
-            string[] nomes = { "SettingsForm", "FocusForm", "WifiForm", "HealthForm", "MaintForm", "TuneServicesForm", "HogForm", "QuickFixForm", "WeeklyForm" };
+            string[] nomes = { "SettingsForm", "FocusForm", "WifiForm", "HealthForm", "MaintForm", "TuneServicesForm", "HogForm", "QuickFixForm", "WeeklyForm", "GainsForm" };
             foreach (string nm in nomes)
             {
                 Type t = null; foreach (Type k in typeof(HudForm).Assembly.GetTypes()) if (k.Name == nm) t = k;

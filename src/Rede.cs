@@ -327,6 +327,7 @@ namespace PCMonitor
             {
                 bool rs = MessageBox.Show(this, Lang.T("Para a economia de energia da placa de rede deixar de valer agora, o programa pode reiniciar a conexão (cai por alguns segundos). Reiniciar agora?\n\nSe responder Não, o ajuste vale depois de reiniciar o PC."), Lang.T("Internet no máximo"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
                 err = NetBoost.On(rs);
+                if (err == null) Changes.Add(Lang.T("Internet no máximo ligada"));
             }
             Cursor = Cursors.Default;
             if (err != null) MessageBox.Show(this, err, Lang.T("Internet no máximo"), MessageBoxButtons.OK, MessageBoxIcon.Warning);

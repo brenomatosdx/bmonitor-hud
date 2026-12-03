@@ -272,6 +272,12 @@ namespace PCMonitor
                             }
                             break;
                         }
+                    case "home":
+                        g.DrawLines(p, new PointF[] { new PointF(1.5f, 8), new PointF(8, 2), new PointF(14.5f, 8) });
+                        g.DrawLines(p, new PointF[] { new PointF(3.5f, 6.5f), new PointF(3.5f, 14), new PointF(12.5f, 14), new PointF(12.5f, 6.5f) });
+                        g.DrawLines(p, new PointF[] { new PointF(6.5f, 14), new PointF(6.5f, 10), new PointF(9.5f, 10), new PointF(9.5f, 14) }); break;
+                    case "search":
+                        g.DrawEllipse(p, 2, 2, 8.5f, 8.5f); g.DrawLine(p, 9.6f, 9.6f, 14, 14); break;
                     case "arrow-up":
                         g.DrawLine(p, 8, 13, 8, 3); g.DrawLine(p, 4, 7, 8, 3); g.DrawLine(p, 12, 7, 8, 3); break;
                     case "arrow-down":
