@@ -222,7 +222,7 @@ namespace PCMonitor
         {
             // vem pronto com o perfil "Dia a dia" mais o Modo Gamer e a limpeza de RAM
             List<DeskButton> l = DeskPresets.Profiles()[0].Buttons;
-            l.Insert(11, B(Lang.T("Modo Gamer"), "game", "#8cff00")); l.Insert(12, B(Lang.T("Limpar RAM"), "clean", ""));
+            l.Insert(11, B(Lang.T("Modo Gamer"), "game", "")); l.Insert(12, B(Lang.T("Limpar RAM"), "clean", ""));
             return l;
         }
         [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);

@@ -620,6 +620,14 @@ namespace PCMonitor
                 if (post && (a == "game" || a == "clean" || a == "compact") && OnAction != null) { try { ok = OnAction(a); } catch { } Log.Write("Painel no celular: acao '" + a + "' " + (ok ? "feita" : "falhou")); }
                 Send(c, ok ? 200 : 400, "application/json", ok ? "{\"ok\":1}" : "{\"ok\":0}"); return;
             }
+            if (path == "/f")
+            {
+                // fontes do visual novo (Geist e Geist Mono, embutidas no programa): so as da lista, nunca um nome qualquer
+                string fn = c.Request.QueryString["n"] ?? "";
+                if (Array.IndexOf(PhoneFonts, fn) < 0) { Send(c, 404, "text/plain", "404"); return; }
+                SendResource(c, fn, "font/ttf", 86400);
+                return;
+            }
             if (path == "/i")
             {
                 // icone do atalho na tela inicial do celular (a logo do programa)
@@ -641,6 +649,24 @@ namespace PCMonitor
                 return;
             }
             Send(c, 200, "text/html", Page().Replace("@@K@@", Uri.EscapeDataString(k)));
+        }
+
+        static readonly string[] PhoneFonts = { "Geist-Regular.ttf", "Geist-SemiBold.ttf", "Geist-Bold.ttf", "GeistMono-Regular.ttf", "GeistMono-SemiBold.ttf" };
+
+        // envia um arquivo embutido no programa (fonte do painel) com cache no aparelho
+        static void SendResource(HttpListenerContext c, string res, string type, int maxAge)
+        {
+            try
+            {
+                using (Stream rs = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream(res))
+                {
+                    if (rs == null) { Send(c, 404, "text/plain", "404"); return; }
+                    byte[] ib = new byte[rs.Length]; int got = 0; while (got < ib.Length) { int n = rs.Read(ib, got, ib.Length - got); if (n <= 0) break; got += n; }
+                    c.Response.StatusCode = 200; c.Response.ContentType = type; c.Response.ContentLength64 = got; c.Response.Headers["Cache-Control"] = "max-age=" + maxAge;
+                    c.Response.OutputStream.Write(ib, 0, got); c.Response.OutputStream.Close();
+                }
+            }
+            catch { try { Send(c, 404, "text/plain", "404"); } catch { } }
         }
 
         // Controle do PC (so aparelhos pareados): programas abertos, energia e aparencia. Tudo que e perigoso exige nivel Administrador + PIN.

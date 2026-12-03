@@ -34,24 +34,24 @@ namespace PCMonitor
         {
             string media = Lang.T("Mídia e volume"), sys = Lang.T("Janelas e sistema"), keys = Lang.T("Atalhos de teclado"), open = Lang.T("Abrir");
             List<DeskPreset> l = new List<DeskPreset>();
-            l.Add(P(media, Lang.T("Tocar / pausar"), "play", "", "#00e6ff")); l.Add(P(media, Lang.T("Anterior"), "prev", "", "")); l.Add(P(media, Lang.T("Próxima"), "next", "", ""));
-            l.Add(P(media, Lang.T("Barra de volume"), "volume", "", "#00e6ff")); l.Add(P(media, Lang.T("Mudo"), "mute", "", "#ffaa00")); l.Add(P(media, Lang.T("Volume -"), "voldown", "", "")); l.Add(P(media, Lang.T("Volume +"), "volup", "", ""));
-            l.Add(P(sys, Lang.T("Área de trabalho"), "hotkey", "win+d", "")); l.Add(P(sys, Lang.T("Captura de tela"), "hotkey", "win+shift+s", "#00e6ff"));
+            l.Add(P(media, Lang.T("Tocar / pausar"), "play", "", "")); l.Add(P(media, Lang.T("Anterior"), "prev", "", "")); l.Add(P(media, Lang.T("Próxima"), "next", "", ""));
+            l.Add(P(media, Lang.T("Barra de volume"), "volume", "", "")); l.Add(P(media, Lang.T("Mudo"), "mute", "", "")); l.Add(P(media, Lang.T("Volume -"), "voldown", "", "")); l.Add(P(media, Lang.T("Volume +"), "volup", "", ""));
+            l.Add(P(sys, Lang.T("Área de trabalho"), "hotkey", "win+d", "")); l.Add(P(sys, Lang.T("Captura de tela"), "hotkey", "win+shift+s", ""));
             l.Add(P(sys, Lang.T("Gerenciador de tarefas"), "open", "taskmgr.exe", "")); l.Add(P(sys, Lang.T("Calculadora"), "open", "calc.exe", ""));
-            l.Add(P(sys, Lang.T("Bloquear"), "lock", "", "#ff3c50")); l.Add(P(sys, Lang.T("Modo Gamer"), "game", "", "#8cff00"));
+            l.Add(P(sys, Lang.T("Bloquear"), "lock", "", "")); l.Add(P(sys, Lang.T("Modo Gamer"), "game", "", ""));
             l.Add(P(sys, Lang.T("Limpar RAM"), "clean", "", "")); l.Add(P(sys, Lang.T("Barra compacta"), "compact", "", ""));
             l.Add(P(keys, Lang.T("Alternar janela"), "hotkey", "alt+tab", "")); l.Add(P(keys, Lang.T("Desfazer"), "hotkey", "ctrl+z", ""));
             l.Add(P(keys, Lang.T("Copiar"), "hotkey", "ctrl+c", "")); l.Add(P(keys, Lang.T("Colar"), "hotkey", "ctrl+v", ""));
-            l.Add(P(keys, Lang.T("Tela cheia"), "hotkey", "F11", "")); l.Add(P(keys, Lang.T("Gravar tela (Xbox)"), "hotkey", "win+alt+r", "#ff3c50"));
+            l.Add(P(keys, Lang.T("Tela cheia"), "hotkey", "F11", "")); l.Add(P(keys, Lang.T("Gravar tela (Xbox)"), "hotkey", "win+alt+r", ""));
             l.Add(P(open, Lang.T("Explorador de arquivos"), "open", "explorer.exe", "")); l.Add(P(open, Lang.T("Bloco de notas"), "open", "notepad.exe", ""));
-            l.Add(P(open, Lang.T("Configurações"), "open", "ms-settings:", "")); l.Add(P(open, "YouTube", "open", "https://www.youtube.com", "#ff3c50"));
+            l.Add(P(open, Lang.T("Configurações"), "open", "ms-settings:", "")); l.Add(P(open, "YouTube", "open", "https://www.youtube.com", ""));
             string dc = "Discord";
-            l.Add(P(dc, Lang.T("Mutar mic"), "dc_mute", DeckStore.DiscordDefaultKey("dc_mute"), "#ff5252")); l.Add(P(dc, Lang.T("Ensurdecer"), "dc_deaf", DeckStore.DiscordDefaultKey("dc_deaf"), "#ffaa00"));
-            l.Add(P(dc, Lang.T("Volume do Discord"), "dc_vol", "", "#5865f2")); l.Add(P(dc, Lang.T("Silenciar Discord"), "dc_appmute", "", "#ffaa00"));
-            l.Add(P(dc, Lang.T("Discord -"), "dc_voldown", "", "#5865f2")); l.Add(P(dc, Lang.T("Discord +"), "dc_volup", "", "#5865f2"));
-            l.Add(P(dc, Lang.T("Mic do Windows"), "mic_mute", "", "#ff5252"));
+            l.Add(P(dc, Lang.T("Mutar mic"), "dc_mute", DeckStore.DiscordDefaultKey("dc_mute"), "")); l.Add(P(dc, Lang.T("Ensurdecer"), "dc_deaf", DeckStore.DiscordDefaultKey("dc_deaf"), ""));
+            l.Add(P(dc, Lang.T("Volume do Discord"), "dc_vol", "", "")); l.Add(P(dc, Lang.T("Silenciar Discord"), "dc_appmute", "", ""));
+            l.Add(P(dc, Lang.T("Discord -"), "dc_voldown", "", "")); l.Add(P(dc, Lang.T("Discord +"), "dc_volup", "", ""));
+            l.Add(P(dc, Lang.T("Mic do Windows"), "mic_mute", "", ""));
             string ind = Lang.T("Indicadores ao vivo");
-            l.Add(P(ind, Lang.T("Relógio"), "clock", "", "#b388ff")); l.Add(P(ind, "CPU", "stat", "cpu", "")); l.Add(P(ind, "GPU", "stat", "gpu", "")); l.Add(P(ind, "RAM", "stat", "ram", ""));
+            l.Add(P(ind, Lang.T("Relógio"), "clock", "", "")); l.Add(P(ind, "CPU", "stat", "cpu", "")); l.Add(P(ind, "GPU", "stat", "gpu", "")); l.Add(P(ind, "RAM", "stat", "ram", ""));
             l.Add(P(ind, "FPS", "stat", "fps", "")); l.Add(P(ind, Lang.T("Temp. da GPU"), "stat", "gpuT", "")); l.Add(P(ind, Lang.T("Temp. da CPU"), "stat", "cpuT", "")); l.Add(P(ind, "Ping", "stat", "ping", ""));
             return l;
         }
@@ -120,9 +120,9 @@ namespace PCMonitor
             string st = Lang.T("Estado"), tx = Lang.T("Transmissão e gravação"), au = Lang.T("Áudio"), sc = Lang.T("Cenas");
             List<DeskPreset> l = new List<DeskPreset>();
             l.Add(P(st, Lang.T("Ao vivo"), "obs_live", "", "")); l.Add(P(st, Lang.T("Tempo de gravação"), "obs_rectime", "", "")); l.Add(P(st, Lang.T("Cena atual"), "obs_curscene", "", ""));
-            l.Add(P(tx, Lang.T("Transmitir"), "obs_stream", "", "#ff3c50")); l.Add(P(tx, Lang.T("Gravar"), "obs_record", "", "#ff3c50"));
-            l.Add(P(tx, Lang.T("Pausar gravação"), "obs_pause", "", "")); l.Add(P(tx, Lang.T("Salvar replay"), "obs_replay", "", "#00e6ff"));
-            if (inputs != null) foreach (string i in inputs) if (i != null && i.Trim().Length > 0) l.Add(P(au, i, "obs_mic", i, "#ffaa00"));
+            l.Add(P(tx, Lang.T("Transmitir"), "obs_stream", "", "")); l.Add(P(tx, Lang.T("Gravar"), "obs_record", "", ""));
+            l.Add(P(tx, Lang.T("Pausar gravação"), "obs_pause", "", "")); l.Add(P(tx, Lang.T("Salvar replay"), "obs_replay", "", ""));
+            if (inputs != null) foreach (string i in inputs) if (i != null && i.Trim().Length > 0) l.Add(P(au, i, "obs_mic", i, ""));
             if (scenes != null) foreach (string s in scenes) if (s != null && s.Trim().Length > 0) l.Add(P(sc, s, "obs_scene", s, ""));
             return l;
         }
@@ -135,7 +135,7 @@ namespace PCMonitor
                 foreach (DeskPreset p in all) if (p.Kind == k) { pick.Add(p); break; }
             string mic = null;
             if (inputs != null) foreach (string i in inputs) if (i != null && i.Trim().Length > 0) { if (mic == null) mic = i; if (i == "Mic/Aux") { mic = i; break; } }
-            if (mic != null) pick.Add(P("", mic, "obs_mic", mic, "#ffaa00"));
+            if (mic != null) pick.Add(P("", mic, "obs_mic", mic, ""));
             if (scenes != null) foreach (string s in scenes) if (s != null && s.Trim().Length > 0) pick.Add(P("", s, "obs_scene", s, ""));
             List<DeskButton> r = new List<DeskButton>();
             foreach (DeskPreset p in pick) { if (r.Count >= 24) break; r.Add(p.ToButton()); }

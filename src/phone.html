@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#10141c">
+<meta name="theme-color" content="#0b0d0f">
 <link rel="manifest" href="/m?k=@@K@@"><link rel="apple-touch-icon" href="/i?k=@@K@@"><link rel="icon" type="image/png" href="/i?k=@@K@@">
 <title>BMonitor HUD</title>
 <style>
@@ -259,6 +259,46 @@ svg.i{width:20px;height:20px;display:block;flex:none}
 .lbh{font-size:12px;font-weight:500;color:var(--t2);margin:16px 0 8px}
 .lbi{position:relative;background:var(--card)}.lbi .ck{position:absolute;top:6px;right:6px;display:none;color:var(--lo)}.lbi .ck svg.i{width:14px;height:14px}
 .lbi.has .ck{display:block}
+/* ===== visual 2.12 (igual ao programa do PC): grafite, um destaque lima so no que esta ligado, Geist e numeros em Geist Mono ===== */
+@font-face{font-family:'Geist';src:url('/f?n=Geist-Regular.ttf&k=@@K@@') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Geist';src:url('/f?n=Geist-SemiBold.ttf&k=@@K@@') format('truetype');font-weight:500 600;font-display:swap}
+@font-face{font-family:'Geist';src:url('/f?n=Geist-Bold.ttf&k=@@K@@') format('truetype');font-weight:700 800;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url('/f?n=GeistMono-Regular.ttf&k=@@K@@') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url('/f?n=GeistMono-SemiBold.ttf&k=@@K@@') format('truetype');font-weight:500 800;font-display:swap}
+:root{--bg:#0b0d0f;--card:#121518;--card2:#181c20;--line:rgba(255,255,255,.06);--line2:rgba(255,255,255,.12);--t1:#edeff1;--t2:#8b9299;--t3:#5c636a;--acc:#a3e635;--accf:rgba(163,230,53,.12);--warn:#f59e0b;--dang:#ef4444;--cr:#ef4444;--lb:#8b9299;--mono:'Geist Mono','JetBrains Mono',Consolas,monospace}
+body{font-family:'Geist','Segoe UI',system-ui,Arial,sans-serif;color:var(--t1);background:var(--bg)}
+.big,.tv,.st b,.tm b,.rgc .rv,.dkb .ic.bgx,.dkb .ic.vl,.lsg b{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.card,.tile{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn,.acts button,.tb button,.dkb,.lbi{border-color:var(--line)}
+.btn{background:var(--card);color:var(--t1)}.btn:hover,.tb button:hover{border-color:var(--line2)}
+.btn.ok{background:var(--acc);color:#0e1404}.btn.dn{border-color:var(--dang);color:var(--dang)}
+.view h2,.ls h3,.lbh{color:var(--t2);font-weight:500}
+.brand i{background:var(--acc)}
+.nav{border-top:1px solid var(--line)}.nav button{color:var(--t2)}.nav button.on{color:var(--t1);box-shadow:inset 0 2px 0 var(--acc)}
+.acts button.on{border-color:var(--acc);color:var(--acc);background:var(--accf)}
+.tile.over,.dkb.sel{outline-color:var(--acc);border-color:var(--acc)}
+.ed input,.cr input[type=checkbox]{accent-color:var(--acc)}
+.ins{border-color:var(--line)}
+.tb .tbdk button.tl.on{border-color:var(--acc);color:var(--acc);background:var(--accf)}
+.lbi .ck{color:var(--acc)}
+.dkb.act{background:var(--accf);border-color:var(--ac,var(--acc))}.dkb.act .ic,.dkb.act .nm{color:var(--ac,var(--acc))}
+.dkb.live{background:rgba(239,68,68,.1);border-color:var(--dang)}.dkb.live .ic,.dkb.live .nm{color:var(--dang)}
+.eq i{background:var(--ac,var(--acc))}
+.vf.md{background:rgba(245,158,11,.22)}.vf.hi{background:rgba(239,68,68,.24)}
+.rgc .rb{stroke:rgba(255,255,255,.08)}.rgc svg circle{stroke-width:3}
+.mb{height:2px}
+/* animacoes: cada aba entra com um fade e o conteudo aparece em cascata (desliga com "reduzir movimento" do aparelho) */
+/* cor escolhida no widget: em repouso so no icone; o widget inteiro acende na cor quando esta ligado */
+.dkb.cc,.dk.ed .dkb.cc{border-color:var(--line)}.dkb.cc .nm,.dkb.cc .ic.bgx,.dkb.cc .ic.vl{color:var(--t1)}.dkb.cc .nm{color:var(--t2)}
+.dkb.cc .ic{color:var(--ac)}.dkb.cc.act{background:var(--af);border-color:var(--ac)}.dkb.cc.act .nm{color:var(--ac)}
+.dkb.cc.live{border-color:var(--dang)}.dkb.cc.live .ic,.dkb.cc.live .nm{color:var(--dang)}
+.vf,.vf.md,.vf.hi{background:var(--af,var(--accf))}
+@keyframes vin{from{opacity:0}to{opacity:1}}
+.view.on,#main{animation:vin .22s var(--ease)}
+#main .card,#main .tile,.view.on .app,.view.on .card{animation:rise .32s var(--ease) both}
+#main .card:nth-child(2),#main .tile:nth-child(2){animation-delay:30ms}#main .card:nth-child(3),#main .tile:nth-child(3){animation-delay:60ms}
+#main .card:nth-child(4),#main .tile:nth-child(4){animation-delay:90ms}#main .tile:nth-child(n+5){animation-delay:120ms}
+@media (prefers-reduced-motion:reduce){.view.on,#main,#main .card,#main .tile,.view.on .app,.view.on .card{animation:none}}
 </style></head><body>
 <div class="al" id="al"></div>
 <div class="top"><div class="brand"><i id="dot"></i><span id="ttl">BMONITOR</span></div>
@@ -326,8 +366,7 @@ function buildEd(){
 }
 function setTheme(t){
  var s=JSON.stringify(t);if(s==th)return;th=s;var r=document.documentElement.style;
- r.setProperty('--lo',t.lo);r.setProperty('--mid',t.mid);r.setProperty('--hi',t.hi);r.setProperty('--cr',t.cr);r.setProperty('--lb',t.lb);r.setProperty('--bg',t.bg);
- var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t.bg);
+ r.setProperty('--lo',t.lo);r.setProperty('--mid',t.mid);r.setProperty('--hi',t.hi);r.setProperty('--cr',t.cr);
 }
 function mood(d){
  var st='idle';
@@ -527,7 +566,7 @@ function loadProf(dk){api('/x/profiles').then(function(j){var el=$('profL');if(!
 var KC={play:'#00e6ff',prev:'#5aa9ff',next:'#5aa9ff',mute:'#ffaa00',voldown:'#8cff00',volup:'#8cff00',volume:'#00e6ff',lock:'#ff3c50',game:'#8cff00',clean:'#2de2c4',compact:'#b388ff',open:'#ffd54f',hotkey:'#b388ff',stat:'#00e6ff',clock:'#b388ff',obs_live:'#ff5252',obs_rectime:'#ff8a65',obs_scene:'#5aa9ff',obs_curscene:'#5aa9ff',obs_stream:'#ff5252',obs_record:'#ff5252',obs_pause:'#ffd54f',obs_replay:'#00e6ff',obs_mic:'#ffaa00',dc_mute:'#ff5252',dc_deaf:'#ffaa00',dc_vol:'#5865f2',dc_appmute:'#ffaa00',dc_voldown:'#5865f2',dc_volup:'#5865f2',mic_mute:'#ff5252'};
 function rgba(h,a){var n=parseInt(h.substr(1),16);return'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
 // em repouso todo widget e neutro; a cor (a escolhida no editor, ou a do tipo) so aparece quando algo esta ligado e no preenchimento da barra de volume
-function tint(b){var c=/^#[0-9a-fA-F]{6}$/.test(b.c||'')?b.c:(KC[b.k]||'#00e6ff');return'--ac:'+c+';--af:'+rgba(c,.22)+';--ab:'+rgba(c,.4)}
+function tint(b){var c=/^#[0-9a-fA-F]{6}$/.test(b.c||'')?b.c:'#a3e635';return'--ac:'+c+';--af:'+rgba(c,.14)+';--ab:'+rgba(c,.4)}
 function icHtml(b,f){var k=b.k;
  if(k==='stat')return'<span class="ic rgc"><svg viewBox="0 0 44 44"><circle class="rb" cx="22" cy="22" r="20"/><circle class="rf" cx="22" cy="22" r="20"/></svg><b class="rv">--</b></span>';
  if(k==='clock')return'<span class="ic bgx">--:--</span>';
