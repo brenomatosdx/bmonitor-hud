@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Windows.Forms;
 using System.Drawing.Text;
 using System.IO;
 
@@ -166,6 +167,54 @@ namespace PCMonitor
             SmoothingMode old = g.SmoothingMode; g.SmoothingMode = SmoothingMode.AntiAlias;
             using (Pen p = new Pen(c, 1.25f)) { p.LineJoin = LineJoin.Round; g.DrawLines(p, pts); }
             g.SmoothingMode = old;
+        }
+    }
+
+    // Nota de 0 a 100: rotulo pequeno, numero grande em fonte de largura fixa, "/100" discreto, palavra de estado e barra fina.
+    public class ScoreMeter : Control
+    {
+        public string Caption = "", Word = ""; public int Value = -1; public bool Busy;
+
+        public ScoreMeter()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        }
+
+        public void Set(int value, string word, bool busy) { Value = value; Word = word ?? ""; Busy = busy; Invalidate(); }
+
+        public static Color LevelColor(int v) { return v >= 85 ? Theme.Accent : (v >= 60 ? Theme.Warn : Theme.Danger); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(Parent != null ? Parent.BackColor : Theme.Bg);
+            TextRenderer.DrawText(g, Caption, Fonts.Sans(8.5f), new Point(0, 0), Theme.Dim, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            Font big = Fonts.MonoSemi(19f), sm = Fonts.Mono(9f);
+            string num = Value < 0 ? "--" : Value.ToString();
+            Size nb = TextRenderer.MeasureText(g, "000", big, Size.Empty, TextFormatFlags.NoPadding);
+            Size nt = TextRenderer.MeasureText(g, num, big, Size.Empty, TextFormatFlags.NoPadding);
+            int ny = 16;
+            TextRenderer.DrawText(g, num, big, new Point(nb.Width - nt.Width, ny), Value < 0 ? Theme.Muted : Theme.Text, TextFormatFlags.NoPadding);
+            TextRenderer.DrawText(g, "/100", sm, new Point(nb.Width + 4, ny + nb.Height - TextRenderer.MeasureText(g, "/100", sm, Size.Empty, TextFormatFlags.NoPadding).Height - 3), Theme.Muted, TextFormatFlags.NoPadding);
+            string w = Busy ? Lang.T("Analisando...") : Word;
+            if (!string.IsNullOrEmpty(w))
+                TextRenderer.DrawText(g, w, Fonts.Sans(9f), new Rectangle(nb.Width + 52, ny + 4, Width - nb.Width - 52, nb.Height), Value < 0 || Busy ? Theme.Dim : LevelColor(Value),
+                    TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            RectangleF bar = new RectangleF(0, Height - 4, Width, 3);
+            Telemetry.Bar(g, bar, Value < 0 ? 0 : Value / 100f, Value < 0 ? Theme.Muted : LevelColor(Value));
+        }
+    }
+
+    // Ponto de estado (ok / atencao / problema), vetorial
+    public class Dot : Control
+    {
+        public Color Fill = Theme.Muted;
+        public Dot() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true); }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.Clear(Parent != null ? Parent.BackColor : Theme.Bg);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (Brush b = new SolidBrush(Fill)) e.Graphics.FillEllipse(b, (Width - 8) / 2f, (Height - 8) / 2f, 8, 8);
         }
     }
 

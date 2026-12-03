@@ -278,11 +278,11 @@ namespace PCMonitor
         {
             Text = Lang.T("Mudar permissão"); FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent; ShowInTaskbar = false; Font = new Font(Lang.T("Segoe UI"), 9); ClientSize = new Size(440, 270);
-            Label h = new Label(); h.Font = new Font(Lang.T("Segoe UI"), 11, FontStyle.Bold); h.Text = d.Name; h.SetBounds(20, 16, 400, 24); Controls.Add(h);
+            Label h = new Label(); h.Font = Fonts.SansSemi(11f); h.Text = d.Name; h.SetBounds(20, 16, 400, 24); Controls.Add(h);
             Label cur = new Label(); cur.Text = Lang.T("Permissão atual: ") + d.LevelText; cur.ForeColor = Theme.Accent; cur.SetBounds(20, 42, 400, 20); Controls.Add(cur);
-            rc = new RadioButton(); rc.Text = Lang.T("Controlar"); rc.Font = new Font(Lang.T("Segoe UI"), 10, FontStyle.Bold); rc.SetBounds(20, 76, 400, 24); Controls.Add(rc);
+            rc = new RadioButton(); rc.Text = Lang.T("Controlar"); rc.Font = Fonts.SansSemi(10f); rc.SetBounds(20, 76, 400, 24); Controls.Add(rc);
             Label rcN = new Label(); rcN.Text = Lang.T("Programas abertos, aparência e bloquear o PC. Não desliga nem reinicia."); rcN.ForeColor = Theme.Dim; rcN.SetBounds(42, 100, 380, 34); Controls.Add(rcN);
-            ra = new RadioButton(); ra.Text = Lang.T("Administrar"); ra.Font = new Font(Lang.T("Segoe UI"), 10, FontStyle.Bold); ra.SetBounds(20, 140, 400, 24); Controls.Add(ra);
+            ra = new RadioButton(); ra.Text = Lang.T("Administrar"); ra.Font = Fonts.SansSemi(10f); ra.SetBounds(20, 140, 400, 24); Controls.Add(ra);
             Label raN = new Label(); raN.Text = Lang.T("Também desliga, reinicia e suspende o PC e força o fechamento de programas, sempre com o PIN."); raN.ForeColor = Theme.Dim; raN.SetBounds(42, 164, 380, 34); Controls.Add(raN);
             if (d.Level >= 2) ra.Checked = true; else rc.Checked = true;
             GamerButton ok = new GamerButton(); ok.Primary = true; ok.Text = Lang.T("Salvar"); ok.SetBounds(228, 218, 100, 32); Controls.Add(ok);

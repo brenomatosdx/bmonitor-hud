@@ -115,6 +115,65 @@ namespace PCMonitor
             Form form = root as Form;
             if (form != null) { form.BackColor = Bg; form.ForeColor = Text; Fonts.Restyle(form); DarkTitleBar(form); }
             foreach (Control c in root.Controls) ApplyTo(c);
+            if (form != null) { FitTexts(form); Motion.Wire(form); }
+        }
+
+        // Ajuste de textos: se um texto nao cabe no controle (traducoes longas, fonte nova), alarga o controle para a direita
+        // ou aumenta a altura, so ate onde ha espaco livre (sem cobrir outro controle nem passar da borda do painel).
+        public static void FitTexts(Control root)
+        {
+            foreach (Control c in root.Controls)
+            {
+                try { Fit(c); } catch { }
+                if (c.Controls.Count > 0 && !(c is ToolItem) && !(c is UserControl && c.GetType().Namespace != "PCMonitor")) FitTexts(c);
+            }
+        }
+
+        static void Fit(Control c)
+        {
+            if (string.IsNullOrEmpty(c.Text) || c.Width <= 0 || c.Height <= 0 || c.Parent == null) return;
+            Label lb = c as Label; bool wrap; int pad;
+            if (lb != null) { if (lb.AutoSize) return; wrap = true; pad = lb.Padding.Horizontal; }
+            else if (c is GamerCheck) { wrap = true; pad = 38; }
+            else if (c is CheckBox || c is RadioButton) { wrap = true; pad = 20; }
+            else if (c is GamerButton) { wrap = false; pad = 10; }
+            else return;
+            Font f = (c is GamerButton && ((GamerButton)c).Primary) ? Fonts.SansSemi(c.Font.Size) : c.Font;
+            TextFormatFlags fl = TextFormatFlags.NoPrefix | (wrap ? TextFormatFlags.WordBreak : TextFormatFlags.SingleLine);
+            Size one = TextRenderer.MeasureText(c.Text, f, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+            Size need = TextRenderer.MeasureText(c.Text, f, new Size(wrap ? Math.Max(1, c.Width - pad) : int.MaxValue, int.MaxValue), fl);
+            bool fits = wrap ? need.Height <= c.Height + 2 : one.Width <= c.Width - pad;
+            if (fits) return;
+            Control par = c.Parent;
+            int edge = par.ClientSize.Width - 8;
+            ScrollableControl sc = par as ScrollableControl;
+            if (sc != null && sc.AutoScroll) edge = Math.Max(c.Right, par.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 4);
+            // painel ainda sem tamanho final (montado antes de aparecer): vale a largura do proprio conteudo
+            int extent = 0; foreach (Control s in par.Controls) if (s != c) extent = Math.Max(extent, s.Right);
+            if (par.ClientSize.Width < extent + 8 || (sc != null && sc.AutoScroll)) edge = Math.Max(edge, extent);
+            int maxRight = edge, maxBottom = int.MaxValue;
+            foreach (Control s in par.Controls)
+            {
+                if (s == c || s.Width <= 0 || s.Height <= 1) continue;
+                bool vOver = s.Top < c.Bottom && s.Bottom > c.Top;
+                if (vOver && s.Left >= c.Right - 2) maxRight = Math.Min(maxRight, s.Left - 6);
+            }
+            // 1) alargar para a direita
+            int wantW = one.Width + pad + 4;
+            int newW = Math.Min(Math.Max(c.Width, maxRight - c.Left), wantW);
+            if (newW > c.Width) c.Width = newW;
+            if (!wrap) return;
+            need = TextRenderer.MeasureText(c.Text, f, new Size(Math.Max(1, c.Width - pad), int.MaxValue), fl);
+            if (need.Height <= c.Height + 2) return;
+            // 2) aumentar a altura, se ha espaco embaixo
+            foreach (Control s in par.Controls)
+            {
+                if (s == c || s.Height <= 1) continue;
+                bool hOver = s.Left < c.Right && s.Right > c.Left;
+                if (hOver && s.Top >= c.Bottom - 2) maxBottom = Math.Min(maxBottom, s.Top - 2);
+            }
+            int newH = Math.Min(need.Height + 4, maxBottom == int.MaxValue ? need.Height + 4 : maxBottom - c.Top);
+            if (newH > c.Height) c.Height = newH;
         }
 
         static void ApplyTo(Control c)
@@ -449,7 +508,9 @@ namespace PCMonitor
                 int bh = 5 + k * 3;
                 using (SolidBrush b = new SolidBrush(C(k))) g.FillRectangle(b, bx + k * (bw + gap), bot - bh, bw, bh);
             }
-            TextRenderer.DrawText(g, Text, Font, new Rectangle(10, Height - 26, Width - 20, 22), ForeColor,
+            Font nf = Font;   // nome longo (ex.: temas de daltonismo): fonte um pouco menor em vez de cortar
+            for (float s = Font.Size - 0.5f; s >= 7.5f && TextRenderer.MeasureText(g, Text, nf, Size.Empty, TextFormatFlags.NoPrefix).Width > Width - 16; s -= 0.5f) nf = Fonts.Sans(s);
+            TextRenderer.DrawText(g, Text, nf, new Rectangle(8, Height - 26, Width - 14, 22), ForeColor,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
             Color border = cur ? Theme.Accent : (Focused && ShowFocusCues ? Theme.Dim : (hot ? Theme.Line2 : Theme.Line));
             SmoothingMode old = g.SmoothingMode; g.SmoothingMode = SmoothingMode.AntiAlias;

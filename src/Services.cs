@@ -260,7 +260,7 @@ namespace PCMonitor
             refresh.Click += delegate { Reload(); };
             Button save = new GamerButton(); save.Text = Lang.T("Salvar seleção"); save.SetBounds(108, 456, 130, 30);
             save.Click += delegate { SaveSelection(); };
-            Button close = new GamerButton(); close.Text = Lang.T("Fechar janela"); close.SetBounds(540, 456, 90, 30);
+            Button close = new GamerButton(); close.Text = Lang.T("Fechar janela"); close.SetBounds(520, 456, 110, 30);
             close.Click += delegate { Close(); };
             Controls.Add(refresh); Controls.Add(save); Controls.Add(close);
 

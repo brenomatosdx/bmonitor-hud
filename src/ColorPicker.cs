@@ -237,7 +237,7 @@ namespace PCMonitor
             Controls.Add(cur); Controls.Add(nw);
 
             Label hl = new Label(); hl.Text = Lang.T("Código HEX"); hl.SetBounds(340, 148, 140, 18); Controls.Add(hl);
-            hex = new TextBox(); hex.SetBounds(340, 168, 148, 26); hex.MaxLength = 7; hex.Font = new Font("Consolas", 11, FontStyle.Bold);
+            hex = new TextBox(); hex.SetBounds(340, 168, 148, 26); hex.MaxLength = 7; hex.Font = Fonts.MonoSemi(10.5f);
             hex.TextChanged += delegate
             {
                 if (busy) return;

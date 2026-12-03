@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.11.9.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.11.9.0")]
+[assembly: System.Reflection.AssemblyVersion("2.12.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.12.0.0")]
 
 namespace PCMonitor
 {
@@ -2316,6 +2316,8 @@ namespace PCMonitor
         const int TopBarY = 0;
         const bool MinimizeToTop = true;
 
+        List<float> fpsHist = new List<float>(), tmpHist = new List<float>(); DateTime histT = DateTime.MinValue;
+        static void PushHist(List<float> l, float v) { l.Add(v); if (l.Count > 60) l.RemoveAt(0); }
         Font fTitle = Fonts.SansSemi(10f);
         Font fSection = Fonts.SansSemi(8.75f);
         Font fIcon = new Font(Lang.T("Segoe UI Symbol"), 9.5f);
@@ -3365,9 +3367,9 @@ namespace PCMonitor
 
         void Bar(Graphics g, float x, float y, float w, float h, double pct, Color fg)
         {
-            RoundRect(g, new RectangleF(x, y, w, h), 3, BarBg);
+            RoundRect(g, new RectangleF(x, y, w, h), Math.Min(3, (int)(h / 2)), BarBg);
             float fillW = (float)Math.Max(1, w * Math.Min(pct, 100) / 100);
-            if (fillW > 2) RoundRect(g, new RectangleF(x, y, fillW, h), 3, fg);
+            if (fillW > 2) RoundRect(g, new RectangleF(x, y, fillW, h), Math.Min(3, (int)(h / 2)), fg);
         }
 
         float SectionHeader(Graphics g, string title, string key, float y, float width, out bool expanded)
@@ -3623,7 +3625,8 @@ namespace PCMonitor
             SecretThemes.PaintWatermark(g, width, height, false);
             hit.Clear();
 
-            float pad = 10, barH = 10, w = width - 2 * pad;
+            float pad = 10, barH = 4, w = width - 2 * pad;
+            if ((DateTime.Now - histT).TotalMilliseconds >= 950) { histT = DateTime.Now; PushHist(fpsHist, m.Fps > 0 ? m.Fps : 0); PushHist(tmpHist, m.CpuTemp >= 0 ? (float)m.CpuTemp : -1); }
             float y = 6;
             bool exp;
 
@@ -3697,6 +3700,11 @@ namespace PCMonitor
                     Label(g, cnt, pad + 4, y, TextDim, fSmall);
                     y += 14;
                 }
+                if (m.Fps > 0 && fpsHist.Count >= 2)
+                {
+                    Telemetry.Sparkline(g, new RectangleF(pad + 4, y + 2, w - 8, 16), fpsHist, 0, Good);
+                    y += 22;
+                }
                 if (m.Fps <= 0)
                 {
                     Label(g, m.FpsHint, pad + 4, y - 3, TextDim, fSmall);
@@ -3714,6 +3722,15 @@ namespace PCMonitor
                 y += 14;
                 Bar(g, pad + 4, y, w - 8, barH, pct, col);
                 y += barH + 6;
+                if (m.CpuTemp >= 0 && tmpHist.Count >= 2 && tmpHist[tmpHist.Count - 1] >= 0)
+                {
+                    List<float> tv = new List<float>(); foreach (float v in tmpHist) if (v >= 0) tv.Add(v);
+                    Label(g, Lang.T("Temperatura (60 s)"), pad + 4, y, TextDim, fSmall);
+                    LabelRight(g, Deg(m.CpuTemp), width - pad, y, TempColor(m.CpuTemp), fMono);
+                    y += 14;
+                    Telemetry.Sparkline(g, new RectangleF(pad + 4, y + 1, w - 8, 14), tv, 100, TempColor(m.CpuTemp));
+                    y += 20;
+                }
 
                 double[] cores = m.CpuCores;
                 int n = cores.Length;
@@ -3722,7 +3739,7 @@ namespace PCMonitor
                     int cols = Math.Min(8, n);
                     int rows = (int)Math.Ceiling(n / (double)cols);
                     float miniW = (w - 8 - (cols - 1) * 4) / cols;
-                    float miniH = 6;
+                    float miniH = 3;
                     for (int r = 0; r < rows; r++)
                     {
                         for (int c = 0; c < cols; c++)
@@ -3952,7 +3969,7 @@ namespace PCMonitor
             BuildSensors(pages[4]);
             BuildHotkeys(pages[5]);
             foreach (Panel pg in pages) MakeAccordion(pg);
-            nav.SelectedChanged += delegate { ShowPage(nav.Selected); if (nav.Selected == 3 && phoneRefresh != null) phoneRefresh(); };
+            nav.SelectedChanged += delegate { ShowPage(nav.Selected); Motion.Cascade(pages[nav.Selected]); if (nav.Selected == 3 && phoneRefresh != null) phoneRefresh(); };
             ShowPage(0);
 
             Button def = new GamerButton(); def.Text = Lang.T("Restaurar padrão"); def.SetBounds(12, 652, 140, 32);
@@ -4248,7 +4265,7 @@ namespace PCMonitor
                 SecGroup g = gs[i]; g.Open = i == 0;
                 Action<SecGroup> toggle = null;
                 SecGroup me = g;
-                toggle = delegate(SecGroup s) { bool was = s.Open; foreach (SecGroup o in gs) o.Open = false; s.Open = !was; LayoutAcc(p, gs); };
+                toggle = delegate(SecGroup s) { bool was = s.Open; foreach (SecGroup o in gs) o.Open = false; s.Open = !was; LayoutAcc(p, gs); Motion.Cascade(p); };
                 g.Head.Cursor = Cursors.Hand; g.Head.Click += delegate { toggle(me); };
                 g.Line.Cursor = Cursors.Hand; g.Line.Click += delegate { toggle(me); };
             }
@@ -4382,18 +4399,19 @@ namespace PCMonitor
             p.AutoScroll = true;
             p.MouseEnter += delegate { p.Focus(); };   // a rodinha do mouse rola a aba
             int y = 6;
-            const int xItem = 20, xBar = 168, xHud = 405;
+            const int xItem = 20, xBar = 150, xHud = 420;
 
             Section(p, Lang.T("O que mostrar"), ref y);
             Lbl(p, Lang.T("Marque onde cada item aparece: na barra compacta (a faixa fina do topo, boa para jogar) e/ou no HUD completo (a janela com todos os detalhes)."), 8, y, 500, 36); y += 42;
-            Label h1 = Lbl(p, Lang.T("Item"), xItem, y, 140, 20); Label h2 = Lbl(p, Lang.T("Barra compacta"), xBar, y, 220, 20); Label h3 = Lbl(p, Lang.T("HUD completo"), xHud, y, 110, 20);
+            Label h1 = Lbl(p, Lang.T("Item"), xItem, y, xBar - xItem - 4, 20); Label h2 = Lbl(p, Lang.T("Barra compacta"), xBar, y, 220, 20); Label h3 = Lbl(p, Lang.T("HUD completo"), xHud, y, 110, 20);
             foreach (Label h in new Label[] { h1, h2, h3 }) h.ForeColor = Theme.Dim;
             y += 26;
 
             // uma linha: nome do item, caixas da barra (bit, texto, largura) e a caixa do HUD completo (bit da secao; 0 = so na barra)
             Action<string, int[], string[], int[], int> row = delegate(string name, int[] barBits, string[] barTexts, int[] barW, int hudBit)
             {
-                Lbl(p, name, xItem, y + 3, 145, 20);
+                Label nl = Lbl(p, name, xItem, y + 3, xBar - xItem - 4, 20);
+                if (TextRenderer.MeasureText(name, nl.Font).Width > xBar - xItem - 4) nl.SetBounds(xItem, y - 4, xBar - xItem - 4, 34);   // nome longo (traducoes): duas linhas
                 int x = xBar;
                 for (int i = 0; i < barBits.Length; i++)
                 {
@@ -4411,10 +4429,10 @@ namespace PCMonitor
             };
             string use = Lang.T("uso"), temp = Lang.T("temp."), watts = Lang.T("watts");
             row("FPS", new int[] { 1 }, new string[] { "FPS" }, new int[] { 80 }, 128);
-            row("CPU", new int[] { 16, 32, 256 }, new string[] { use, temp, watts }, new int[] { 62, 72, 80 }, 1);
-            row("GPU", new int[] { 2, 4, 8 }, new string[] { use, temp, watts }, new int[] { 62, 72, 80 }, 4);
+            row("CPU", new int[] { 16, 32, 256 }, new string[] { use, temp, watts }, new int[] { 66, 80, 84 }, 1);
+            row("GPU", new int[] { 2, 4, 8 }, new string[] { use, temp, watts }, new int[] { 66, 80, 84 }, 4);
             row(Lang.T("Memória RAM"), new int[] { 64 }, new string[] { Lang.T("uso") }, new int[] { 80 }, 2);
-            row(Lang.T("Rede"), new int[] { 128, 512 }, new string[] { Lang.T("download/upload"), "ping" }, new int[] { 130, 70 }, 16);
+            row(Lang.T("Rede"), new int[] { 128, 512 }, new string[] { Lang.T("download/upload"), "ping" }, new int[] { 156, 74 }, 16);
             row(Lang.T("Gargalo (o que limita)"), new int[] { 1024 }, new string[] { Lang.T("mostrar") }, new int[] { 90 }, 0);
             Lbl(p, Lang.T("sempre"), xHud + 2, y - 27, 90, 20).ForeColor = Theme.Dim;   // no HUD completo o diagnostico aparece sempre
             row(Lang.T("Temperaturas"), new int[0], new string[0], new int[0], 32);
@@ -4433,9 +4451,9 @@ namespace PCMonitor
             y += 38;
 
             Section(p, "Ping", ref y);
-            Chk(p, Lang.T("Medir o ping até o servidor do jogo (jogo da lista ou com o Modo Gamer ligado)"), 20, y, 450, 24, delegate { return AppSettings.PingGame; }, delegate(bool v) { AppSettings.PingGame = v; }, false);
-            HelpMark(p, 478, y + 2, Lang.T("O programa descobre o servidor do jogo pelo tráfego de rede do jogo em foco e mede o ping até ele. Sem jogo, mede até o endereço escolhido logo abaixo."));
-            y += 30;
+            Chk(p, Lang.T("Medir o ping até o servidor do jogo (jogo da lista ou com o Modo Gamer ligado)"), 20, y, 456, 34, delegate { return AppSettings.PingGame; }, delegate(bool v) { AppSettings.PingGame = v; }, false);
+            HelpMark(p, 484, y + 2, Lang.T("O programa descobre o servidor do jogo pelo tráfego de rede do jogo em foco e mede o ping até ele. Sem jogo, mede até o endereço escolhido logo abaixo."));
+            y += 40;
             Lbl(p, Lang.T("Sem jogo, medir o ping até (IP ou endereço)"), 20, y + 4, 258, 20);
             TextBox pingBox = new TextBox(); pingBox.SetBounds(280, y, 170, 24); pingBox.Text = AppSettings.PingHost; pingBox.MaxLength = 64;
             pingBox.TextChanged += delegate { string h = pingBox.Text.Trim(); AppSettings.PingHost = (h.Length == 0 || h.IndexOf(' ') >= 0) ? "1.1.1.1" : h; };
@@ -4539,9 +4557,9 @@ namespace PCMonitor
                 delegate { return AppSettings.AutoRam; }, delegate(bool v) { AppSettings.AutoRam = v; }, false);
             Num(p, 326, y, 56, 50, 95, delegate { return AppSettings.AutoRamLimit; }, delegate(int v) { AppSettings.AutoRamLimit = v; });
             Lbl(p, "%", 386, y + 4, 20, 20); y += 32;
-            Lbl(p, Lang.T("Esperar no mínimo"), 20, y + 3, 130, 20);
-            Num(p, 152, y, 56, 1, 60, delegate { return AppSettings.AutoRamCooldown; }, delegate(int v) { AppSettings.AutoRamCooldown = v; });
-            Lbl(p, Lang.T("minuto(s) entre limpezas"), 214, y + 3, 190, 20); y += 32;
+            Lbl(p, Lang.T("Esperar no mínimo"), 20, y + 3, 140, 20);
+            Num(p, 162, y, 56, 1, 60, delegate { return AppSettings.AutoRamCooldown; }, delegate(int v) { AppSettings.AutoRamCooldown = v; });
+            Lbl(p, Lang.T("minuto(s) entre limpezas"), 224, y + 3, 200, 20); y += 32;
             Label ramNote = Lbl(p, Lang.T("A limpeza nunca mexe no programa em primeiro plano (o jogo). Liberar RAM é temporário: o Windows recarrega o que precisar."), 8, y, 500, 36); ramNote.ForeColor = Theme.Dim; y += 42;
             Button now = new GamerButton(); now.Text = Lang.T("Limpar RAM agora"); now.SetBounds(20, y, 200, 30);
             now.Click += delegate { hud.Mon.CleanRamAsync(); };
@@ -4551,7 +4569,7 @@ namespace PCMonitor
             Button prog = new GamerButton(); prog.Text = Lang.T("Escolher programas a fechar..."); prog.SetBounds(20, y, 230, 30);
             prog.Click += delegate { using (ProgramsForm f = new ProgramsForm()) f.ShowDialog(this); };
             p.Controls.Add(prog);
-            Label progNote = Lbl(p, Lang.T("Navegador, chat, launchers... Programas do Windows, antivírus e anti-cheat ficam protegidos."), 262, y, 250, 40); progNote.ForeColor = Theme.Dim; y += 46;
+            Label progNote = Lbl(p, Lang.T("Navegador, chat, launchers... Programas do Windows, antivírus e anti-cheat ficam protegidos."), 262, y, 266, 50); progNote.ForeColor = Theme.Dim; y += 54;
             Button svc = new GamerButton(); svc.Text = Lang.T("Escolher serviços a parar..."); svc.SetBounds(20, y, 230, 30);
             svc.Click += delegate { using (ServicesForm f = new ServicesForm()) f.ShowDialog(this); };
             p.Controls.Add(svc);
@@ -4567,8 +4585,10 @@ namespace PCMonitor
         void ToolRow(Panel p, ref int y, string text, string caption, Action act)
         {
             ToolItem t = new ToolItem(); t.Title = text; t.Caption = caption; t.Act = act; t.Text = text;
-            t.SetBounds(0, y, 536, 60); p.Controls.Add(t);
-            y += 60;
+            int ch = TextRenderer.MeasureText(caption, Fonts.Sans(8.5f), new Size(536 - 52, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Height;
+            int th = Math.Max(60, 28 + ch + 12);
+            t.SetBounds(0, y, 536, th); p.Controls.Add(t);
+            y += th;
         }
 
         void BuildTools(Panel p)
@@ -4608,7 +4628,7 @@ namespace PCMonitor
             Section(p, Lang.T("Painel remoto (celular, tablet ou outra tela)"), ref y);
             y += 30;   // a caixa de selecao fica em y - 30; o QR code vem logo abaixo
             QrBox qr = new QrBox(); qr.Placeholder = Lang.T("O QR code aparece aqui quando o painel estiver ligado."); qr.SetBounds(38, y, 176, 176); p.Controls.Add(qr);
-            Label phoneInfo = Lbl(p, "", 228, y + 112, 300, 34); phoneInfo.ForeColor = Theme.Dim; phoneInfo.Font = new Font(Lang.T("Segoe UI"), 7.5f);
+            Label phoneInfo = Lbl(p, "", 228, y + 112, 300, 34); phoneInfo.ForeColor = Theme.Dim; phoneInfo.Font = Fonts.Sans(7.75f);
             ComboBox netPick = new ComboBox(); netPick.DropDownStyle = ComboBoxStyle.DropDownList; netPick.SetBounds(228, y + 150, 300, 24); p.Controls.Add(netPick);
             bool fillingNets = false;
             string hintText = Lang.T("Aponte a câmera do celular para o código ou copie o endereço para abrir em outra tela, como um segundo monitor. O aparelho precisa estar na mesma rede do PC; se o PC estiver em duas redes, escolha abaixo a certa.");
@@ -4641,10 +4661,10 @@ namespace PCMonitor
             new ToolTip().SetToolTip(tutB, Lang.T("Vídeo curto mostrando como conectar o celular, o tablet ou um segundo monitor."));
             tutB.Click += delegate { Tutorial.Open(this, Tutorial.Pairing); };
             y += 186;
-            Label phoneNote = Lbl(p, Lang.T("Enquanto o painel estiver ligado, o programa libera sozinho a porta 8765 no firewall do Windows, só para a sua rede local, e remove a liberação ao desligar. A chave no endereço protege o acesso: quem tiver o link, na sua rede, vê os números do PC."), 38, y, 470, 40); phoneNote.ForeColor = Theme.Dim; y += 48;
+            Label phoneNote = Lbl(p, Lang.T("Enquanto o painel estiver ligado, o programa libera sozinho a porta 8765 no firewall do Windows, só para a sua rede local, e remove a liberação ao desligar. A chave no endereço protege o acesso: quem tiver o link, na sua rede, vê os números do PC."), 38, y, 490, 66); phoneNote.ForeColor = Theme.Dim; y += 72;
             // controle pelo mesmo painel (antes era uma secao separada): o aparelho escolhe o nivel ao abrir o QR ou o link
-            Chk(p, Lang.T("Permitir controlar o PC por esses aparelhos (programas, volume, Mesa e energia)"), 20, y, 480, 24,
-                delegate { return AppSettings.RemoteOn; }, delegate(bool v) { AppSettings.RemoteOn = v; }, false); y += 30;
+            Chk(p, Lang.T("Permitir controlar o PC por esses aparelhos (programas, volume, Mesa e energia)"), 20, y, 508, 34,
+                delegate { return AppSettings.RemoteOn; }, delegate(bool v) { AppSettings.RemoteOn = v; }, false); y += 40;
             Label remNote = Lbl(p, Lang.T("Desligado por padrão. Aberto neste PC (por exemplo, num segundo monitor), o painel entra direto como Administrador. Em outro aparelho, a pessoa escolhe ao abrir: Controlar entra na hora e avisa aqui; Administrar pede o PIN. Desligar, reiniciar, suspender e forçar o fechamento de programas sempre pedem o PIN. Use só em redes em que você confia."), 38, y, 470, 96); remNote.ForeColor = Theme.Dim; y += 100;
             GamerButton pinB = new GamerButton(); pinB.Text = RemoteControl.HasPin ? Lang.T("Alterar PIN") : Lang.T("Definir PIN"); pinB.SetBounds(38, y, 140, 30); p.Controls.Add(pinB);
             pinB.Click += delegate { if (PinForm.Ask(this)) pinB.Text = Lang.T("Alterar PIN"); };
@@ -4913,9 +4933,9 @@ namespace PCMonitor
             for (int i = 0; i < names.Length; i++)
             {
                 int idx = i;
-                Lbl(p, names[i], 8, y + 4, 222, 32);
+                Lbl(p, names[i], 8, y + 4, 236, 32);
                 HotkeyBox hb = new HotkeyBox();
-                hb.SetBounds(232, y, 170, 24);
+                hb.SetBounds(250, y, 170, 24);
                 hb.SetKey(AppSettings.HkMods[i], AppSettings.HkKeys[i]);
                 hb.Changed += delegate
                 {
@@ -4926,7 +4946,7 @@ namespace PCMonitor
                 refreshers.Add(delegate { hb.SetKey(AppSettings.HkMods[idx], AppSettings.HkKeys[idx]); });
                 p.Controls.Add(hb);
 
-                Button clr = new GamerButton(); clr.Text = Lang.T("Limpar"); clr.SetBounds(410, y - 1, 52, 26);
+                Button clr = new GamerButton(); clr.Text = Lang.T("Limpar"); clr.SetBounds(428, y - 1, 64, 26);
                 clr.Click += delegate { hb.SetKey(0, 0); AppSettings.HkMods[idx] = 0; AppSettings.HkKeys[idx] = 0; hud.RegisterHotkeys(); hkStatus.Text = hud.HotkeyStatus; };
                 p.Controls.Add(clr);
                 y += 40;
@@ -4978,7 +4998,7 @@ namespace PCMonitor
             closeNow.Click += delegate { CloseSelected(); };
             Button save = new GamerButton(); save.Text = Lang.T("Salvar sele\u00E7\u00E3o"); save.SetBounds(296, 456, 120, 30);
             save.Click += delegate { SaveSelection(); };
-            Button close = new GamerButton(); close.Text = Lang.T("Fechar janela"); close.SetBounds(540, 456, 90, 30);
+            Button close = new GamerButton(); close.Text = Lang.T("Fechar janela"); close.SetBounds(520, 456, 110, 30);
             close.Click += delegate { Close(); };
             Controls.Add(refresh); Controls.Add(closeNow); Controls.Add(save); Controls.Add(close);
 

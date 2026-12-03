@@ -221,7 +221,7 @@ namespace PCMonitor
             }
             if (shown == 0)
             {
-                Label ok = new Label(); ok.Text = Lang.T("Nenhuma correção necessária agora: as configurações que influenciam os jogos já estão boas."); ok.ForeColor = Theme.Text; ok.Font = new Font("Segoe UI", 10); ok.SetBounds(36, 16, 612, 40);
+                Label ok = new Label(); ok.Text = Lang.T("Nenhuma correção necessária agora: as configurações que influenciam os jogos já estão boas."); ok.ForeColor = Theme.Text; ok.Font = Fonts.Sans(10f); ok.SetBounds(36, 16, 612, 40);
                 StatusIcon oi = new StatusIcon(0); oi.SetBounds(4, 10, 28, 28); box.Controls.Add(oi); box.Controls.Add(ok);
             }
             box.ResumeLayout();
@@ -707,9 +707,13 @@ namespace PCMonitor
             {
                 bool ok = r[1] == "ok", warn = r[1] == "aviso";
                 StatusIcon ic = new StatusIcon(ok ? 0 : (warn ? 1 : 2)); ic.SetBounds(4, y - 3, 28, 28); box.Controls.Add(ic);
-                Label n = new Label(); n.Text = r[0]; n.Font = Fonts.SansSemi(9.5f); n.ForeColor = Theme.Text; n.SetBounds(34, y, 200, 24); box.Controls.Add(n);
-                Label d = new Label(); d.Text = r[2]; d.ForeColor = warn ? Theme.Text : Theme.Dim; d.SetBounds(240, y, 400, 36); box.Controls.Add(d);
-                y += d.Text.Length > 62 ? 42 : 30;
+                Label n = new Label(); n.Text = r[0]; n.Font = Fonts.SansSemi(9.5f); n.ForeColor = Theme.Text; box.Controls.Add(n);
+                int nh = TextRenderer.MeasureText(r[0], n.Font, new Size(200, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 4;
+                n.SetBounds(34, y, 200, Math.Max(24, nh));
+                Label d = new Label(); d.Text = r[2]; d.ForeColor = warn ? Theme.Text : Theme.Dim; box.Controls.Add(d);
+                int dh = TextRenderer.MeasureText(r[2] ?? "", d.Font, new Size(400, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 4;
+                d.SetBounds(240, y, 400, Math.Max(24, dh));
+                y += Math.Max(30, Math.Max(nh, dh) + 8);
             }
             box.ResumeLayout();
         }
@@ -793,13 +797,13 @@ namespace PCMonitor
             using (Pen p = new Pen(Theme.Line2)) g.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
             double max = 600; for (int i = 0; i < Days; i++) if (Secs[i] > max) max = Secs[i];
             int top = 20, bot = Height - 22; float bw = (Width - 20f) / Days;
-            using (Font f = new Font("Segoe UI", 7.5f))
+            Font f = Fonts.Mono(7.5f);
             {
-                TextRenderer.DrawText(g, Lang.T("horas jogadas por dia"), f, new Point(6, 3), Theme.Dim, TextFormatFlags.NoPadding);
+                TextRenderer.DrawText(g, Lang.T("horas jogadas por dia"), Fonts.Sans(8f), new Point(6, 3), Theme.Dim, TextFormatFlags.NoPadding);
                 for (int i = 0; i < Days; i++)
                 {
                     float h = (float)(Secs[i] / max * (bot - top)); float x = 10 + i * bw;
-                    if (h > 0) using (SolidBrush br = new SolidBrush(Theme.Accent)) g.FillRectangle(br, x + bw * 0.15f, bot - h, bw * 0.7f, h);
+                    if (h > 0) using (SolidBrush br = new SolidBrush(Theme.Accent)) g.FillRectangle(br, x + bw * 0.3f, bot - h, bw * 0.4f, h);
                     if (Days <= 10 || i % 5 == 0) TextRenderer.DrawText(g, From.AddDays(i).ToString("dd/MM"), f, new Point((int)(x + bw * 0.1f), bot + 4), Theme.Dim, TextFormatFlags.NoPadding);
                     if (Secs[i] >= 60 && Days <= 10) TextRenderer.DrawText(g, (Secs[i] / 3600.0).ToString("0.0") + "h", f, new Point((int)(x + bw * 0.2f), (int)(bot - h - 12)), Theme.Text, TextFormatFlags.NoPadding);
                 }
@@ -816,14 +820,14 @@ namespace PCMonitor
         {
             const int W = 900; int gamesShown = Math.Min(6, w.Games.Count); int H = 560 + gamesShown * 26;
             Bitmap bmp = new Bitmap(W, H);
-            Color bg = Color.FromArgb(16, 20, 28), card = Color.FromArgb(26, 32, 44), lime = Color.FromArgb(140, 255, 0), dim = Color.FromArgb(150, 160, 178), white = Color.FromArgb(235, 240, 248);
+            Color bg = Theme.Bg, card = Theme.Panel, lime = Theme.Accent, dim = Theme.Dim, white = Theme.Text;
             using (Graphics g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit; g.Clear(bg);
-                using (SolidBrush a = new SolidBrush(lime)) g.FillRectangle(a, 0, 0, W, 5);
-                using (Font f1 = new Font("Segoe UI", 20, FontStyle.Bold), f2 = new Font("Segoe UI", 10), f3 = new Font("Segoe UI", 9), big = new Font("Segoe UI", 24, FontStyle.Bold), small = new Font("Segoe UI", 9))
+                using (SolidBrush a = new SolidBrush(lime)) g.FillRectangle(a, 0, 0, W, 3);
+                Font f1 = Fonts.SansSemi(20f), f2 = Fonts.Sans(10f), big = Fonts.MonoSemi(22f), small = Fonts.Mono(8.5f);
                 {
-                    Str(g, string.Format(Lang.T("Resumo dos últimos {0} dias"), w.Days).ToUpperInvariant(), f1, white, 28, 20);
+                    Str(g, string.Format(Lang.T("Resumo dos últimos {0} dias"), w.Days), f1, white, 28, 20);
                     Str(g, w.From.ToString("dd/MM/yyyy") + " – " + DateTime.Today.ToString("dd/MM/yyyy"), f2, dim, 30, 58);
                     string hours = w.TotalSecs >= 3600 ? (w.TotalSecs / 3600.0).ToString("0.#") + " h" : (w.TotalSecs / 60) + " min";
                     string[] lab = { Lang.T("TEMPO JOGADO"), Lang.T("PARTIDAS"), Lang.T("FPS MÉDIO"), Lang.T("LIMITOU") };
@@ -832,7 +836,7 @@ namespace PCMonitor
                     {
                         int x = 28 + i * 213;
                         using (SolidBrush cb = new SolidBrush(card)) g.FillRectangle(cb, x, 92, 201, 82);
-                        Str(g, lab[i], small, dim, x + 14, 102); Str(g, val[i], big, i == 3 && w.MainLimit != Limit.None ? Color.FromArgb(255, 170, 0) : lime, x + 12, 122);
+                        Str(g, lab[i], small, dim, x + 14, 102); Str(g, val[i], big, i == 3 && w.MainLimit != Limit.None ? Theme.Warn : white, x + 12, 122);
                     }
                     DayBars bars = new DayBars(); bars.Size = new Size(844, 150); bars.Days = w.Days; bars.Secs = w.DaySecs; bars.From = w.From;
                     using (Bitmap bb = new Bitmap(844, 150)) { bars.DrawToBitmap(bb, new Rectangle(0, 0, 844, 150)); g.DrawImage(bb, 28, 190); }

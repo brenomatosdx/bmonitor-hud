@@ -283,7 +283,7 @@ namespace PCMonitor
     {
         class Fnd { public int Lv; public string Tx; public Fnd(int l, string t) { Lv = l; Tx = t; } }
 
-        Panel box; Label score, prog; Button run, boost, dns, router, five;
+        Panel box; ScoreMeter score; Label prog; Button run, boost, dns, router, five;
         string gateway = "", fiveProfile = "";
         bool running;
 
@@ -300,8 +300,8 @@ namespace PCMonitor
             Label top = new Label();
             top.Text = Lang.T("Analisa o seu Wi-Fi ou cabo: sinal, banda, canais dos vizinhos, latência e velocidade. Depois corrige o que dá para corrigir daqui e mostra o que mudar no roteador.");
             top.SetBounds(10, 8, 680, 36); Controls.Add(top);
-            score = new Label(); score.Font = Fonts.SansSemi(13f); score.SetBounds(10, 46, 680, 28); Controls.Add(score);
-            box = new Panel(); box.SetBounds(10, 80, 680, 410); box.AutoScroll = true; Controls.Add(box);
+            score = new ScoreMeter(); score.Caption = Lang.T("Nota da conexão"); score.SetBounds(10, 46, 680, 52); Controls.Add(score);
+            box = new Panel(); box.SetBounds(10, 108, 680, 382); box.AutoScroll = true; Controls.Add(box);
             prog = new Label(); prog.ForeColor = Theme.Dim; prog.SetBounds(10, 494, 680, 20); Controls.Add(prog);
 
             run = new GamerButton(); run.Text = Lang.T("Analisar de novo"); run.SetBounds(10, 520, 160, 32); run.Click += delegate { Start(); };
@@ -352,7 +352,7 @@ namespace PCMonitor
         {
             if (running) return;
             running = true; run.Enabled = false; five.Enabled = false; router.Enabled = false;
-            score.Text = Lang.T("Analisando..."); score.ForeColor = Theme.Dim;
+            score.Set(-1, "", true);
             box.Controls.Clear();
             ThreadPool.QueueUserWorkItem(delegate
             {
@@ -537,20 +537,20 @@ namespace PCMonitor
             running = false; run.Enabled = true; router.Enabled = gateway.Length > 0; five.Enabled = fiveProfile.Length > 0; prog.Text = ""; RefreshBoost();
             box.SuspendLayout(); box.Controls.Clear();
             int y = 0, bad = 0, warn = 0;
-            Font fn = new Font(Lang.T("Segoe UI"), 9);
+            Font fn = box.Font;
             foreach (Fnd x in f)
             {
                 if (x.Lv == 2) bad++; else if (x.Lv == 1) warn++;
-                Color c = x.Lv == 0 ? Color.FromArgb(70, 200, 110) : (x.Lv == 1 ? Color.FromArgb(235, 190, 60) : Color.FromArgb(235, 90, 80));
-                Label dot = new Label(); dot.Text = "●"; dot.ForeColor = c; dot.Font = new Font("Segoe UI", 12f); dot.SetBounds(2, y - 3, 24, 24); box.Controls.Add(dot);
+                Color c = x.Lv == 0 ? Theme.Accent : (x.Lv == 1 ? Theme.Warn : Theme.Danger);
+                Dot dot = new Dot(); dot.Fill = c; dot.SetBounds(4, y + 2, 14, 14); box.Controls.Add(dot);
                 int h = TextRenderer.MeasureText(x.Tx, fn, new Size(630, 0), TextFormatFlags.WordBreak).Height + 6;
                 Label t = new Label(); t.Text = x.Tx; t.ForeColor = Theme.Text; t.SetBounds(30, y, 630, h); box.Controls.Add(t);
                 y += h + 8;
             }
             box.ResumeLayout();
             int s = Math.Max(0, 100 - 15 * bad - 7 * warn);
-            score.Text = Lang.T("Nota da conexão: ") + s + " / 100";
-            score.ForeColor = s >= 85 ? Color.FromArgb(70, 200, 110) : (s >= 60 ? Color.FromArgb(235, 190, 60) : Color.FromArgb(235, 90, 80));
+            score.Set(s, s >= 85 ? Lang.T("ótima") : (s >= 60 ? Lang.T("boa, dá para melhorar") : Lang.T("precisa de atenção")), false);
+            
         }
     }
 }

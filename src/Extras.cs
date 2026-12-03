@@ -290,21 +290,21 @@ namespace PCMonitor
         {
             const int W = 900, H = 640;
             Bitmap bmp = new Bitmap(W, H);
-            Color bg = Color.FromArgb(16, 20, 28), card = Color.FromArgb(26, 32, 44), lime = Color.FromArgb(140, 255, 0), dim = Color.FromArgb(150, 160, 178), white = Color.FromArgb(235, 240, 248);
+            Color bg = Theme.Bg, card = Theme.Panel, lime = Theme.Accent, dim = Theme.Dim, white = Theme.Text;
             using (Graphics g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
                 g.Clear(bg);
-                using (SolidBrush a = new SolidBrush(lime)) g.FillRectangle(a, 0, 0, W, 5);
-                using (Font f1 = new Font(Lang.T("Segoe UI"), 22, FontStyle.Bold), f2 = new Font(Lang.T("Segoe UI"), 10), f3 = new Font(Lang.T("Segoe UI"), 9), big = new Font(Lang.T("Segoe UI"), 26, FontStyle.Bold), small = new Font(Lang.T("Segoe UI"), 9))
+                using (SolidBrush a = new SolidBrush(lime)) g.FillRectangle(a, 0, 0, W, 3);
+                Font f1 = Fonts.SansSemi(22f), f2 = Fonts.Sans(10f), f3 = Fonts.Sans(9f), big = Fonts.MonoSemi(24f), small = Fonts.Mono(8.5f);
                 {
-                    Str(g, s.Name.ToUpperInvariant(), f1, white, 28, 22);
+                    Str(g, s.Name, f1, white, 28, 22);
                     Str(g, string.Format(Lang.T("{0}  ·  {1} min {2} s  ·  Modo Gamer {3}"), s.Start.ToString("dd/MM/yyyy HH:mm"), s.Seconds / 60, s.Seconds % 60, s.GameMode ? Lang.T("ligado") : Lang.T("desligado")), f2, dim, 30, 64);
 
                     double perMin = s.Seconds > 0 ? s.Stutters * 60.0 / s.Seconds : 0;
                     string[] lab = { Lang.T("FPS MÉDIO"), Lang.T("FPS MÍNIMO"), Lang.T("TRAVADAS / MIN"), Lang.T("LIMITOU") };
                     string[] val = { s.AvgFps.ToString(), s.P1Fps.ToString(), perMin.ToString("0.0"), LimitText.Short(s.Main) };
-                    Color[] col = { lime, lime, perMin < 1 ? lime : (perMin < 3 ? Color.FromArgb(255, 170, 0) : Color.FromArgb(255, 60, 80)), s.Main == Limit.None ? lime : Color.FromArgb(255, 170, 0) };
+                    Color[] col = { white, white, perMin < 1 ? white : (perMin < 3 ? Theme.Warn : Theme.Danger), s.Main == Limit.None ? white : Theme.Warn };
                     for (int i = 0; i < 4; i++)
                     {
                         int x = 28 + i * 213;
@@ -564,7 +564,7 @@ namespace PCMonitor
 
         static void Head(Panel p, string title, string sub)
         {
-            Label t = new Label(); t.Text = title; t.Font = new Font(Lang.T("Segoe UI"), 15, FontStyle.Bold); t.SetBounds(24, 18, 510, 34); p.Controls.Add(t);
+            Label t = new Label(); t.Text = title; t.Font = Fonts.SansSemi(15f); t.SetBounds(24, 18, 510, 34); p.Controls.Add(t);
             Label s = new Label(); s.Text = sub; s.ForeColor = Theme.Dim; s.SetBounds(26, 56, 510, 36); p.Controls.Add(s);
         }
         static RadioButton Radio(Panel p, string text, int y)

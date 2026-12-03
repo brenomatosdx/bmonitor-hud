@@ -199,7 +199,7 @@ namespace PCMonitor
             o3.Click += delegate { Run(Sys("dism.exe"), "/Online /Cleanup-Image /RestoreHealth", Oem()); };
             Controls.Add(o1); Controls.Add(o2); Controls.Add(o3);
 
-            outp = new TextBox(); outp.Multiline = true; outp.ReadOnly = true; outp.ScrollBars = ScrollBars.Vertical; outp.Font = new Font("Consolas", 9f);
+            outp = new TextBox(); outp.Multiline = true; outp.ReadOnly = true; outp.ScrollBars = ScrollBars.Vertical; outp.Font = Fonts.Mono(8.5f);
             outp.SetBounds(10, 300, 700, 270); Controls.Add(outp);
             state = new Label(); state.ForeColor = Theme.Dim; state.SetBounds(10, 578, 440, 34); Controls.Add(state);
             cancel = new GamerButton(); cancel.Text = Lang.T("Cancelar"); cancel.SetBounds(460, 580, 140, 30); cancel.Enabled = false; cancel.Click += delegate { try { if (cur != null && !cur.HasExited) cur.Kill(); } catch { } };

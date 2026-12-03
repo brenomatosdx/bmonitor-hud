@@ -356,7 +356,7 @@ namespace PCMonitor
 
         static Color LimitColor(int l)
         {
-            switch (l) { case 1: return Color.FromArgb(255, 170, 0); case 2: return Color.FromArgb(0, 230, 255); case 3: return Color.FromArgb(190, 100, 255); case 4: return Color.FromArgb(255, 90, 220); case 5: return Color.FromArgb(255, 60, 80); case 6: return Color.FromArgb(110, 130, 190); default: return Color.FromArgb(60, 70, 85); }
+            switch (l) { case 1: return Color.FromArgb(222, 150, 60); case 2: return Color.FromArgb(120, 160, 205); case 3: return Color.FromArgb(160, 140, 205); case 4: return Color.FromArgb(200, 125, 170); case 5: return Color.FromArgb(220, 85, 85); case 6: return Color.FromArgb(125, 132, 142); default: return Color.FromArgb(58, 63, 69); }
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -1148,15 +1148,15 @@ namespace PCMonitor
 
     public class HealthForm : Form
     {
-        Panel box; Label score; int penalty;
+        Panel box; ScoreMeter score; int penalty;
 
         // nota de 0 a 100: cada item que pede atencao tira 8 pontos
         void UpdateScore(bool final)
         {
             int s = Math.Max(0, 100 - penalty);
             string word = s >= 85 ? Lang.T("ótima") : (s >= 60 ? Lang.T("boa, dá para melhorar") : Lang.T("precisa de atenção"));
-            score.Text = Lang.T("Saúde do PC: ") + s + " / 100 (" + word + ")" + (final ? "" : "  ...");
-            score.ForeColor = s >= 85 ? Color.FromArgb(70, 200, 110) : (s >= 60 ? Color.FromArgb(235, 190, 60) : Color.FromArgb(235, 90, 80));
+            score.Set(s, word, !final);
+            
         }
 
         public HealthForm()
@@ -1173,8 +1173,8 @@ namespace PCMonitor
             top.Text = Lang.T("Itens do Windows que influenciam o desempenho em jogos. Os bot\u00F5es Corrigir s\u00F3 mudam configura\u00E7\u00F5es simples, que voc\u00EA pode reverter em Configura\u00E7\u00F5es do Windows.");
             top.SetBounds(10, 8, 660, 36); Controls.Add(top);
 
-            score = new Label(); score.Font = new Font("Segoe UI Semibold", 13f); score.SetBounds(10, 46, 660, 30); Controls.Add(score);
-            box = new Panel(); box.SetBounds(10, 82, 660, 422); box.AutoScroll = true; Controls.Add(box);
+            score = new ScoreMeter(); score.Caption = Lang.T("Saúde do PC"); score.SetBounds(10, 46, 660, 52); Controls.Add(score);
+            box = new Panel(); box.SetBounds(10, 108, 660, 396); box.AutoScroll = true; Controls.Add(box);
 
             Button re = new GamerButton(); re.Text = Lang.T("Verificar de novo"); re.SetBounds(10, 514, 150, 32);
             re.Click += delegate { Build(); };
@@ -1211,11 +1211,13 @@ namespace PCMonitor
             if (status == 1) penalty += 8;
             StatusIcon st = new StatusIcon(status == 0 ? 0 : (status == 1 ? 1 : 2));
             st.SetBounds(4, y, 28, 28); box.Controls.Add(st);
-            Label t = new Label(); t.Text = title; t.Font = new Font("Segoe UI Semibold", 9.5f); t.ForeColor = Theme.Text; t.SetBounds(36, y, 440, 20); box.Controls.Add(t);
-            Label d = new Label(); d.Text = detail; d.ForeColor = Theme.Dim; int dh = detail.Length > 150 ? 54 : 36; d.SetBounds(36, y + 20, 440, dh); box.Controls.Add(d);
+            Label t = new Label(); t.Text = title; t.Font = Fonts.SansSemi(9.5f); t.ForeColor = Theme.Text; t.SetBounds(36, y, 440, 20); box.Controls.Add(t);
+            Label d = new Label(); d.Text = detail; d.ForeColor = Theme.Dim; box.Controls.Add(d);
+            int dh = Math.Max(36, TextRenderer.MeasureText(detail ?? "", d.Font, new Size(440, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 4);
+            d.SetBounds(36, y + 20, 440, dh);
             if (fix != null)
             {
-                Button b = new GamerButton(); b.Text = btn; b.SetBounds(490, y + 8, 150, 30);
+                Button b = new GamerButton(); b.Text = btn; b.SetBounds(482, y + 8, 152, 30);
                 b.Click += delegate { fix(); };
                 box.Controls.Add(b);
             }
