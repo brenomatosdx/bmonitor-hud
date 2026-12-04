@@ -1,4 +1,5 @@
-﻿using System;
+﻿using System.Collections.Generic;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
@@ -115,6 +116,7 @@ namespace PCMonitor
             Form form = root as Form;
             if (form != null) { form.BackColor = Bg; form.ForeColor = Text; Fonts.Restyle(form); DarkTitleBar(form); }
             foreach (Control c in root.Controls) ApplyTo(c);
+            Frame(root);
             if (form != null) { FitTexts(form); Motion.Wire(form); }
         }
 
@@ -186,6 +188,7 @@ namespace PCMonitor
                 if (l.BorderStyle != BorderStyle.None) { l.BackColor = Input; l.ForeColor = Text; }
             }
             else if (c is TextBox) { TextBox t = (TextBox)c; t.BackColor = Input; t.ForeColor = Text; t.BorderStyle = BorderStyle.FixedSingle; }
+            else if (c is ComboBox) { ComboBox cb = (ComboBox)c; cb.FlatStyle = FlatStyle.Flat; cb.BackColor = Input; cb.ForeColor = Text; }
             else if (c is NumericUpDown) { NumericUpDown n = (NumericUpDown)c; n.BackColor = Input; n.ForeColor = Text; n.BorderStyle = BorderStyle.FixedSingle; }
             else if (c is TrackBar) { c.BackColor = Panel; }
             else if (c is ListView) StyleList((ListView)c);
@@ -197,6 +200,36 @@ namespace PCMonitor
             else if (c is CheckBox) { c.ForeColor = Text; }
             else { c.BackColor = Panel; c.ForeColor = Text; }
             foreach (Control ch in c.Controls) ApplyTo(ch);
+            Frame(c);
+        }
+
+        // caixas de texto e listas: a borda de sistema (clara) vira um contorno fino do tema, desenhado pelo painel que as contem
+        static void Frame(Control c)
+        {
+            List<Control> framed = null;
+            foreach (Control ch in c.Controls)
+            {
+                bool box = ch is TextBox || ch is ListBox || ch is NumericUpDown || (ch is Label && ((Label)ch).BorderStyle != BorderStyle.None);
+                if (!box || ch is Form) continue;
+                if (ch is ListBox) { ListBox lb = (ListBox)ch; if (lb.BorderStyle == BorderStyle.None) continue; lb.BorderStyle = BorderStyle.None; lb.BackColor = Input; lb.ForeColor = Text; }
+                else if (ch is TextBox) { TextBox tb = (TextBox)ch; if (tb.BorderStyle == BorderStyle.None) continue; tb.BorderStyle = BorderStyle.None; }
+                else if (ch is Label) { ((Label)ch).BorderStyle = BorderStyle.None; }
+                else { NumericUpDown nu = (NumericUpDown)ch; nu.BorderStyle = BorderStyle.None; }
+                if (framed == null) framed = new List<Control>();
+                framed.Add(ch);
+            }
+            if (framed != null)
+            {
+                List<Control> fr = framed; Control host = c;
+                host.Paint += delegate(object o, PaintEventArgs e)
+                {
+                    using (Pen pen = new Pen(Line2))
+                        foreach (Control k in fr)
+                            if (k.Visible) { Rectangle r = k.Bounds; r.Inflate(1, 1); e.Graphics.DrawRectangle(pen, r.X, r.Y, r.Width - 1, r.Height - 1); }
+                };
+                foreach (Control k in fr) { k.VisibleChanged += delegate { host.Invalidate(); }; k.Resize += delegate { host.Invalidate(); }; }
+                host.Invalidate();
+            }
         }
 
         static void StyleList(ListView lv)

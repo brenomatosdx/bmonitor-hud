@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.12.3.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.12.3.0")]
+[assembly: System.Reflection.AssemblyVersion("2.12.4.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.12.4.0")]
 
 namespace PCMonitor
 {
@@ -4983,6 +4983,14 @@ namespace PCMonitor
             GamerButton pinB = new GamerButton(); pinB.Text = RemoteControl.HasPin ? Lang.T("Alterar PIN") : Lang.T("Definir PIN"); pinB.SetBounds(38, y, 140, 30); p.Controls.Add(pinB);
             pinB.Click += delegate { if (PinForm.Ask(this)) pinB.Text = Lang.T("Alterar PIN"); };
             GamerButton deskB = new GamerButton(); deskB.Text = Lang.T("Editar a mesa de botões..."); deskB.SetBounds(188, y, 320, 30); p.Controls.Add(deskB); deskB.Click += delegate { DeskForm.Open(this, Desk.Mesa); }; y += 40;
+            string wakeMac = WakeInfo.Mac();
+            if (wakeMac.Length > 0)
+            {
+                Label wakeL = Lbl(p, Lang.T("Para ligar o PC de longe (Wake-on-LAN): ative a opção na BIOS e na placa de rede e use este endereço físico em um app de celular de Wake-on-LAN, na mesma rede: ") + wakeMac, 38, y, 364, 68);
+                GamerButton wakeB = new GamerButton(); wakeB.Text = Lang.T("Copiar o MAC"); wakeB.SetBounds(408, y + 4, 120, 28); p.Controls.Add(wakeB);
+                wakeB.Click += delegate { try { Clipboard.SetText(wakeMac); wakeB.Text = Lang.T("Copiado"); } catch { } };
+                y += 68;
+            }
             Label devsH = Lbl(p, Lang.T("Aparelhos pareados"), 38, y, 470, 20); devsH.ForeColor = Theme.Text; y += 22;
             ListBox devs = new ListBox(); devs.SetBounds(38, y, 470, 84); p.Controls.Add(devs); y += 92;
             Action refreshDevs = delegate
@@ -5400,7 +5408,7 @@ namespace PCMonitor
         {
             AppDomain.CurrentDomain.UnhandledException += delegate(object o, UnhandledExceptionEventArgs a)
             {
-                Log.Write("ERRO NAO TRATADO: " + a.ExceptionObject);
+                Log.Write("ERRO NAO TRATADO: " + a.ExceptionObject); CrashReport.Save(a.ExceptionObject);
                 try { MessageBox.Show(Lang.T("O BMonitor HUD encontrou um erro e precisa fechar.\n\nDetalhes salvos em BMonitorHUD.log\n\n") + a.ExceptionObject, Lang.T("BMonitor HUD"), MessageBoxButtons.OK, MessageBoxIcon.Error); } catch { }
             };
 
@@ -5442,6 +5450,7 @@ namespace PCMonitor
                 };
 
                 HudForm form = new HudForm();
+                try { CrashReport.OfferOnStart(null); } catch { }
                 Thread waiter = new Thread(delegate()
                 {
                     while (true)

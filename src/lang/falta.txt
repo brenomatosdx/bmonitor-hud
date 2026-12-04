@@ -23,24 +23,29 @@
 310|BMonitor HUD
 420|Segoe UI
 462|Só FPS
-645|★ ProPrayer
-646|ProPrayer ★ tema secreto
-647|⚔ Fatality
-648|FATALITY ⚔ tema secreto
-843|streamlabs obs
-1243|nvidia overlay
-1244|nvidia app
-1245|dedicated server
-1246|unreal engine
-1293|" --desinstalar
-1294|@echo off
-1295|tasklist /FI "PID eq 
-1296|" 2>nul | find "
-1297|" >nul
-1298|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
-1299|del /f /q "
-1300|" 2>nul
-1301|rmdir "
-1302|start "" "
-1315|rmdir /s /q "
-1621|nvidia display
+602|Para ligar o PC de longe (Wake-on-LAN): ative a opção na BIOS e na placa de rede e use este endereço físico em um app de celular de Wake-on-LAN, na mesma rede: 
+603|Copiar o MAC
+604|Copiado
+648|★ ProPrayer
+649|ProPrayer ★ tema secreto
+650|⚔ Fatality
+651|FATALITY ⚔ tema secreto
+846|streamlabs obs
+1246|nvidia overlay
+1247|nvidia app
+1248|dedicated server
+1249|unreal engine
+1296|" --desinstalar
+1297|@echo off
+1298|tasklist /FI "PID eq 
+1299|" 2>nul | find "
+1300|" >nul
+1301|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
+1302|del /f /q "
+1303|" 2>nul
+1304|rmdir "
+1305|start "" "
+1318|rmdir /s /q "
+1624|O BMonitor HUD fechou por um erro da última vez. Quer copiar o relatório e abrir a página de problemas para avisar o desenvolvedor? Nada é enviado sozinho; o relatório não tem dados pessoais além do erro.
+1625|Relatório de erro
+1626|nvidia display

@@ -179,4 +179,64 @@ namespace PCMonitor
             }
         }
     }
+
+    // Relatorio de erro opcional: grava um arquivo local quando o programa cai; na abertura seguinte oferece copiar o texto
+    // e abrir a pagina de problemas do projeto. Nada e enviado sozinho.
+    public static class CrashReport
+    {
+        static string PathFile() { return Path.Combine(AppData.Dir, "ultimo_erro.txt"); }
+
+        public static void Save(object ex)
+        {
+            try
+            {
+                string t = "BMonitor HUD " + Updater.VersionText + Environment.NewLine + "Windows " + Environment.OSVersion.Version
+                    + ", .NET " + Environment.Version + Environment.NewLine + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + Environment.NewLine + Environment.NewLine + ex;
+                File.WriteAllText(PathFile(), t);
+            }
+            catch { }
+        }
+
+        public static void OfferOnStart(IWin32Window owner)
+        {
+            try
+            {
+                string f = PathFile();
+                if (!File.Exists(f)) return;
+                string t = File.ReadAllText(f);
+                File.Delete(f);
+                DialogResult r = MessageBox.Show(Lang.T("O BMonitor HUD fechou por um erro da última vez. Quer copiar o relatório e abrir a página de problemas para avisar o desenvolvedor? Nada é enviado sozinho; o relatório não tem dados pessoais além do erro."),
+                    Lang.T("Relatório de erro"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (r != DialogResult.Yes) return;
+                try { Clipboard.SetText(t); } catch { }
+                try { System.Diagnostics.Process.Start("https://github.com/brenomatosdx/bmonitor-hud/issues/new"); } catch { }
+            }
+            catch { }
+        }
+    }
+
+    // Endereco fisico (MAC) da placa de rede em uso, para ligar o PC de longe por Wake-on-LAN (o PC desligado nao consegue se ligar sozinho)
+    public static class WakeInfo
+    {
+        public static string Mac()
+        {
+            try
+            {
+                foreach (System.Net.NetworkInformation.NetworkInterface ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
+                    if (ni.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Ethernet && ni.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Wireless80211) continue;
+                    string d = (ni.Description + " " + ni.Name).ToLowerInvariant();
+                    if (d.Contains("virtual") || d.Contains("vmware") || d.Contains("hyper-v") || d.Contains("vethernet") || d.Contains("vpn")) continue;
+                    if (ni.GetIPProperties().GatewayAddresses.Count == 0) continue;
+                    byte[] b = ni.GetPhysicalAddress().GetAddressBytes();
+                    if (b.Length != 6) continue;
+                    string[] h = new string[6]; for (int i = 0; i < 6; i++) h[i] = b[i].ToString("X2");
+                    return string.Join(":", h);
+                }
+            }
+            catch { }
+            return "";
+        }
+    }
 }

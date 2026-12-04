@@ -463,6 +463,7 @@ namespace PCMonitor
             try
             {
                 Stop(); m = s; GameAnalyzer.SessionEnded -= OnSessionEnded; GameAnalyzer.SessionEnded += OnSessionEnded; if (lastSession == null) LoadLastSession();
+                GameAnalyzer.Alert -= OnAlert; GameAnalyzer.Alert += OnAlert;
                 l = new HttpListener(); l.Prefixes.Add(TestPrefix ?? ("http://+:" + Port + "/")); l.Start(); LastError = "";
                 if (TestPrefix == null) StartRefuse443();
                 OpenFirewall();
@@ -544,6 +545,8 @@ namespace PCMonitor
             }
         }
 
+        static string lastAlert = ""; static DateTime lastAlertAt = DateTime.MinValue;
+        static void OnAlert(int kind, string msg) { lastAlert = msg ?? ""; lastAlertAt = DateTime.Now; }
         static SessionInfo lastSession;
         static void OnSessionEnded(SessionInfo i) { lastSession = i; }
         static void LoadLastSession()
@@ -573,6 +576,7 @@ namespace PCMonitor
              .Append(",\"gm\":").Append(GameMode.On ? 1 : 0).Append(",\"game\":\"").Append(Esc(game)).Append("\"")
              .Append(",\"vd\":\"").Append(GameAnalyzer.Active ? Esc(Verdict(cur)) : "").Append("\",\"title\":\"").Append(Esc(AppSettings.HudTitle)).Append("\"")
              .Append(",\"th\":{\"lo\":\"").Append(Hex(c[0])).Append("\",\"mid\":\"").Append(Hex(c[1])).Append("\",\"hi\":\"").Append(Hex(c[2])).Append("\",\"cr\":\"").Append(Hex(c[3])).Append("\",\"lb\":\"").Append(Hex(c[4])).Append("\",\"bg\":\"").Append(Hex(c[6])).Append("\"}");
+            if (lastAlert.Length > 0 && (DateTime.Now - lastAlertAt).TotalSeconds < 60) b.Append(",\"al\":\"").Append(Esc(lastAlert.Length > 120 ? lastAlert.Substring(0, 120) : lastAlert)).Append("\"");
             SessionInfo ls = lastSession;
             if (ls != null) b.Append(",\"ls\":{\"n\":\"").Append(Esc(ls.Name.Length > 24 ? ls.Name.Substring(0, 24) : ls.Name)).Append("\",\"avg\":").Append(ls.AvgFps).Append(",\"p1\":").Append(ls.P1Fps).Append(",\"st\":").Append(ls.Stutters)
              .Append(",\"ct\":").Append(ls.MaxCpuTemp).Append(",\"gt\":").Append(ls.MaxGpuTemp).Append(",\"lim\":\"").Append(Esc(LimitText.Long(ls.Main))).Append("\"}");

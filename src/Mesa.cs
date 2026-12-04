@@ -318,7 +318,7 @@ namespace PCMonitor
             list = new ListBox(); list.SetBounds(20, 54, 400, 280); Controls.Add(list);
             GamerButton add = new GamerButton(); add.Primary = true; add.Text = Lang.T("Adicionar"); add.SetBounds(432, 54, 110, 30); Controls.Add(add);
             GamerButton pre = new GamerButton(); pre.Text = Lang.T("Adicionar pronto..."); pre.SetBounds(432, 92, 110, 30); Controls.Add(pre);
-            GamerButton prf = new GamerButton(); prf.Text = Lang.T("Perfis prontos..."); prf.SetBounds(432, 292, 110, 30); prf.Visible = deck == Desk.Mesa; Controls.Add(prf);
+            GamerButton prf = new GamerButton(); prf.Text = Lang.T("Perfis prontos..."); prf.SetBounds(420, 292, 138, 30); prf.Visible = deck == Desk.Mesa; Controls.Add(prf);
             GamerButton edit = new GamerButton(); edit.Text = Lang.T("Editar"); edit.SetBounds(432, 130, 110, 30); Controls.Add(edit);
             GamerButton rem = new GamerButton(); rem.Text = Lang.T("Remover"); rem.SetBounds(432, 168, 110, 30); Controls.Add(rem);
             GamerButton up = new GamerButton(); up.Text = Lang.T("Subir"); up.SetBounds(432, 216, 110, 30); Controls.Add(up);

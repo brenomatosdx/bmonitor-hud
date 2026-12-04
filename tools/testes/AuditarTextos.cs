@@ -107,6 +107,8 @@ namespace PCMonitor
                     if (pt == typeof(bool)) a[i] = false;
                     else if (pt == typeof(string)) a[i] = "Teste";
                     else if (pt == typeof(Color)) a[i] = Color.Gray;
+                    else if (pt == typeof(string[])) a[i] = new string[] { "play", "url", "pasta" };
+                    else if (pt.IsClass && pt.Namespace == "PCMonitor" && !typeof(Delegate).IsAssignableFrom(pt) && pt.GetConstructor(Type.EmptyTypes) != null) a[i] = Activator.CreateInstance(pt);
                     else if (pt.IsClass && pt != typeof(string) && !pt.IsArray && !typeof(Delegate).IsAssignableFrom(pt) && pt.Namespace == "PCMonitor")
                         a[i] = Falso(pt, 0);
                     else if (typeof(Delegate).IsAssignableFrom(pt) || pt.IsArray || pt.IsGenericType) a[i] = null;
