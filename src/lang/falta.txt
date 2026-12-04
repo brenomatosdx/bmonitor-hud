@@ -1,48 +1,48 @@
-201|Trocar sozinho para Só FPS durante o jogo
-203|Processador
-204|Gráficos
-231|nvidia share
-235|-duplicatescheme 
-236|/changename 
-237|/setactive 
-238|/delete 
-240| SUB_PROCESSOR SYSCOOLPOL 1
-241| SUB_PROCESSOR PROCTHROTTLEMIN 100
-242| SUB_VIDEO VIDEOIDLE 0
-243| SUB_SLEEP STANDBYIDLE 0
-244| SUB_PCIEXPRESS ASPM 0
-245| SUB_PROCESSOR PROCTHROTTLEMAX 100
-246| SUB_PROCESSOR PERFBOOSTMODE 2
-247| SUB_PROCESSOR PERFEPP 0
-248| SUB_PROCESSOR CPMINCORES 100
-249| SUB_PROCESSOR CPMAXCORES 100
-250| 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0
-258|-install -silent
-259|-uninstall -silent
-260|GPU Engine
-261|Utilization Percentage
-279|--query-gpu=utilization.gpu,temperature.gpu,power.draw,name --format=csv,noheader,nounits -lms 1500
-321|Segoe UI Symbol
-322|BMonitor HUD
-431|Segoe UI
-655|★ ProPrayer
-656|ProPrayer ★ tema secreto
-657|⚔ Fatality
-658|FATALITY ⚔ tema secreto
-853|streamlabs obs
-1252|nvidia overlay
-1253|nvidia app
-1254|dedicated server
-1255|unreal engine
-1302|" --desinstalar
-1303|@echo off
-1304|tasklist /FI "PID eq 
-1305|" 2>nul | find "
-1306|" >nul
-1307|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
-1308|del /f /q "
-1309|" 2>nul
-1310|rmdir "
-1311|start "" "
-1324|rmdir /s /q "
-1632|nvidia display
+215|Página
+216|Tela ligada
+217|Este navegador não permite manter a tela ligada
+262|nvidia share
+266|-duplicatescheme 
+267|/changename 
+268|/setactive 
+269|/delete 
+271| SUB_PROCESSOR SYSCOOLPOL 1
+272| SUB_PROCESSOR PROCTHROTTLEMIN 100
+273| SUB_VIDEO VIDEOIDLE 0
+274| SUB_SLEEP STANDBYIDLE 0
+275| SUB_PCIEXPRESS ASPM 0
+276| SUB_PROCESSOR PROCTHROTTLEMAX 100
+277| SUB_PROCESSOR PERFBOOSTMODE 2
+278| SUB_PROCESSOR PERFEPP 0
+279| SUB_PROCESSOR CPMINCORES 100
+280| SUB_PROCESSOR CPMAXCORES 100
+281| 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0
+289|-install -silent
+290|-uninstall -silent
+291|GPU Engine
+292|Utilization Percentage
+310|--query-gpu=utilization.gpu,temperature.gpu,power.draw,name --format=csv,noheader,nounits -lms 1500
+352|Segoe UI Symbol
+353|BMonitor HUD
+462|Segoe UI
+686|★ ProPrayer
+687|ProPrayer ★ tema secreto
+688|⚔ Fatality
+689|FATALITY ⚔ tema secreto
+884|streamlabs obs
+1283|nvidia overlay
+1284|nvidia app
+1285|dedicated server
+1286|unreal engine
+1333|" --desinstalar
+1334|@echo off
+1335|tasklist /FI "PID eq 
+1336|" 2>nul | find "
+1337|" >nul
+1338|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
+1339|del /f /q "
+1340|" 2>nul
+1341|rmdir "
+1342|start "" "
+1355|rmdir /s /q "
+1669|nvidia display

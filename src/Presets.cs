@@ -52,6 +52,11 @@ namespace PCMonitor
             l.Add(P(dc, Lang.T("Mic do Windows"), "mic_mute", "", ""));
             string perf = Lang.T("Desempenho");
             l.Add(P(perf, Lang.T("Modo Foco"), "focus", "", "")); l.Add(P(perf, Lang.T("Saúde do PC"), "health", "", "")); l.Add(P(perf, Lang.T("FPS (60 s)"), "fpsg", "", ""));
+            string wd = Lang.T("Widgets e utilidades");
+            foreach (string[] w in Desk.WK) l.Add(P(wd, Lang.T(w[1]), w[0], w[3], ""));
+            string pw = Lang.T("Energia e processos");
+            l.Add(P(pw, Lang.T("Apagar tela"), "pw_screen", "", "")); l.Add(P(pw, Lang.T("Suspender"), "pw_sleep", "", "")); l.Add(P(pw, Lang.T("Reiniciar"), "pw_restart", "", "")); l.Add(P(pw, Lang.T("Desligar"), "pw_shutdown", "", ""));
+            l.Add(P(pw, Lang.T("Processos"), "procs", "", ""));
             string ind = Lang.T("Indicadores ao vivo");
             l.Add(P(ind, Lang.T("Relógio"), "clock", "", "")); l.Add(P(ind, "CPU", "stat", "cpu", "")); l.Add(P(ind, "GPU", "stat", "gpu", "")); l.Add(P(ind, "RAM", "stat", "ram", ""));
             l.Add(P(ind, "FPS", "stat", "fps", "")); l.Add(P(ind, Lang.T("Temp. da GPU"), "stat", "gpuT", "")); l.Add(P(ind, Lang.T("Temp. da CPU"), "stat", "cpuT", "")); l.Add(P(ind, "Ping", "stat", "ping", ""));
@@ -93,7 +98,7 @@ namespace PCMonitor
                 DeskPreset p = l[i];
                 if (p.Category != cat) { if (cat != null) s.Append("]},"); cat = p.Category; s.Append("{\"n\":\"").Append(DeckStore.JsonEsc(cat)).Append("\",\"p\":["); first = true; }
                 s.Append(first ? "" : ",").Append("{\"i\":").Append(i).Append(",\"n\":\"").Append(DeckStore.JsonEsc(p.Name)).Append("\",\"k\":\"").Append(p.Kind).Append("\"");
-                string tp = DeckStore.TargetForPhone(p.ToButton()); if (tp.Length > 0) s.Append(",\"t\":\"").Append(DeckStore.JsonEsc(tp)).Append("\"");
+                string tp = DeckStore.TargetForPhone(p.ToButton()); if (tp.Length > 0) s.Append(",\"t\":\"").Append(DeckStore.JsonEsc(tp)).Append("\""); string ik = DeckStore.IconKey(p.ToButton()); if (ik.Length > 0) s.Append(",\"i2\":\"").Append(ik).Append("\"");
                 s.Append("}"); first = false;
             }
             if (cat != null) s.Append("]}");

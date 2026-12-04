@@ -588,6 +588,8 @@ namespace PCMonitor
             b.Append(",\"cn\":\"").Append(Esc(CpuNameCached())).Append("\",\"gn\":\"").Append(Esc(s.GpuName ?? "")).Append("\",\"gw\":").Append(s.GpuPower).Append(",\"cw\":").Append(s.CpuPower)
              .Append(",\"ru\":").Append(J(s.RamUsedGB)).Append(",\"rt\":").Append(J(s.RamTotalGB)).Append(",\"nd\":").Append((long)s.NetDown).Append(",\"nu\":").Append((long)s.NetUp)
              .Append(",\"pl\":").Append(s.PingLoss).Append(",\"fl\":").Append(s.FpsLow1).Append(",\"fa\":").Append(s.FpsAvg);
+            { string stn = SteamNow.Name(); if (stn.Length > 0) b.Append(",\"st\":\"").Append(Esc(stn)).Append("\""); }
+            b.Append(",\"fd\":").Append(Feeds.Json());
             b.Append(",\"dk\":[");
             DiskInfo[] dks = s.Disks; for (int di = 0; di < dks.Length && di < 6; di++) { if (di > 0) b.Append(','); b.Append("[\"").Append(Esc(dks[di].Letter ?? "")).Append("\",").Append((int)dks[di].Pct).Append(']'); }
             b.Append(']');
@@ -808,6 +810,15 @@ namespace PCMonitor
             if (!post)
             {
                 if (path == "/x/apps") { Send(c, 200, "application/json", RemoteControl.AppsJson()); return; }
+                if (path == "/x/mix")
+                {
+                    StringBuilder mb = new StringBuilder("{\"o\":["); List<OutDev.Dev> ds = OutDev.List();
+                    for (int di = 0; di < ds.Count; di++) mb.Append(di > 0 ? "," : "").Append("{\"n\":\"").Append(Esc(ds[di].Name)).Append("\",\"d\":").Append(ds[di].Def ? 1 : 0).Append("}");
+                    mb.Append("],\"a\":["); List<AppAudio.MixApp> ms = AppAudio.MixList();
+                    for (int mi = 0; mi < ms.Count; mi++) mb.Append(mi > 0 ? "," : "").Append("{\"n\":\"").Append(Esc(ms[mi].Name)).Append("\",\"v\":").Append(ms[mi].Vol).Append(",\"m\":").Append(ms[mi].Mute ? 1 : 0).Append("}");
+                    Send(c, 200, "application/json", mb.Append("]}").ToString()); return;
+                }
+                if (path == "/x/procs") { Send(c, 200, "application/json", RemoteControl.ProcsJson()); return; }
                 if (path == "/x/s") { Send(c, 200, "application/json", SettingsJson()); return; }
                 if (path == "/x/profiles") { Send(c, 200, "application/json", DeskPresets.ProfilesJson()); return; }
                 if (path == "/x/deck") { Send(c, 200, "application/json", Desk.Get(q["d"]).Json()); return; }
@@ -844,10 +855,19 @@ namespace PCMonitor
                     if (lv < 2) err = "perm"; else if (!RemoteControl.CheckPin(c.Request.Headers["X-Pin"])) err = "pin";
                     else { int pid; ok = int.TryParse(q["p"], out pid) && RemoteControl.KillProcess(pid, dev); }
                 }
+                else if (path == "/x/mixset") { int mv; ok = int.TryParse(q["v"], out mv) && AppAudio.MixSet(q["n"], mv); }
+                else if (path == "/x/mixmute") ok = AppAudio.MixMute(q["n"]);
+                else if (path == "/x/outset") { ok = OutDev.SetDefaultByName(q["n"]); Log.Write("Controle remoto (" + dev + "): saida de audio " + (ok ? "trocada" : "recusada")); }
+                else if (path == "/x/feedset") { if (lv < 2) err = "perm"; else ok = Feeds.Set(q["n"], q["v"]); }
+                else if (path == "/x/killname")
+                {
+                    if (lv < 2) err = "perm"; else if (!RemoteControl.CheckPin(c.Request.Headers["X-Pin"])) err = "pin";
+                    else ok = RemoteControl.KillByName(q["n"], dev);
+                }
                 else if (path == "/x/power")
                 {
                     string d = q["do"];
-                    if (d == "lock" || d == "cancel") ok = RemoteControl.Power(d, dev);
+                    if (d == "lock" || d == "cancel" || d == "screen") ok = RemoteControl.Power(d, dev);
                     else if (d == "sleep" || d == "restart" || d == "shutdown")
                     {
                         if (lv < 2) err = "perm"; else if (!RemoteControl.CheckPin(c.Request.Headers["X-Pin"])) err = "pin"; else ok = RemoteControl.Power(d, dev);
@@ -858,7 +878,7 @@ namespace PCMonitor
                 else if (path == "/x/deckorder") ok = Desk.Get(q["d"]).Reorder(q["o"]);
                 else if (path == "/x/deckdel") { int di; ok = int.TryParse(q["i"], out di) && Desk.Get(q["d"]).Remove(di); }
                 else if (path == "/x/deckadd") { int ai; ok = int.TryParse(q["p"], out ai) && Desk.Get(q["d"]).AddPreset(Desk.Catalog(q["d"]), ai); }
-                else if (path == "/x/profile") { int pi; ok = int.TryParse(q["i"], out pi) && Desk.Mesa.ApplyProfile(pi, q["r"] == "1"); }
+                else if (path == "/x/profile") { int pi; ok = int.TryParse(q["i"], out pi) && Desk.Get(q["d"] == "stream" ? "" : q["d"]).ApplyProfile(pi, q["r"] == "1"); }
                 else if (path == "/x/vol") { int vv; ok = int.TryParse(q["v"], out vv) && vv >= 0 && vv <= 100 && SysVol.SetPercent(vv); }
                 else if (path == "/x/dcvol") { int vv; ok = int.TryParse(q["v"], out vv) && vv >= 0 && vv <= 100 && AppAudio.SetDiscordPercent(vv); }
                 else if (path == "/x/btn") { int bi; ok = int.TryParse(q["i"], out bi) && Desk.Get(q["d"]).Run(bi, dev); }
@@ -923,6 +943,27 @@ namespace PCMonitor
                 new string[] { "seek", Lang.T("Procurando o PC na rede...") }, new string[] { "fixH", Lang.T("Endereço fixo") },
                 new string[] { "fixT", Lang.T("Este PC também responde em {0}. Esse endereço não muda quando o IP do PC muda: abra por ele e adicione de novo à tela inicial.") },
                 new string[] { "fixGo", Lang.T("Abrir pelo endereço fixo") }, new string[] { "fixOn", Lang.T("Você já está usando o endereço fixo deste PC.") },
+                new string[] { "wStart", Lang.T("Iniciar") },
+                new string[] { "wRun", Lang.T("Contando") },
+                new string[] { "wPaused", Lang.T("Pausado") },
+                new string[] { "tDone", Lang.T("Acabou") },
+                new string[] { "pmWork", Lang.T("Foco") },
+                new string[] { "pmBreak", Lang.T("Pausa") },
+                new string[] { "wBat", Lang.T("Bateria do celular") },
+                new string[] { "wCharging", Lang.T("Carregando") },
+                new string[] { "wDisks", Lang.T("Discos") },
+                new string[] { "wNet", Lang.T("Rede") },
+                new string[] { "wNoGame", Lang.T("Sem jogo da Steam") },
+                new string[] { "wAmb", Lang.T("Ambiente") },
+                new string[] { "mixH", Lang.T("Mixer de áudio") },
+                new string[] { "mixApps", Lang.T("Volume por programa") },
+                new string[] { "mixMute", Lang.T("Mutar") },
+                new string[] { "mixMuted", Lang.T("Mudo") },
+                new string[] { "mixNone", Lang.T("Nenhum programa com áudio agora") },
+                new string[] { "mixOut", Lang.T("Saída de áudio") },
+                new string[] { "pgLbl", Lang.T("Página") },
+                new string[] { "wkLbl", Lang.T("Tela ligada") }, new string[] { "wkNo", Lang.T("Este navegador não permite manter a tela ligada") },
+                new string[] { "procsH", Lang.T("Processos") }, new string[] { "procsRam", Lang.T("Os que mais usam memória agora") }, new string[] { "procsN", Lang.T("{0} instâncias") }, new string[] { "procs1", Lang.T("1 instância") }, new string[] { "endB", Lang.T("Encerrar") }, new string[] { "endAll", Lang.T("Encerrar todos ({0})") }, new string[] { "endQ", Lang.T("Encerrar {0}?") }, new string[] { "endAllQ", Lang.T("Encerrar todas as instâncias de {0}?") }, new string[] { "startedAgo", Lang.T("iniciado há {0}") }, new string[] { "holdPw", Lang.T("Segure para confirmar") }, new string[] { "noProcs", Lang.T("Nenhum processo encontrado") }, new string[] { "procsLoad", Lang.T("Medindo os processos...") },
                 new string[] { "pgFull", Lang.T("Completo") }, new string[] { "pgFps", Lang.T("Só FPS") }, new string[] { "pgLive", Lang.T("Para live") }, new string[] { "autoPg", Lang.T("Trocar sozinho para Só FPS durante o jogo") },
                 new string[] { "tSys", Lang.T("Sistema") }, new string[] { "sysProc", Lang.T("Processador") }, new string[] { "sysGfx", Lang.T("Gráficos") }, new string[] { "sysMem", Lang.T("Memória") }, new string[] { "sysNet", Lang.T("Rede") }, new string[] { "sysGame", Lang.T("Jogo") }, new string[] { "sysLow", Lang.T("1% pior") }, new string[] { "sysLoss", Lang.T("perda") },
                 new string[] { "foot", Lang.T("Mantenha o PC e o celular na mesma rede. Feche esta página quando não precisar.") } };

@@ -16,7 +16,10 @@ namespace PCMonitor
     public static class DeckStore
     {
         // tipos da Mesa (os 11 de sempre + atalho de teclado)
-        public static readonly string[] MesaKinds = new string[] { "play", "prev", "next", "mute", "voldown", "volup", "lock", "game", "clean", "compact", "open", "hotkey", "volume", "stat", "clock", "dc_mute", "dc_deaf", "dc_vol", "dc_appmute", "dc_voldown", "dc_volup", "mic_mute", "focus", "health", "fpsg" };
+        public static readonly string[] MesaKinds = new string[] { "play", "prev", "next", "mute", "voldown", "volup", "lock", "game", "clean", "compact", "open", "hotkey", "volume", "stat", "clock", "dc_mute", "dc_deaf", "dc_vol", "dc_appmute", "dc_voldown", "dc_volup", "mic_mute", "focus", "health", "fpsg", "pw_screen", "pw_sleep", "pw_restart", "pw_shutdown", "procs",
+            "timer", "pomo", "stopw", "world", "weather", "counter", "note", "ambient", "battery", "disks", "netw", "feed", "steam", "sound", "macro", "snippet", "mixer" };
+        // widgets do celular cujo destino (cidade, minutos, nome) pode ir ao aparelho; o dos que rodam no PC (som, macro, texto) nunca vai
+        public static readonly string[] PhoneTargetKinds = new string[] { "timer", "pomo", "world", "weather", "counter", "note", "feed" };
         // tipos da aba Stream (OBS)
         public static readonly string[] StreamKinds = new string[] { "obs_live", "obs_rectime", "obs_scene", "obs_curscene", "obs_stream", "obs_record", "obs_pause", "obs_replay", "obs_mic" };
 
@@ -28,6 +31,19 @@ namespace PCMonitor
         {
             if (b.Kind == "obs_scene" || b.Kind == "obs_mic") return b.Target ?? "";
             if (b.Kind == "stat" && Array.IndexOf(StatKeys, b.Target) >= 0) return b.Target;
+            if (Array.IndexOf(PhoneTargetKinds, b.Kind) >= 0) return Clean(b.Target, 60);
+            return "";
+        }
+
+        // so o NOME do icone vai ao celular (nunca o programa ou o atalho em si): deduzido do destino do botao
+        public static string IconKey(DeskButton b)
+        {
+            if (b.Kind != "open" && b.Kind != "hotkey") return "";
+            string t = (b.Target ?? "").ToLowerInvariant().Replace(" ", "");
+            string[,] m = new string[,] {
+                {"taskmgr","tasks"},{"calc","calc"},{"notepad","note2"},{"explorer","folder"},{"ms-settings","gear"},{"youtube","play2"},{"spotify","music"},{"discord","chat"},{"steam","gamepad"},{"chrome","globe"},{"firefox","globe"},{"msedge","globe"},{"http","globe"},{"cmd","term"},{"powershell","term"},{"wt","term"},{"code","code"},{"mspaint","brush"},{"snippingtool","snip"},
+                {"win+shift+s","snip"},{"win+d","desktop"},{"alt+tab","switch"},{"ctrl+c","copy"},{"ctrl+v","paste"},{"ctrl+x","copy"},{"ctrl+z","undo"},{"ctrl+y","undo"},{"win+l","lock"},{"alt+f4","close"},{"f11","full"},{"win+tab","switch"},{"win+e","folder"},{"win+i","gear"},{"printscreen","snip"},{"ctrl+shift+esc","tasks"},{"win+g","gamepad"},{"win+alt+r","rec"}};
+            for (int i = 0; i < m.GetLength(0); i++) if (t.Contains(m[i, 0])) return m[i, 1];
             return "";
         }
 

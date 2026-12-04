@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
+using System.Text;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
@@ -237,6 +238,70 @@ namespace PCMonitor
             }
             catch { }
             return "";
+        }
+    }
+
+    // Valores enviados por outros programas (webhook): o celular mostra no widget "feed"
+    public static class Feeds
+    {
+        static readonly Dictionary<string, string[]> map = new Dictionary<string, string[]>();
+        public static bool Set(string name, string value)
+        {
+            name = DeckStore.Clean(name, 24); value = DeckStore.Clean(value, 60); if (name.Length == 0) return false;
+            foreach (char ch in name) if (!char.IsLetterOrDigit(ch) && ch != '_' && ch != '-') return false;
+            lock (map) { if (map.Count >= 30 && !map.ContainsKey(name)) return false; map[name] = new string[] { value, DateTime.Now.Ticks.ToString() }; }
+            return true;
+        }
+        public static string Json()
+        {
+            StringBuilder b = new StringBuilder("{"); bool first = true;
+            lock (map) foreach (KeyValuePair<string, string[]> kv in map) { if (!first) b.Append(','); first = false; b.Append('"').Append(DeckStore.JsonEsc(kv.Key)).Append("\":\"").Append(DeckStore.JsonEsc(kv.Value[0])).Append('"'); }
+            return b.Append('}').ToString();
+        }
+    }
+
+    // Jogo aberto na Steam (o cliente grava o AppID em execucao no registro; o nome vem do arquivo appmanifest da biblioteca)
+    public static class SteamNow
+    {
+        static string cached = ""; static int cachedId = -1; static DateTime at = DateTime.MinValue;
+        public static string Name()
+        {
+            if ((DateTime.Now - at).TotalSeconds < 5) return cached;
+            at = DateTime.Now;
+            try
+            {
+                int id = 0; string root = "";
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam"))
+                {
+                    if (k == null) { cached = ""; return cached; }
+                    object v = k.GetValue("RunningAppID"); if (v is int) id = (int)v;
+                    root = Convert.ToString(k.GetValue("SteamPath"));
+                }
+                if (id == 0) { cached = ""; cachedId = 0; return cached; }
+                if (id == cachedId && cached.Length > 0) return cached;
+                cachedId = id; cached = FindName(id, root);
+            }
+            catch { cached = ""; }
+            return cached;
+        }
+        static string FindName(int id, string root)
+        {
+            List<string> libs = new List<string>(); if (root.Length > 0) libs.Add(Path.Combine(root.Replace('/', '\\'), "steamapps"));
+            try
+            {
+                string vdf = Path.Combine(root.Replace('/', '\\'), @"steamapps\libraryfolders.vdf");
+                if (File.Exists(vdf)) foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(vdf), @"""path""\s+""([^""]+)""")) libs.Add(Path.Combine(m.Groups[1].Value.Replace("\\\\", "\\"), "steamapps"));
+            }
+            catch { }
+            foreach (string d in libs)
+                try
+                {
+                    string f = Path.Combine(d, "appmanifest_" + id + ".acf"); if (!File.Exists(f)) continue;
+                    System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(f), @"""name""\s+""([^""]+)""");
+                    if (m.Success) return m.Groups[1].Value;
+                }
+                catch { }
+            return "Steam";
         }
     }
 }

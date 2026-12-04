@@ -216,6 +216,49 @@ namespace PCMonitor
             catch { return false; }
         }
 
+        // ---- processos pesados (agrupados por nome, com as instancias) ----
+        public static string ProcsJson()
+        {
+            Dictionary<int, TimeSpan> t0 = new Dictionary<int, TimeSpan>(); Process[] all = Process.GetProcesses();
+            foreach (Process p in all) { try { t0[p.Id] = p.TotalProcessorTime; } catch { } }
+            DateTime a = DateTime.UtcNow; System.Threading.Thread.Sleep(400); double el = (DateTime.UtcNow - a).TotalSeconds * Environment.ProcessorCount;
+            Dictionary<string, List<string>> inst = new Dictionary<string, List<string>>(); Dictionary<string, double[]> sum = new Dictionary<string, double[]>();
+            int self = Process.GetCurrentProcess().Id;
+            foreach (Process p in all)
+            {
+                try
+                {
+                    if (p.Id == self || p.Id <= 4) continue;
+                    string n = p.ProcessName; TimeSpan b; double cpu = 0;
+                    if (t0.TryGetValue(p.Id, out b)) cpu = Math.Max(0, (p.TotalProcessorTime - b).TotalSeconds / el * 100);
+                    double mb = p.WorkingSet64 / 1048576.0; long ago = 0; try { ago = (long)(DateTime.Now - p.StartTime).TotalSeconds; } catch { }
+                    if (!inst.ContainsKey(n)) { inst[n] = new List<string>(); sum[n] = new double[2]; }
+                    sum[n][0] += cpu; sum[n][1] += mb;
+                    if (inst[n].Count < 25) inst[n].Add("{\"p\":" + p.Id + ",\"c\":" + cpu.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + ",\"m\":" + (int)mb + ",\"a\":" + ago + "}");
+                }
+                catch { }
+                finally { p.Dispose(); }
+            }
+            List<KeyValuePair<string, double[]>> top = new List<KeyValuePair<string, double[]>>(sum);
+            top.Sort(delegate(KeyValuePair<string, double[]> x, KeyValuePair<string, double[]> y) { return y.Value[1].CompareTo(x.Value[1]); });
+            List<string> items = new List<string>();
+            for (int i = 0; i < top.Count && i < 14; i++)
+            {
+                string n = top[i].Key; bool prot = false; foreach (string x in Protected) if (n.Equals(x, StringComparison.OrdinalIgnoreCase)) prot = true;
+                items.Add("{\"n\":\"" + Esc(n) + "\",\"c\":" + inst[n].Count + ",\"cpu\":" + top[i].Value[0].ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + ",\"m\":" + (int)top[i].Value[1] + ",\"pr\":" + (prot ? 1 : 0) + ",\"i\":[" + string.Join(",", inst[n].ToArray()) + "]}");
+            }
+            return "{\"p\":[" + string.Join(",", items.ToArray()) + "]}";
+        }
+
+        // encerra todas as instancias de um programa (Administrador + PIN); respeita a lista de protegidos
+        public static bool KillByName(string name, string dev)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            bool any = false;
+            foreach (Process p in Process.GetProcessesByName(name)) { int id = p.Id; p.Dispose(); if (KillProcess(id, dev)) any = true; }
+            return any;
+        }
+
         // ---- energia ----
         static void RunShutdown(string args) { try { ProcessStartInfo psi = new ProcessStartInfo("shutdown.exe", args); psi.UseShellExecute = false; psi.CreateNoWindow = true; Process.Start(psi); } catch (Exception ex) { Log.Write("Controle remoto: shutdown: " + ex.Message); } }
 
@@ -226,6 +269,7 @@ namespace PCMonitor
             switch (kind)
             {
                 case "lock": return LockWorkStation();
+                case "screen": return PostMessage(new IntPtr(0xFFFF), 0x0112, new IntPtr(0xF170), new IntPtr(2));   // desliga so a tela (mexer o mouse liga de novo)
                 case "sleep":
                     System.Threading.ThreadPool.QueueUserWorkItem(delegate { System.Threading.Thread.Sleep(1500); try { Application.SetSuspendState(PowerState.Suspend, false, false); } catch { } });
                     return true;

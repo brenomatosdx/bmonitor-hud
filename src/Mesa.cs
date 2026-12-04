@@ -5,6 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace PCMonitor
@@ -118,7 +119,7 @@ namespace PCMonitor
             {
                 DeskButton b = Buttons[i];
                 s.Append(i > 0 ? "," : "").Append("{\"n\":\"").Append(DeckStore.JsonEsc(b.Name)).Append("\",\"k\":\"").Append(b.Kind).Append("\",\"c\":\"").Append(b.Color).Append("\"");
-                string tp = DeckStore.TargetForPhone(b); if (tp.Length > 0) s.Append(",\"t\":\"").Append(DeckStore.JsonEsc(tp)).Append("\"");
+                string tp = DeckStore.TargetForPhone(b); if (tp.Length > 0) s.Append(",\"t\":\"").Append(DeckStore.JsonEsc(tp)).Append("\""); string ik = DeckStore.IconKey(b); if (ik.Length > 0) s.Append(",\"i2\":\"").Append(ik).Append("\"");
                 if (b.Size > 0) s.Append(",\"s\":").Append(b.Size);
                 s.Append("}");
             }
@@ -138,7 +139,10 @@ namespace PCMonitor
     {
         public static readonly DeckList Mesa = new DeckList("mesa.txt", DeckStore.MesaKinds, MesaDefaults);
         public static readonly DeckList Stream = new DeckList("stream.txt", DeckStore.StreamKinds, delegate { return DeskPresets.StreamSeed(ObsClient.Scenes(), ObsClient.Inputs()); });
-        public static DeckList Get(string name) { return name == "stream" ? Stream : Mesa; }
+        // paginas extras da Mesa (comecam vazias; o celular oferece os perfis prontos para preencher)
+        public static readonly DeckList Mesa2 = new DeckList("mesa2.txt", DeckStore.MesaKinds, delegate { return new List<DeskButton>(); });
+        public static readonly DeckList Mesa3 = new DeckList("mesa3.txt", DeckStore.MesaKinds, delegate { return new List<DeskButton>(); });
+        public static DeckList Get(string name) { return name == "stream" ? Stream : name == "m2" ? Mesa2 : name == "m3" ? Mesa3 : Mesa; }
         // biblioteca de prontos de cada lista (a da aba Stream depende das cenas e entradas que o OBS informou)
         public static List<DeskPreset> Catalog(string name) { return name == "stream" ? DeskPresets.Stream(ObsClient.Scenes(), ObsClient.Inputs()) : DeskPresets.Mesa(); }
 
@@ -181,14 +185,34 @@ namespace PCMonitor
                 case "focus": return Lang.T("Modo Foco: escolher o perfil");
                 case "health": return Lang.T("Nota da saúde do PC");
                 case "fpsg": return Lang.T("Gráfico de FPS (60 s)");
+                case "pw_screen": return Lang.T("Apagar a tela do monitor");
+                case "pw_sleep": return Lang.T("Suspender o PC (segurar para confirmar)");
+                case "pw_restart": return Lang.T("Reiniciar o PC (segurar para confirmar)");
+                case "pw_shutdown": return Lang.T("Desligar o PC (segurar para confirmar)");
+                case "procs": return Lang.T("Processos pesados (ver e encerrar)");
             }
+            string[] wt = WkOf(k); if (wt != null) return Lang.T(wt[1]);
             return k;
         }
 
+        // widgets novos: tipo, texto na lista, rotulo do destino, destino padrao ("" = nao usa destino)
+        public static readonly string[][] WK = new string[][] {
+            new string[] { "timer", "Temporizador", "Minutos (ex.: 10):", "10" }, new string[] { "pomo", "Pomodoro (foco e pausa)", "Minutos de foco e de pausa (ex.: 25,5):", "25,5" },
+            new string[] { "stopw", "Cronômetro", "", "" }, new string[] { "world", "Relógio de outro fuso", "Fuso (ex.: America/New_York ou Europe/Lisbon):", "America/New_York" },
+            new string[] { "weather", "Clima e previsão", "Cidade (ex.: São Paulo):", "São Paulo" }, new string[] { "counter", "Contador", "Nome do contador:", "Contador" },
+            new string[] { "note", "Nota rápida", "Título da nota:", "Nota" }, new string[] { "ambient", "Modo ambiente (relógio grande na tela)", "", "" },
+            new string[] { "battery", "Bateria do celular", "", "" }, new string[] { "disks", "Discos do PC", "", "" }, new string[] { "netw", "Velocidade da rede", "", "" },
+            new string[] { "feed", "Valor enviado por outro programa (webhook)", "Nome do valor (letras e números):", "valor" }, new string[] { "steam", "Jogo aberto na Steam", "", "" },
+            new string[] { "sound", "Tocar um som (arquivo .wav)", "Arquivo .wav a tocar:", "" }, new string[] { "macro", "Macro (várias ações em sequência)", "Passos separados por ; (ex.: ctrl+c;espera:300;abrir:notepad.exe;texto:oi):", "" },
+            new string[] { "snippet", "Digitar um texto pronto", "Texto a digitar:", "" }, new string[] { "mixer", "Mixer de áudio por programa e saída de som", "", "" } };
+        static string[] WkOf(string k) { foreach (string[] w in WK) if (w[0] == k) return w; return null; }
+        public static string WkDefault(string k) { string[] w = WkOf(k); return w == null ? "" : w[3]; }
+
         // tipos que usam o campo de destino (programa, combinacao de teclas, nome de cena ou de entrada)
-        public static bool UsesTarget(string k) { return k == "open" || k == "hotkey" || k == "dc_mute" || k == "dc_deaf" || k == "obs_scene" || k == "obs_mic" || k == "stat"; }
+        public static bool UsesTarget(string k) { string[] w = WkOf(k); if (w != null) return w[2].Length > 0; return k == "open" || k == "hotkey" || k == "dc_mute" || k == "dc_deaf" || k == "obs_scene" || k == "obs_mic" || k == "stat"; }
         public static string TargetLabel(string k)
         {
+            string[] wl = WkOf(k); if (wl != null && wl[2].Length > 0) return Lang.T(wl[2]);
             switch (k)
             {
                 case "hotkey": return Lang.T("Combinação de teclas (ex.: ctrl+shift+s):");
@@ -256,14 +280,55 @@ namespace PCMonitor
         public static string DiscordDefaultKey(string kind) { return DeckStore.DiscordDefaultKey(kind); }
 
         // botoes que pedem o estado do audio do Discord / do microfone no status do celular
+        static List<DeskButton> AllMesaItems() { List<DeskButton> l = new List<DeskButton>(Mesa.Items()); l.AddRange(Mesa2.Items()); l.AddRange(Mesa3.Items()); return l; }
         public static void AudioNeeds(out bool discord, out bool mic)
         {
             discord = mic = false;
-            foreach (DeskButton b in Mesa.Items())
+            foreach (DeskButton b in AllMesaItems())
             {
                 if (b.Kind == "dc_vol" || b.Kind == "dc_appmute" || b.Kind == "dc_voldown" || b.Kind == "dc_volup") discord = true;
                 else if (b.Kind == "mic_mute") mic = true;
             }
+        }
+
+        static bool PlaySound(string path)
+        {
+            try { if (string.IsNullOrEmpty(path) || !path.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) || !System.IO.File.Exists(path)) return false; new System.Media.SoundPlayer(path).Play(); return true; }
+            catch { return false; }
+        }
+        // digita um texto no programa em foco: copia para a area de transferencia e cola (ctrl+v); a area de transferencia exige uma thread propria
+        static bool TypeText(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return false;
+            bool ok = false;
+            Thread t = new Thread(delegate() { try { Clipboard.SetText(text); ok = true; } catch { } });
+            t.SetApartmentState(ApartmentState.STA); t.Start(); t.Join(2000);
+            if (!ok) return false;
+            Thread.Sleep(60); return SendCombo("ctrl+v");
+        }
+        // macro: passos separados por ;  (atalho, espera:ms, abrir:programa, texto:...)
+        static bool RunMacro(string steps)
+        {
+            if (string.IsNullOrEmpty(steps)) return false;
+            string[] parts = steps.Split(';'); if (parts.Length > 40) return false;
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                foreach (string raw in parts)
+                {
+                    string s = raw.Trim(); if (s.Length == 0) continue;
+                    try
+                    {
+                        int c = s.IndexOf(':'); string cmd = c > 0 ? s.Substring(0, c).Trim().ToLowerInvariant() : "", arg = c > 0 ? s.Substring(c + 1).Trim() : "";
+                        if (cmd == "espera" || cmd == "wait") { int ms; if (int.TryParse(arg, out ms)) Thread.Sleep(Math.Max(0, Math.Min(ms, 10000))); }
+                        else if (cmd == "abrir" || cmd == "open") { ProcessStartInfo psi = new ProcessStartInfo(arg); psi.UseShellExecute = true; Process.Start(psi); }
+                        else if (cmd == "texto" || cmd == "text") TypeText(arg);
+                        else SendCombo(s);
+                    }
+                    catch { }
+                    Thread.Sleep(80);
+                }
+            });
+            return true;
         }
 
         public static bool RunKind(DeskButton b, string dev)
@@ -292,6 +357,12 @@ namespace PCMonitor
                 case "dc_volup": return AppAudio.StepDiscord(10);
                 case "dc_vol": return true;   // so mostra; quem muda e o /x/dcvol (arrastar a barra)
                 case "mic_mute": return AppAudio.ToggleMic();
+                case "pw_screen": return RemoteControl.Power("screen", dev);
+                case "timer": case "pomo": case "stopw": case "world": case "weather": case "counter": case "note": case "ambient": case "battery": case "disks": case "netw": case "feed": case "steam": case "mixer": return true;   // so o celular cuida
+                case "sound": return PlaySound(b.Target);
+                case "snippet": return TypeText(b.Target);
+                case "macro": return RunMacro(b.Target);
+                case "pw_sleep": case "pw_restart": case "pw_shutdown": case "procs": return true;   // o celular pede o PIN e usa as rotas de energia e processos
                 case "focus": case "health": case "fpsg": return true;   // o celular cuida do toque (perfil e checagem tem rotas proprias)
                 case "obs_live": case "obs_rectime": case "obs_curscene": return true;   // so mostram o estado
                 case "hotkey": return SendCombo(b.Target);
