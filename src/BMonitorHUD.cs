@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.12.2.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.12.2.0")]
+[assembly: System.Reflection.AssemblyVersion("2.12.3.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.12.3.0")]
 
 namespace PCMonitor
 {
@@ -2316,7 +2316,7 @@ namespace PCMonitor
         const int TopBarY = 0;
         const bool MinimizeToTop = true;
 
-        List<float> fpsHist = new List<float>(), tmpHist = new List<float>(); DateTime histT = DateTime.MinValue;
+        List<float> fpsHist = new List<float>(), tmpHist = new List<float>(), ftHist = new List<float>(), stkHist = new List<float>(); DateTime histT = DateTime.MinValue;
         static void PushHist(List<float> l, float v) { l.Add(v); if (l.Count > 60) l.RemoveAt(0); }
         Font fTitle = Fonts.SansSemi(10f);
         Font fSection = Fonts.SansSemi(8.75f);
@@ -2782,8 +2782,47 @@ namespace PCMonitor
 
         // Liga o Modo Gamer quando um programa da lista de jogos abre e desliga quando todos fecham.
         // Se o usuário desligar à mão com o jogo aberto, respeita até o jogo fechar.
+        // perfil de desempenho por jogo: aplica quando o jogo abre e devolve o perfil anterior quando fecha
+        string perfGame; int perfPrev = 1; bool perfBusy;
+        static bool Running(string name)
+        {
+            try { Process[] ps = Process.GetProcessesByName(name); bool r = ps.Length > 0; foreach (Process q in ps) q.Dispose(); return r; } catch { return false; }
+        }
+        void PerfTick()
+        {
+            if (perfBusy || Mon == null) return;
+            if (perfGame != null)
+            {
+                if (Running(perfGame)) return;
+                string g = perfGame; int back = perfPrev; perfGame = null; perfBusy = true;
+                ThreadPool.QueueUserWorkItem(delegate
+                {
+                    try { Boost.Quiet = true; Boost.SetProfile(back, Mon); Boost.Say(string.Format(Lang.T("{0} fechou: perfil de desempenho voltou ao anterior."), g)); }
+                    catch (Exception ex) { Log.Write("Perfil por jogo: " + ex.Message); }
+                    finally { Boost.Quiet = false; perfBusy = false; }
+                });
+                return;
+            }
+            foreach (GameProfile gp in AppSettings.Profiles)
+            {
+                if (gp.Perf < 0 || !Running(gp.Name)) continue;
+                int cur; if (!int.TryParse(Prefs.Get("perfil", "1"), out cur)) cur = 1;
+                perfGame = gp.Name; perfPrev = cur;
+                if (cur == gp.Perf) return;
+                int want = gp.Perf; string name = gp.Name; perfBusy = true;
+                ThreadPool.QueueUserWorkItem(delegate
+                {
+                    try { Boost.Quiet = true; Boost.SetProfile(want, Mon); Boost.Say(string.Format(Lang.T("{0} aberto: perfil de desempenho aplicado."), name)); }
+                    catch (Exception ex) { Log.Write("Perfil por jogo: " + ex.Message); }
+                    finally { Boost.Quiet = false; perfBusy = false; }
+                });
+                return;
+            }
+        }
+
         void AutoGameTick(object sender, EventArgs e)
         {
+            PerfTick();
             if (GameMode.On && AppSettings.GmPriority && !AppSettings.AntiCheat && AppSettings.GameList.Count > 0) GameMode.BoostGames();
             if (!AppSettings.GmAuto || gameBusy || AppSettings.GameList.Count == 0) return;
             bool running = false;
@@ -3134,7 +3173,44 @@ namespace PCMonitor
             GameAnalyzer.SessionEnded += delegate(SessionInfo si) { try { BeginInvoke(new MethodInvoker(delegate { ShowSessionBalloon(si); })); } catch { } };
             GameAnalyzer.Alert += delegate(int kind, string msg) { try { BeginInvoke(new MethodInvoker(delegate { AlertToast.Show(msg); })); } catch { } };
             Boost.Notice += delegate(string s) { try { BeginInvoke(new MethodInvoker(delegate { AlertToast.Show(s); })); } catch { } };
+            Changes.GetMon = delegate { return Mon; };
+            Routines.Start();
+            // numero (temperatura da GPU) no icone da bandeja
+            bool trayNum = false;
+            System.Windows.Forms.Timer trayTm = new System.Windows.Forms.Timer(); trayTm.Interval = 3000;
+            trayTm.Tick += delegate
+            {
+                try
+                {
+                    if (Prefs.On("tray_num") && Mon != null && Mon.GpuTemp > 0 && badgedIcon == null)
+                    {
+                        Icon old = tray.Icon; tray.Icon = TrayNumber.Make(Mon.GpuTemp); trayNum = true;
+                        if (old != null && old != AppIcon.GetSmall()) { try { old.Dispose(); } catch { } }
+                    }
+                    else if (trayNum && badgedIcon == null) { tray.Icon = AppIcon.GetSmall(); trayNum = false; }
+                }
+                catch { }
+            };
+            trayTm.Start();
             Gains.Init();
+            // jogos instalados: entram sozinhos na lista quando a opcao esta ligada
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                Thread.Sleep(60000);
+                try
+                {
+                    if (!Prefs.On("auto_jogos")) return;
+                    List<string> copy = new List<string>(AppSettings.GameList); List<string> nm; int n = GameScanner.AutoAdd(copy, out nm);
+                    if (n == 0) return;
+                    BeginInvoke(new MethodInvoker(delegate
+                    {
+                        foreach (string s in copy) if (!AppSettings.GameList.Contains(s)) AppSettings.GameList.Add(s);
+                        AppSettings.Save();
+                        Boost.Say(string.Format(Lang.T("{0} jogo(s) novo(s) adicionado(s) à lista: {1}"), n, string.Join(", ", nm.GetRange(0, Math.Min(3, nm.Count)).ToArray()) + (nm.Count > 3 ? "..." : "")));
+                    }));
+                }
+                catch { }
+            });
             // aviso unico: tela abaixo da taxa maxima ou memoria abaixo da velocidade de fabrica
             ThreadPool.QueueUserWorkItem(delegate
             {
@@ -3145,6 +3221,8 @@ namespace PCMonitor
                     foreach (DisplayIssue d in hz) key += d.Device + d.CurHz + ";";
                     if (hz.Count > 0 && Prefs.Get("aviso_hz", "") != key) { Prefs.Set("aviso_hz", key); Boost.Say(DisplayCheck.Describe(hz[0]) + " " + Lang.T("Corrija em Configurações > Início.")); }
                     if (RamCheck.Slow && !Prefs.On("aviso_ram")) { Prefs.Set("aviso_ram", true); Thread.Sleep(9000); Boost.Say(RamCheck.Describe()); }
+                    string dv; int days = HwChecks.DriverAgeDays(out dv);
+                    if (days > 200 && dv.Length > 0 && Prefs.Get("aviso_driver", "") != dv) { Prefs.Set("aviso_driver", dv); Thread.Sleep(9000); Boost.Say(string.Format(Lang.T("O driver da placa de vídeo tem {0} meses. Atualizar costuma dar mais FPS e corrigir travamentos. Veja em Checagem de saúde."), days / 30)); }
                 }
                 catch { }
             });
@@ -3643,7 +3721,7 @@ namespace PCMonitor
             hit.Clear();
 
             float pad = 10, barH = 4, w = width - 2 * pad;
-            if ((DateTime.Now - histT).TotalMilliseconds >= 950) { histT = DateTime.Now; PushHist(fpsHist, m.Fps > 0 ? m.Fps : 0); PushHist(tmpHist, m.CpuTemp >= 0 ? (float)m.CpuTemp : -1); }
+            if ((DateTime.Now - histT).TotalMilliseconds >= 950) { histT = DateTime.Now; PushHist(fpsHist, m.Fps > 0 ? m.Fps : 0); PushHist(tmpHist, m.CpuTemp >= 0 ? (float)m.CpuTemp : -1); PushHist(ftHist, m.Fps > 0 ? (float)m.FrameAvgMs : 0); PushHist(stkHist, m.Fps > 0 ? m.StutterSec : 0); }
             float y = 6;
             bool exp;
 
@@ -3720,6 +3798,19 @@ namespace PCMonitor
                 if (m.Fps > 0 && fpsHist.Count >= 2)
                 {
                     Telemetry.Sparkline(g, new RectangleF(pad + 4, y + 2, w - 8, 16), fpsHist, 0, Good);
+                    y += 22;
+                }
+                if (m.Fps > 0 && m.FrameAvgMs > 0 && ftHist.Count >= 2)
+                {
+                    Label(g, Lang.T("Tempo de quadro (60 s)"), pad + 4, y, TextDim, fSmall);
+                    LabelRight(g, m.FrameAvgMs.ToString("0.0") + " ms", width - pad, y - 1, m.StutterSec > 0 ? Crit : TextC, fMono);
+                    y += 16;
+                    RectangleF fr = new RectangleF(pad + 4, y + 1, w - 8, 16);
+                    float top = 1; foreach (float fv in ftHist) if (fv > top) top = fv;
+                    Telemetry.Sparkline(g, fr, ftHist, Math.Max(top, 20f), Good);
+                    // marca em vermelho os segundos com travadas
+                    for (int i = 0; i < stkHist.Count && i < ftHist.Count; i++)
+                        if (stkHist[i] > 0) g.FillRectangle(B(Crit), fr.X + fr.Width * i / Math.Max(1, ftHist.Count - 1) - 1, fr.Bottom - 3, 2, 3);
                     y += 22;
                 }
                 if (m.Fps <= 0)
@@ -4421,6 +4512,15 @@ namespace PCMonitor
             const int xItem = 20, xBar = 150, xHud = 420;
 
             Section(p, Lang.T("O que mostrar"), ref y);
+            string[] pn = { Lang.T("Só FPS"), Lang.T("Completo"), Lang.T("Para live") };
+            int[] pbar = { 1, 2047, 1 | 2 | 16 }, phide = { 127, 0, 122 };
+            for (int i = 0; i < 3; i++)
+            {
+                int k = i; Button pb = new GamerButton(); pb.Text = pn[i]; pb.SetBounds(20 + i * 150, y, 140, 28);
+                pb.Click += delegate { AppSettings.BarMask = pbar[k]; AppSettings.HideMask = phide[k]; foreach (Action a in refreshers) a(); hud.ApplySettings(); };
+                p.Controls.Add(pb);
+            }
+            y += 38;
             Lbl(p, Lang.T("Marque onde cada item aparece: na barra compacta (a faixa fina do topo, boa para jogar) e/ou no HUD completo (a janela com todos os detalhes)."), 8, y, 500, 36); y += 42;
             Label h1 = Lbl(p, Lang.T("Item"), xItem, y, xBar - xItem - 4, 20); Label h2 = Lbl(p, Lang.T("Barra compacta"), xBar, y, 220, 20); Label h3 = Lbl(p, Lang.T("HUD completo"), xHud, y, 110, 20);
             foreach (Label h in new Label[] { h1, h2, h3 }) h.ForeColor = Theme.Dim;
@@ -4539,7 +4639,9 @@ namespace PCMonitor
                 using (GamePickerForm gp = new GamePickerForm()) { if (gp.ShowDialog(this) == DialogResult.OK) { showGames(); AppSettings.Save(); } }
             };
             p.Controls.Add(pickGames); y += 34;
-            Lbl(p, Lang.T("O programa procura os jogos nas suas lojas (Steam, Epic, GOG, Riot) e nos programas abertos. Basta marcar quais ligam o Modo Gamer."), 20, y, 430, 32); y += 38;
+            Chk(p, Lang.T("Procurar jogos novos sozinho e adicionar à lista"), 20, y, 480, 24,
+                delegate { return Prefs.On("auto_jogos"); }, delegate(bool v) { Prefs.Set("auto_jogos", v); }, false); y += 28;
+            Lbl(p, Lang.T("O programa procura os jogos nas suas lojas (Steam, Epic, GOG, Riot, Rockstar, Xbox) e nos programas abertos. Basta marcar quais ligam o Modo Gamer."), 20, y, 430, 32); y += 38;
             Button addFg = new GamerButton(); addFg.Text = Lang.T("Adicionar o jogo em foco (em 5 s)"); addFg.SetBounds(20, y, 250, 28);
             addFg.Click += delegate
             {
@@ -4659,6 +4761,11 @@ namespace PCMonitor
             Button gb = new GamerButton(); gb.Text = Lang.T("Antes e depois..."); gb.SetBounds(8, y + 44, 180, 30);
             gb.Click += delegate { new GainsForm().Show(); }; p.Controls.Add(gb);
             y += 88;
+
+            Head(p, Lang.T("Conselho de upgrade"), ref y);
+            string adv = null; int ng = 0; try { adv = UpgradeAdvisor.Advise(SessionStore.Load(), out ng); } catch { }
+            Label al = Lbl(p, adv ?? Lang.T("Depois de 3 partidas gravadas, aqui aparece o que mais limitou o desempenho e qual peça vale trocar primeiro."), 8, y, 520, 56); al.ForeColor = adv == null ? Theme.Dim : Theme.Text;
+            y += 64;
 
             Head(p, Lang.T("Checagens"), ref y);
             Label wait = Lbl(p, Lang.T("Verificando a tela e a memória..."), 8, y, 520, 24); wait.ForeColor = Theme.Dim;
@@ -4801,6 +4908,7 @@ namespace PCMonitor
             ToolRow(p, ref y, Lang.T("Relatórios das partidas..."), Lang.T("Todas as partidas gravadas: gráfico de FPS, o que limitou, comparação e recomendações."), delegate { hud.OpenReports(); });
             ToolRow(p, ref y, Lang.T("Resumo do período..."), Lang.T("Quanto você jogou na semana ou no mês e o que mais limitou o desempenho."), delegate { hud.OpenWeekly(); });
             ToolRow(p, ref y, Lang.T("Tendência por jogo..."), Lang.T("Recordes e o FPS de cada jogo ao longo das semanas."), delegate { hud.OpenTrend(); });
+            ToolRow(p, ref y, Lang.T("Ficha do PC (imagem)..."), Lang.T("Gera uma imagem com as peças, a nota de saúde e os recordes de FPS, para pedir ajuda ou mostrar o PC."), delegate { ShareCards.Share(this, ShareCards.PcCard(), "ficha-do-pc"); });
             ToolRow(p, ref y, Lang.T("Antes e depois..."), Lang.T("Compara o FPS e o ping de cada jogo antes e depois das otimizações feitas pelo programa."), delegate { new GainsForm().Show(); });
             ToolRow(p, ref y, Lang.T("Diagnóstico de rede..."), Lang.T("Descobre se o problema está no Wi-Fi, no roteador, no provedor, no DNS ou no servidor do jogo."), delegate { hud.OpenNetDoctor(); });
             ToolRow(p, ref y, Lang.T("Estado do programa..."), Lang.T("De onde vem cada leitura e o que está sem dados. Copia um relatório de suporte."), delegate { hud.OpenSelfCheck(); });
@@ -4826,7 +4934,11 @@ namespace PCMonitor
             y += 6;
             Section(p, Lang.T("Resumo da semana"), ref y);
             Chk(p, Lang.T("Mostrar um aviso na bandeja uma vez por semana com o resumo das suas partidas"), 20, y, 480, 24,
-                delegate { return AppSettings.WeeklyNotice; }, delegate(bool v) { AppSettings.WeeklyNotice = v; }, false); y += 40;
+                delegate { return AppSettings.WeeklyNotice; }, delegate(bool v) { AppSettings.WeeklyNotice = v; }, false); y += 32;
+            Chk(p, Lang.T("Limpar os arquivos temporários toda semana e avisar na bandeja"), 20, y, 480, 24,
+                delegate { return Prefs.On("manut_semanal"); }, delegate(bool v) { Prefs.Set("manut_semanal", v); }, false); y += 32;
+            Chk(p, Lang.T("Mostrar a temperatura da placa de vídeo no ícone da bandeja"), 20, y, 480, 24,
+                delegate { return Prefs.On("tray_num"); }, delegate(bool v) { Prefs.Set("tray_num", v); }, false); y += 40;
             Section(p, Lang.T("Painel remoto (celular, tablet ou outra tela)"), ref y);
             y += 30;   // a caixa de selecao fica em y - 30; o QR code vem logo abaixo
             QrBox qr = new QrBox(); qr.Placeholder = Lang.T("O QR code aparece aqui quando o painel estiver ligado."); qr.SetBounds(38, y, 176, 176); p.Controls.Add(qr);

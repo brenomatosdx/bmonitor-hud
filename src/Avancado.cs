@@ -62,7 +62,17 @@ namespace PCMonitor
             r.Status = low ? 1 : 0;
             r.Detail = low ? string.Format(Lang.T("O monitor aceita at\u00E9 {0} Hz nesta resolu\u00E7\u00E3o ({1}x{2}), mas est\u00E1 em {3} Hz. Com {0} Hz o jogo fica bem mais fluido."), max, w, h, cur)
                            : string.Format(Lang.T("{0}x{1} a {2} Hz, o m\u00E1ximo que o monitor aceita."), w, h, cur);
-            if (low) { r.Button = Lang.T("Abrir configura\u00E7\u00F5es de tela"); r.Fix = delegate { try { Process.Start("ms-settings:display-advanced"); } catch { } }; }
+            if (low)
+            {
+                r.Button = string.Format(Lang.T("Usar {0} Hz"), max);
+                r.Fix = delegate
+                {
+                    List<DisplayIssue> l = DisplayCheck.Find();
+                    string e = l.Count > 0 ? DisplayCheck.Fix(l[0]) : Lang.T("Não encontrei uma taxa maior para esta tela.");
+                    MessageBox.Show(e ?? Lang.T("Pronto. A tela já está na taxa máxima."), Lang.T("Taxa de atualização"), MessageBoxButtons.OK, e == null ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                    if (e != null) { try { Process.Start("ms-settings:display-advanced"); } catch { } }
+                };
+            }
             return r;
         }
     }
@@ -106,6 +116,23 @@ namespace PCMonitor
             try { using (ManagementObject o = FirstGpu()) driverShort = o == null ? "" : FriendlyDriver(Convert.ToString(o["Name"]), Convert.ToString(o["DriverVersion"])); }
             catch { driverShort = ""; }
             return driverShort;
+        }
+
+        // idade do driver da placa de video em dias (-1 se nao der para saber)
+        public static int DriverAgeDays(out string ver)
+        {
+            ver = "";
+            try
+            {
+                using (ManagementObject o = FirstGpu())
+                {
+                    if (o == null) return -1;
+                    ver = FriendlyDriver(Convert.ToString(o["Name"]), Convert.ToString(o["DriverVersion"]));
+                    DateTime dt = ManagementDateTimeConverter.ToDateTime(Convert.ToString(o["DriverDate"]));
+                    return (int)(DateTime.Now - dt).TotalDays;
+                }
+            }
+            catch { return -1; }
         }
 
         static HRow DriverRow()
@@ -221,6 +248,9 @@ namespace PCMonitor
             r = DriverRow(); if (r != null) l.Add(r);
             l.AddRange(DiskRows());
             r = BatteryRow(); if (r != null) l.Add(r);
+            r = MouseCheck.Row(); if (r != null) l.Add(r);
+            r = PcieCheck.Row(); if (r != null) l.Add(r);
+            r = FpsCap.Row(); if (r != null) l.Add(r);
             return l;
         }
     }

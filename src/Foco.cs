@@ -110,6 +110,7 @@ namespace PCMonitor
     public static class Boost
     {
         public static event Action<string> Notice;
+        public static bool Quiet;   // perfil aplicado sozinho por jogo: nao entra no registro de otimizacoes
         public static void Say(string m) { Action<string> n = Notice; if (n != null) { try { n(m); } catch { } } }
 
         static bool busy, wasGame, autoStarted; static int idle, tickN, sameN;
@@ -157,7 +158,7 @@ namespace PCMonitor
                 if (p == 0) msg = PerfPlan.SetSaver() ? Lang.T("Perfil Economia: plano de economia de energia ligado, tudo o mais voltou ao normal.") : Lang.T("Este PC não tem plano de economia de energia; o resto voltou ao normal.");
                 else { PerfPlan.SetBalanced(); msg = Lang.T("Perfil Equilibrado: plano de energia equilibrado, tudo o mais voltou ao normal."); }
             }
-            if (Prefs.Get("perfil", "1") != p.ToString()) Changes.Add(p == 2 ? Lang.T("Perfil Máximo") : (p == 0 ? Lang.T("Perfil Economia") : Lang.T("Perfil Equilibrado")));
+            if (!Quiet && Prefs.Get("perfil", "1") != p.ToString()) Changes.Add(p == 2 ? Lang.T("Perfil Máximo") : (p == 0 ? Lang.T("Perfil Economia") : Lang.T("Perfil Equilibrado")), "perfil:" + Prefs.Get("perfil", "1"));
             Prefs.Set("perfil", p.ToString());
             return msg;
         }
@@ -301,7 +302,7 @@ namespace PCMonitor
         {
             Cursor = Cursors.WaitCursor;
             string msg = Boost.FocusActive ? null : Boost.FocusOn(mon);
-            if (msg != null) Changes.Add(Lang.T("Modo Foco ligado"));
+            if (msg != null) Changes.Add(Lang.T("Modo Foco ligado"), "foco");
             if (msg == null) { Boost.FocusOff(); msg = Lang.T("Modo Foco desligado: tudo voltou ao normal."); }
             Cursor = Cursors.Default;
             prof.Text = msg; Refresh_();

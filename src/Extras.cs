@@ -521,7 +521,7 @@ namespace PCMonitor
     // ══════════════════════════════════════════════════════════════════════════
     public class WelcomeForm : Form
     {
-        int page; Panel[] pages = new Panel[3]; Button back, next;
+        int page; Panel[] pages = new Panel[4]; Button back, next; bool scanned;
         RadioButton[] bar = new RadioButton[3], style = new RadioButton[3];
         CheckBox auto, gm; Label step;
         public bool Applied;
@@ -532,7 +532,7 @@ namespace PCMonitor
             Font = new Font(Lang.T("Segoe UI"), 9.5f); ClientSize = new Size(560, 380);
             MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
 
-            for (int i = 0; i < 3; i++) { pages[i] = new Panel(); pages[i].SetBounds(0, 0, 560, 320); Controls.Add(pages[i]); }
+            for (int i = 0; i < 4; i++) { pages[i] = new Panel(); pages[i].SetBounds(0, 0, 560, 320); Controls.Add(pages[i]); }
 
             // 1) o que acompanhar
             Head(pages[0], Lang.T("O que você quer ver na barra compacta?"), Lang.T("A barra fica no topo da tela mostrando o desempenho do PC. Você muda tudo depois nas Configurações."));
@@ -555,9 +555,13 @@ namespace PCMonitor
             pages[2].Controls.Add(pick);
             Label n = new Label(); n.Text = Lang.T("O Modo Gamer automático só funciona para os jogos escolhidos. Se pular, você escolhe depois na aba Gamer."); n.SetBounds(50, 212, 480, 40); n.ForeColor = Theme.Dim; pages[2].Controls.Add(n);
 
+            // 4) o que foi encontrado no PC
+            Head(pages[3], Lang.T("Seu PC"), Lang.T("O programa olhou o seu PC. Se algo estiver limitando o desempenho, dá para corrigir já."));
+            Label found = new Label(); found.Name = "found"; found.Text = Lang.T("Verificando..."); found.ForeColor = Theme.Dim; found.SetBounds(30, 100, 500, 24); pages[3].Controls.Add(found);
+
             step = new Label(); step.SetBounds(20, 340, 200, 22); step.ForeColor = Theme.Dim; Controls.Add(step);
             back = new GamerButton(); back.Text = Lang.T("Voltar"); back.SetBounds(330, 332, 100, 34); back.Click += delegate { Go(page - 1); }; Controls.Add(back);
-            next = new GamerButton(); next.Text = Lang.T("Avançar"); next.SetBounds(440, 332, 110, 34); next.Click += delegate { if (page < 2) Go(page + 1); else { Apply(); Applied = true; DialogResult = DialogResult.OK; Close(); } }; Controls.Add(next);
+            next = new GamerButton(); next.Text = Lang.T("Avançar"); next.SetBounds(440, 332, 110, 34); next.Click += delegate { if (page < 3) Go(page + 1); else { Apply(); Applied = true; DialogResult = DialogResult.OK; Close(); } }; Controls.Add(next);
             Theme.Apply(this);
             Go(0);
         }
@@ -574,10 +578,59 @@ namespace PCMonitor
 
         void Go(int i)
         {
-            page = Math.Max(0, Math.Min(2, i));
-            for (int k = 0; k < 3; k++) pages[k].Visible = k == page;
-            back.Enabled = page > 0; next.Text = page < 2 ? Lang.T("Avançar") : Lang.T("Concluir");
-            step.Text = string.Format(Lang.T("Passo {0} de 3"), page + 1);
+            page = Math.Max(0, Math.Min(3, i));
+            for (int k = 0; k < 4; k++) pages[k].Visible = k == page;
+            back.Enabled = page > 0; next.Text = page < 3 ? Lang.T("Avançar") : Lang.T("Concluir");
+            step.Text = string.Format(Lang.T("Passo {0} de 4"), page + 1);
+            if (page == 3 && !scanned) { scanned = true; ScanPc(); }
+        }
+
+        // Le o hardware e as checagens fora da tela e mostra o resultado
+        void ScanPc()
+        {
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                string cpu = "", gpu = ""; double ram = 0; List<DisplayIssue> hz = new List<DisplayIssue>(); bool slow = false, mouse = false;
+                try { using (System.Management.ManagementObjectSearcher s = new System.Management.ManagementObjectSearcher("SELECT Name FROM Win32_Processor")) foreach (System.Management.ManagementObject o in s.Get()) { cpu = Convert.ToString(o["Name"]).Trim(); break; } } catch { }
+                try { using (System.Management.ManagementObjectSearcher s = new System.Management.ManagementObjectSearcher("SELECT Name FROM Win32_VideoController")) foreach (System.Management.ManagementObject o in s.Get()) { string n = Convert.ToString(o["Name"]); if (n.IndexOf("Basic", StringComparison.OrdinalIgnoreCase) < 0) { if (gpu.Length == 0 || n.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) >= 0 || (n.IndexOf("Radeon", StringComparison.OrdinalIgnoreCase) >= 0 && gpu.IndexOf("NVIDIA", StringComparison.OrdinalIgnoreCase) < 0)) gpu = n; } } } catch { }
+                try { using (System.Management.ManagementObjectSearcher s = new System.Management.ManagementObjectSearcher("SELECT TotalPhysicalMemory FROM Win32_ComputerSystem")) foreach (System.Management.ManagementObject o in s.Get()) ram = Convert.ToDouble(o["TotalPhysicalMemory"]) / 1073741824.0; } catch { }
+                try { hz = DisplayCheck.Find(); slow = RamCheck.Slow; mouse = MouseCheck.On; } catch { }
+                try { BeginInvoke(new MethodInvoker(delegate { if (!IsDisposed) ShowScan(cpu, gpu, ram, hz, slow, mouse); })); } catch { }
+            });
+        }
+
+        void ShowScan(string cpu, string gpu, double ram, List<DisplayIssue> hz, bool slow, bool mouse)
+        {
+            Panel p = pages[3];
+            Control[] arr = new Control[p.Controls.Count]; p.Controls.CopyTo(arr, 0);
+            foreach (Control c in arr) if (c.Name == "found") { p.Controls.Remove(c); c.Dispose(); }
+            Label hw = new Label(); hw.Text = cpu + Environment.NewLine + gpu + Environment.NewLine + ram.ToString("0") + " GB RAM"; hw.ForeColor = Theme.Text; hw.SetBounds(30, 98, 500, 60); p.Controls.Add(hw);
+            int y = 166, n = 0;
+            foreach (DisplayIssue d in hz)
+            {
+                DisplayIssue cur = d; Button b = null;
+                b = ScanRow(p, ref y, string.Format(Lang.T("{0} abaixo da taxa máxima"), cur.Label), string.Format(Lang.T("Está em {0} Hz e aceita {1} Hz."), cur.CurHz, cur.MaxHz), string.Format(Lang.T("Usar {0} Hz"), cur.MaxHz),
+                    delegate { string e = DisplayCheck.Fix(cur); if (e != null) MessageBox.Show(this, e, Lang.T("Taxa de atualização"), MessageBoxButtons.OK, MessageBoxIcon.Warning); else { b.Enabled = false; b.Text = Lang.T("Feito"); } });
+                n++;
+            }
+            if (slow) { ScanRow(p, ref y, Lang.T("Memória abaixo da velocidade de fábrica"), Lang.T("Ative o XMP/EXPO na BIOS."), null, null); n++; }
+            if (mouse)
+            {
+                Button b = null;
+                b = ScanRow(p, ref y, Lang.T("Precisão do ponteiro do mouse ligada"), Lang.T("Atrapalha a mira em jogos."), Lang.T("Desligar"),
+                    delegate { string e = MouseCheck.Disable(); if (e != null) MessageBox.Show(this, e, Lang.T("Mouse"), MessageBoxButtons.OK, MessageBoxIcon.Warning); else { b.Enabled = false; b.Text = Lang.T("Feito"); } });
+                n++;
+            }
+            if (n == 0) ScanRow(p, ref y, Lang.T("Tudo certo"), Lang.T("Tela, memória e mouse já estão bem configurados."), null, null);
+        }
+
+        static Button ScanRow(Panel p, ref int y, string title, string detail, string btn, Action act)
+        {
+            Label t = new Label(); t.Text = title; t.Font = Fonts.SansSemi(9.5f); t.SetBounds(30, y, 360, 20); p.Controls.Add(t);
+            Label d = new Label(); d.Text = detail; d.ForeColor = Theme.Dim; d.SetBounds(30, y + 20, 360, 20); p.Controls.Add(d);
+            Button b = null;
+            if (act != null) { b = new GamerButton(); b.Text = btn; b.SetBounds(400, y + 6, 130, 30); b.Click += delegate { act(); }; p.Controls.Add(b); }
+            y += 46; return b;
         }
 
         // Traduz as escolhas em configuracoes

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Management;
 using System.Runtime.InteropServices;
+using System.Windows.Forms;
 
 namespace PCMonitor
 {
@@ -78,20 +79,27 @@ namespace PCMonitor
             return r;
         }
 
-        // Muda a tela para a maior taxa; devolve null se deu certo, ou o motivo
-        public static string Fix(DisplayIssue x)
+        // Muda a taxa de atualizacao de uma tela; devolve null se deu certo, ou o motivo
+        public static string SetHz(string device, int hz)
         {
             try
             {
                 DEVMODE d = New();
-                if (!EnumDisplaySettings(x.Device, ENUM_CURRENT, ref d)) return Lang.T("Não foi possível ler a tela.");
-                d.dmDisplayFrequency = x.MaxHz; d.dmFields = DM_DISPLAYFREQUENCY;
-                int rc = ChangeDisplaySettingsEx(x.Device, ref d, IntPtr.Zero, CDS_UPDATEREGISTRY, IntPtr.Zero);
+                if (!EnumDisplaySettings(device, ENUM_CURRENT, ref d)) return Lang.T("Não foi possível ler a tela.");
+                d.dmDisplayFrequency = hz; d.dmFields = DM_DISPLAYFREQUENCY;
+                int rc = ChangeDisplaySettingsEx(device, ref d, IntPtr.Zero, CDS_UPDATEREGISTRY, IntPtr.Zero);
                 if (rc != 0) return Lang.T("O Windows recusou a mudança (código ") + rc + ").";
-                Changes.Add(string.Format(Lang.T("{0} passou de {1} Hz para {2} Hz"), x.Label, x.CurHz, x.MaxHz));
                 return null;
             }
             catch (Exception ex) { return ex.Message; }
+        }
+
+        // Muda a tela para a maior taxa; devolve null se deu certo, ou o motivo
+        public static string Fix(DisplayIssue x)
+        {
+            string e = SetHz(x.Device, x.MaxHz);
+            if (e == null) Changes.Add(string.Format(Lang.T("{0} passou de {1} Hz para {2} Hz"), x.Label, x.CurHz, x.MaxHz), "hz:" + x.Device + ":" + x.CurHz);
+            return e;
         }
 
         public static string Describe(DisplayIssue x)
@@ -132,6 +140,121 @@ namespace PCMonitor
             if (Slow) return string.Format(Lang.T("A memória roda a {0} MT/s, mas aceita {1} MT/s. Ative o perfil XMP (Intel) ou EXPO/DOCP (AMD) na BIOS: costuma dar mais FPS em jogos que pesam na CPU."), Configured, Rated);
             if (Configured > 0) return string.Format(Lang.T("A memória roda a {0} MT/s, a velocidade de fábrica."), Configured);
             return Lang.T("Não foi possível ler a velocidade da memória.");
+        }
+    }
+
+    // Precisao do ponteiro do Windows ("aceleracao do mouse"): atrapalha a mira em jogos
+    public static class MouseCheck
+    {
+        [DllImport("user32.dll", SetLastError = true)] static extern bool SystemParametersInfo(int action, int p1, int[] p2, int flags);
+        const int SPI_GETMOUSE = 0x0003, SPI_SETMOUSE = 0x0004, SPIF_UPDATE = 0x01 | 0x02;
+
+        public static bool Read(out int t1, out int t2, out int accel)
+        {
+            t1 = t2 = accel = 0; int[] m = new int[3];
+            try { if (!SystemParametersInfo(SPI_GETMOUSE, 0, m, 0)) return false; t1 = m[0]; t2 = m[1]; accel = m[2]; return true; } catch { return false; }
+        }
+        public static bool On { get { int a, b, c; return Read(out a, out b, out c) && c != 0; } }
+
+        static string Apply(int t1, int t2, int accel)
+        {
+            try { return SystemParametersInfo(SPI_SETMOUSE, 0, new int[] { t1, t2, accel }, SPIF_UPDATE) ? null : Lang.T("O Windows recusou a mudança."); }
+            catch (Exception ex) { return ex.Message; }
+        }
+
+        // desliga a precisao do ponteiro; devolve null se deu certo
+        public static string Disable()
+        {
+            int a, b, c; if (!Read(out a, out b, out c)) return Lang.T("Não foi possível ler o mouse.");
+            string e = Apply(0, 0, 0);
+            if (e == null) Changes.Add(Lang.T("Precisão do ponteiro do mouse desligada"), "mouse:" + a + ":" + b + ":" + c);
+            return e;
+        }
+        public static string Restore(string key)
+        {
+            string[] f = key.Split(':'); int a, b, c;
+            if (f.Length < 4 || !int.TryParse(f[1], out a) || !int.TryParse(f[2], out b) || !int.TryParse(f[3], out c)) return Lang.T("Sem dados para desfazer.");
+            return Apply(a, b, c);
+        }
+
+        public static HRow Row()
+        {
+            int a, b, c; if (!Read(out a, out b, out c)) return null;
+            HRow r = new HRow(); bool on = c != 0;
+            r.Title = on ? Lang.T("Precisão do ponteiro do mouse: ligada") : Lang.T("Precisão do ponteiro do mouse: desligada");
+            r.Status = on ? 1 : 0;
+            r.Detail = on ? Lang.T("Esse recurso do Windows muda a distância que o cursor anda conforme a velocidade da mão, e atrapalha a mira em jogos. Desligar deixa o movimento 1 para 1.") : Lang.T("O movimento do mouse é 1 para 1, o ideal para jogos.");
+            if (on) { r.Button = Lang.T("Desligar"); r.Fix = delegate { string e = Disable(); MessageBox.Show(e ?? Lang.T("Pronto. A precisão do ponteiro foi desligada."), Lang.T("Mouse"), MessageBoxButtons.OK, e == null ? MessageBoxIcon.Information : MessageBoxIcon.Warning); }; }
+            return r;
+        }
+    }
+
+    // Largura do encaixe PCIe da placa de video (x16 esperado numa placa grande)
+    public static class PcieCheck
+    {
+        public static HRow Row()
+        {
+            try
+            {
+                System.Diagnostics.ProcessStartInfo si = new System.Diagnostics.ProcessStartInfo("nvidia-smi", "--query-gpu=name,pcie.link.width.current,pcie.link.width.max,pcie.link.gen.max --format=csv,noheader,nounits");
+                si.CreateNoWindow = true; si.UseShellExecute = false; si.RedirectStandardOutput = true;
+                string o; using (System.Diagnostics.Process p = System.Diagnostics.Process.Start(si)) { o = p.StandardOutput.ReadToEnd(); if (!p.WaitForExit(6000)) { try { p.Kill(); } catch { } return null; } }
+                string[] f = o.Trim().Split('\n')[0].Split(','); if (f.Length < 4) return null;
+                int cur, max; if (!int.TryParse(f[1].Trim(), out cur) || !int.TryParse(f[2].Trim(), out max) || cur <= 0 || max <= 0) return null;
+                HRow r = new HRow(); r.Title = string.Format(Lang.T("Encaixe PCIe da placa de vídeo: x{0}"), cur);
+                bool low = cur < max;
+                r.Status = low ? 1 : 0;
+                r.Detail = low ? string.Format(Lang.T("A placa aceita x{0}, mas está em x{1}. Isso costuma ser a placa mal encaixada, no slot errado da placa-mãe ou dividindo linhas com um SSD. Desligue o PC, reencaixe a placa e confira o manual da placa-mãe."), max, cur)
+                               : string.Format(Lang.T("A placa roda na largura máxima (x{0})."), cur);
+                return r;
+            }
+            catch { return null; }
+        }
+    }
+
+    // Limite de FPS sugerido para o monitor
+    public static class FpsCap
+    {
+        public static HRow Row()
+        {
+            int cur, max, w, h; if (!DisplayInfo.Read(out cur, out max, out w, out h) || cur < 30) return null;
+            HRow r = new HRow(); r.Status = 2;
+            r.Title = string.Format(Lang.T("Limite de FPS sugerido: {0}"), cur - 3);
+            r.Detail = string.Format(Lang.T("Com G-Sync ou FreeSync, limitar o jogo a {0} FPS (3 abaixo dos {1} Hz do monitor) evita o travamento do V-Sync e reduz o atraso. Sem eles, use {1} FPS."), cur - 3, cur);
+            return r;
+        }
+    }
+
+    // Conselho de upgrade: o que mais limitou as partidas gravadas
+    public static class UpgradeAdvisor
+    {
+        public static string Advise(List<SessionInfo> all, out int games)
+        {
+            games = 0; int n = 0; double[] pct = new double[7]; HashSet<string> names = new HashSet<string>();
+            foreach (SessionInfo s in all)
+            {
+                if (s.Seconds < 180) continue;
+                n++; for (int i = 0; i < 7; i++) pct[i] += s.Pct[i] * s.Seconds / 60.0;
+                if (!string.IsNullOrEmpty(s.Name)) names.Add(s.Name.ToLowerInvariant());
+            }
+            games = names.Count;
+            if (n < 3) return null;
+            double tot = 0; for (int i = 1; i < 7; i++) tot += pct[i];
+            int best = 0; double bv = 0; for (int i = 1; i < 7; i++) if (pct[i] > bv) { bv = pct[i]; best = i; }
+            double all0 = 0; for (int i = 0; i < 7; i++) all0 += pct[i];
+            if (all0 <= 0 || best == 0 || bv * 100 / all0 < 25) return Lang.T("As partidas gravadas ficaram equilibradas: nenhuma peça limitou o desempenho por muito tempo. Um upgrade agora daria pouco ganho.");
+            string who = LimitText.Long((Limit)best); int share = (int)Math.Round(bv * 100 / all0);
+            string tip;
+            switch ((Limit)best)
+            {
+                case Limit.Gpu: tip = Lang.T("Trocar a placa de vídeo rende mais que trocar o processador."); break;
+                case Limit.Cpu: tip = Lang.T("Um processador melhor rende mais que uma placa nova."); break;
+                case Limit.Ram: tip = Lang.T("Mais memória RAM (ou ativar o XMP/EXPO) é o upgrade mais barato."); break;
+                case Limit.Vram: tip = Lang.T("Uma placa com mais memória de vídeo resolve; antes disso, baixe a qualidade das texturas."); break;
+                case Limit.Temp: tip = Lang.T("Antes de trocar peças, melhore a refrigeração e a limpeza do PC."); break;
+                default: tip = Lang.T("Antes de comprar peças, aumente ou tire o limite de FPS."); break;
+            }
+            return string.Format(Lang.T("Em {0} partidas, {1} limitou o desempenho em {2}% do tempo. {3}"), n, who, share, tip);
         }
     }
 }

@@ -9,14 +9,19 @@ using System.Windows.Forms;
 namespace PCMonitor
 {
     // Registro das otimizacoes feitas pelo programa, para comparar as partidas antes e depois
-    public class ChangeItem { public DateTime When; public string Desc = ""; }
+    public class ChangeItem { public DateTime When; public string Desc = "", Undo = ""; public bool Undone; }
 
     public static class Changes
     {
         static string F() { return AppData.Combine("alteracoes.txt"); }
         static readonly object L = new object();
 
-        public static void Add(string desc)
+        public static Func<Sampler> GetMon;   // sensores, para desfazer o perfil Maximo
+
+        public static void Add(string desc) { Add(desc, ""); }
+
+        // undo: como desfazer ("foco", "perfil:1", "net", "dns", "power:on", "gpu:1", "hz:tela:60"...); vazio = so informativo
+        public static void Add(string desc, string undo)
         {
             if (string.IsNullOrEmpty(desc)) return;
             lock (L)
@@ -24,10 +29,70 @@ namespace PCMonitor
                 try
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(F()));
-                    File.AppendAllText(F(), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "|" + desc.Replace("\r", " ").Replace("\n", " ") + "\r\n", Encoding.UTF8);
+                    File.AppendAllText(F(), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "|" + desc.Replace("\r", " ").Replace("\n", " ").Replace("|", "/") + "|" + (undo ?? "") + "|0\r\n", Encoding.UTF8);
                 }
                 catch { }
             }
+        }
+
+        static void Rewrite(List<ChangeItem> l)
+        {
+            lock (L)
+            {
+                try
+                {
+                    StringBuilder sb = new StringBuilder();
+                    List<ChangeItem> o = new List<ChangeItem>(l); o.Reverse();
+                    foreach (ChangeItem c in o) sb.Append(c.When.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "|" + c.Desc + "|" + c.Undo + "|" + (c.Undone ? "1" : "0") + "\r\n");
+                    File.WriteAllText(F(), sb.ToString(), Encoding.UTF8);
+                }
+                catch { }
+            }
+        }
+
+        // Desfaz uma alteracao. Devolve o texto para mostrar; done = true se a alteracao deve aparecer como desfeita.
+        public static string Undo(ChangeItem c, out bool done)
+        {
+            done = true; string k = c.Undo ?? ""; string e = null;
+            try
+            {
+                if (k == "foco") { Boost.Quiet = true; try { Boost.FocusOff(); } finally { Boost.Quiet = false; } }
+                else if (k.StartsWith("perfil:")) { int p; int.TryParse(k.Substring(7), out p); Boost.Quiet = true; try { Boost.SetProfile(p, GetMon != null ? GetMon() : null); } finally { Boost.Quiet = false; } }
+                else if (k == "net") e = NetBoost.Off();
+                else if (k == "dns") e = NetTools.Restore();
+                else if (k == "power:on") e = PerfPlan.TurnOff();
+                else if (k == "power:off") e = PerfPlan.TurnOn();
+                else if (k.StartsWith("gpu:")) { bool was = k.EndsWith("1"); if (!GpuScheduling.Set(!was)) e = Lang.T("Não foi possível mudar essa configuração."); else return Lang.T("Desfeito. A mudança só vale depois de reiniciar o PC."); }
+                else if (k.StartsWith("hz:")) { string[] f = k.Split(new char[] { ':' }, 3); int hz; if (f.Length < 3 || !int.TryParse(f[2], out hz)) e = Lang.T("Sem dados para desfazer."); else e = DisplayCheck.SetHz(f[1], hz); }
+                else if (k.StartsWith("mouse:")) e = MouseCheck.Restore(k);
+                else if (k == "svc") { new TuneServicesForm().Show(); done = false; return Lang.T("Abri a janela de serviços: restaure os que quiser lá."); }
+                else if (k == "qf") { new QuickFixForm().Show(); done = false; return Lang.T("Abri as correções rápidas: use o botão Desfazer do item."); }
+                else { done = false; return Lang.T("Esta alteração não tem como ser desfeita pelo programa."); }
+            }
+            catch (Exception ex) { e = ex.Message; }
+            if (e != null) { done = false; return e; }
+            List<ChangeItem> all = Load();
+            foreach (ChangeItem x in all) if (x.When == c.When && x.Desc == c.Desc) x.Undone = true;
+            Rewrite(all);
+            return Lang.T("Desfeito.");
+        }
+
+        // Ponto de restauracao do Windows (o Windows so aceita um a cada 24 horas)
+        public static string RestorePoint()
+        {
+            try
+            {
+                System.Diagnostics.ProcessStartInfo si = new System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -Command \"Checkpoint-Computer -Description 'BMonitor HUD' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop\"");
+                si.CreateNoWindow = true; si.UseShellExecute = false; si.RedirectStandardError = true; si.RedirectStandardOutput = true;
+                using (System.Diagnostics.Process p = System.Diagnostics.Process.Start(si))
+                {
+                    string err = p.StandardError.ReadToEnd(); p.StandardOutput.ReadToEnd();
+                    if (!p.WaitForExit(120000)) return Lang.T("O Windows demorou demais para criar o ponto de restauração.");
+                    if (p.ExitCode != 0) return Lang.T("Não foi possível criar o ponto de restauração. Confira se a Proteção do Sistema está ligada para o disco C: (e lembre que o Windows só aceita um por dia).");
+                }
+                return null;
+            }
+            catch (Exception ex) { return ex.Message; }
         }
 
         // mais recentes primeiro
@@ -44,7 +109,9 @@ namespace PCMonitor
                             int i = line.IndexOf('|'); if (i < 19) continue;
                             ChangeItem c = new ChangeItem();
                             if (!DateTime.TryParseExact(line.Substring(0, i), "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out c.When)) continue;
-                            c.Desc = line.Substring(i + 1); l.Add(c);
+                            string[] f = line.Substring(i + 1).Split('|');
+                            c.Desc = f[0]; if (f.Length > 1) c.Undo = f[1]; if (f.Length > 2) c.Undone = f[2] == "1";
+                            l.Add(c);
                         }
                 }
                 catch { }
@@ -179,11 +246,45 @@ namespace PCMonitor
             lc.Columns.Add(Lang.T("Quando"), 130); lc.Columns.Add(Lang.T("O que mudou"), 540);
             lc.SetBounds(10, 332, 680, 138); Controls.Add(lc);
 
+            Button undo = new GamerButton(); undo.Text = Lang.T("Desfazer a selecionada"); undo.SetBounds(10, 480, 190, 30);
+            undo.Click += delegate { UndoSel(); };
+            Button rp = new GamerButton(); rp.Text = Lang.T("Criar ponto de restauração"); rp.SetBounds(210, 480, 220, 30);
+            rp.Click += delegate { MakeRestore(rp); };
+            Button exp = new GamerButton(); exp.Text = Lang.T("Exportar imagem"); exp.SetBounds(440, 480, 140, 30);
+            exp.Click += delegate
+            {
+                Bitmap b = ShareCards.GainsCard();
+                if (b == null) { MessageBox.Show(this, Lang.T("Ainda não há comparação para exportar."), Lang.T("Antes e depois"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+                ShareCards.Share(this, b, "antes-e-depois");
+            };
+            Controls.Add(undo); Controls.Add(rp); Controls.Add(exp);
             Button close = new GamerButton(); close.Text = Lang.T("Fechar"); close.SetBounds(590, 480, 100, 30);
             close.Click += delegate { Close(); };
             Controls.Add(close);
             Theme.Apply(this);
             Fill();
+        }
+
+        void UndoSel()
+        {
+            if (lc.SelectedItems.Count == 0) { MessageBox.Show(this, Lang.T("Escolha uma alteração na lista."), Lang.T("Antes e depois"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            ChangeItem c = lc.SelectedItems[0].Tag as ChangeItem; if (c == null) return;
+            if (c.Undone) { MessageBox.Show(this, Lang.T("Esta alteração já foi desfeita."), Lang.T("Antes e depois"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            if (MessageBox.Show(this, Lang.T("Desfazer esta alteração?") + Environment.NewLine + Environment.NewLine + c.Desc, Lang.T("Antes e depois"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            Cursor = Cursors.WaitCursor; bool done; string msg = Changes.Undo(c, out done); Cursor = Cursors.Default;
+            MessageBox.Show(this, msg, Lang.T("Antes e depois"), MessageBoxButtons.OK, done ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+            lc.Items.Clear(); lv.Items.Clear(); Fill();
+        }
+
+        void MakeRestore(Button b)
+        {
+            if (MessageBox.Show(this, Lang.T("Criar um ponto de restauração do Windows agora? Pode levar alguns segundos. O Windows só aceita um por dia."), Lang.T("Ponto de restauração"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            b.Enabled = false; string old = b.Text; b.Text = Lang.T("Criando...");
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                string e = Changes.RestorePoint();
+                try { BeginInvoke(new MethodInvoker(delegate { b.Enabled = true; b.Text = old; MessageBox.Show(this, e ?? Lang.T("Ponto de restauração criado."), Lang.T("Ponto de restauração"), MessageBoxButtons.OK, e == null ? MessageBoxIcon.Information : MessageBoxIcon.Warning); })); } catch { }
+            });
         }
 
         static string Arrow(int b, int a, string unit) { return b + " → " + a + unit; }
@@ -204,7 +305,9 @@ namespace PCMonitor
             foreach (ChangeItem c in ch)
             {
                 ListViewItem li = new ListViewItem(c.When.ToString("g", CultureInfo.CurrentCulture));
-                li.SubItems.Add(c.Desc); lc.Items.Add(li);
+                li.SubItems.Add(c.Desc + (c.Undone ? Lang.T(" (desfeito)") : (c.Undo.Length == 0 ? "" : ""))); li.Tag = c;
+                if (c.Undone) li.ForeColor = Theme.Muted;
+                lc.Items.Add(li);
             }
             if (ch.Count == 0) note.Text = Lang.T("Nenhuma otimização registrada ainda. Elas aparecem aqui quando você usa o Modo Foco, os perfis, o DNS, o Wi-Fi e as correções.");
             else if (l.Count == 0) note.Text = Lang.T("Ainda não há partidas antes e depois da mesma otimização para comparar.");

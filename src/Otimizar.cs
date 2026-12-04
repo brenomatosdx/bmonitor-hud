@@ -398,7 +398,7 @@ namespace PCMonitor
             }
             FlushDns();
             Log.Write("DNS trocado para " + c.Name + " (" + c.Ip1 + ")");
-            if (bad < act.Count) Changes.Add(Lang.T("DNS trocado para ") + c.Name);
+            if (bad < act.Count) Changes.Add(Lang.T("DNS trocado para ") + c.Name, "dns");
             return bad == act.Count ? Lang.T("O Windows n\u00E3o aceitou trocar o DNS.") : null;
         }
 

@@ -44,8 +44,9 @@ namespace PCMonitor
         public int BarMask = -1;        // itens da barra compacta neste jogo (-1 = usa a barra normal)
         public bool GmAuto = true;      // liga o Modo Gamer sozinho neste jogo (so vale se o Modo Gamer automatico estiver ligado)
         public bool Alerts = true;      // alertas durante o jogo
+        public int Perf = -1;           // perfil de desempenho enquanto o jogo roda: -1 nao mudar, 0 Economia, 1 Equilibrado, 2 Maximo
 
-        public string Serialize() { return Name + "|" + BarMask + "|" + (GmAuto ? 1 : 0) + "|" + (Alerts ? 1 : 0); }
+        public string Serialize() { return Name + "|" + BarMask + "|" + (GmAuto ? 1 : 0) + "|" + (Alerts ? 1 : 0) + "|" + Perf; }
         public static GameProfile Parse(string v)
         {
             string[] f = v.Split('|');
@@ -54,6 +55,7 @@ namespace PCMonitor
             p.Name = f[0].Trim().ToLowerInvariant();
             int b; if (int.TryParse(f[1], out b)) p.BarMask = b < 0 ? -1 : (b & 2047);
             p.GmAuto = f[2] == "1"; p.Alerts = f[3] == "1";
+            int pf; if (f.Length >= 5 && int.TryParse(f[4], out pf) && pf >= -1 && pf <= 2) p.Perf = pf;
             return p;
         }
     }
@@ -101,7 +103,7 @@ namespace PCMonitor
         public static event Action<int, string> Alert;      // (tipo, texto) alerta durante o jogo
         public static volatile GameProfile Profile;         // perfil do jogo em foco (null = sem perfil)
         static int stN, worstMs;
-        static int cTemp, cMem, cPing, cFps;
+        static int cTemp, cMem, cPing, cFps, cLoss;
         static readonly Queue<int> fpsHist = new Queue<int>(), stHist = new Queue<int>();
         static readonly DateTime[] lastAlert = new DateTime[6];
         static int cBat;
@@ -125,12 +127,19 @@ namespace PCMonitor
             cBat = HwChecks.OnBattery ? cBat + 1 : 0;
             if (cBat == 10) Raise(5, Lang.T("Notebook na bateria: o desempenho cai fora do carregador. Ligue o carregador."));
             cTemp = (m.CpuTemp >= 95 || m.GpuTemp >= 88 || m.GpuThermalLimit) ? cTemp + 1 : 0;
-            if (cTemp == 5) Raise(0, string.Format(Lang.T("Temperatura alta ({0} °C). Verifique a ventilação do PC."), hot));
+            if (cTemp == 5)
+            {
+                if (m.GpuThermalLimit) Raise(0, Lang.T("A placa de vídeo está reduzindo o clock por calor, e o FPS cai sem aviso. Limpe a poeira, melhore a ventilação ou use uma curva de ventoinha mais forte."));
+                else if (m.CpuTemp >= 95) Raise(0, string.Format(Lang.T("O processador está a {0} °C, perto do limite, e deve reduzir o clock. Confira o cooler, a pasta térmica e a ventilação do gabinete."), m.CpuTemp));
+                else Raise(0, string.Format(Lang.T("Temperatura alta ({0} °C). Verifique a ventilação do PC."), hot));
+            }
             bool vr = m.GpuMemTotalMB >= 1024 && m.GpuMemUsedMB >= 0 && m.GpuMemUsedMB * 100.0 / m.GpuMemTotalMB >= 95;
             cMem = (vr || m.RamPercent >= 93) ? cMem + 1 : 0;
             if (cMem == 10) Raise(1, vr ? Lang.T("Memória de vídeo cheia. Baixe a qualidade das texturas.") : Lang.T("Memória RAM quase cheia. Feche outros programas."));
             cPing = m.PingMs >= 150 ? cPing + 1 : 0;
             if (cPing == 8) Raise(2, string.Format(Lang.T("Ping alto: {0} ms. A conexão pode estar instável."), m.PingMs));
+            cLoss = (m.PingMs >= 0 && (m.PingLoss >= 10 || m.PingJitter >= 60)) ? cLoss + 1 : 0;
+            if (cLoss == 6) Raise(2, m.PingLoss >= 10 ? string.Format(Lang.T("Perda de pacotes de {0}%. No Wi-Fi, chegue mais perto do roteador ou use cabo; abra Wi-Fi e internet para testar."), m.PingLoss) : string.Format(Lang.T("A conexão está oscilando (jitter de {0} ms). Isso causa rubber-banding; cabo de rede costuma resolver."), m.PingJitter));
             fpsHist.Enqueue(m.Fps); if (fpsHist.Count > 40) fpsHist.Dequeue();
             if (fpsHist.Count >= 30)
             {
@@ -1070,19 +1079,19 @@ namespace PCMonitor
     {
         static readonly string[] BarNames = { "FPS", Lang.T("GPU uso"), Lang.T("GPU temperatura"), Lang.T("GPU consumo (W)"), Lang.T("CPU uso"), Lang.T("CPU temperatura"), "RAM", Lang.T("Rede"), Lang.T("CPU consumo (W)"), "Ping", Lang.T("Gargalo (LIMITE)") };
         static readonly int[] BarBits = { 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024 };
-        ListBox games; CheckBox own, gm, alerts; CheckBox[] bars = new CheckBox[11]; Label hint;
+        Segmented perf; ListBox games; CheckBox own, gm, alerts; CheckBox[] bars = new CheckBox[11]; Label hint;
 
         public ProfilesForm()
         {
             Text = Lang.T("Perfis por jogo");
             StartPosition = FormStartPosition.CenterScreen; ShowInTaskbar = true;
-            Font = new Font(Lang.T("Segoe UI"), 9); ClientSize = new Size(640, 420);
+            Font = new Font(Lang.T("Segoe UI"), 9); ClientSize = new Size(640, 470);
             MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
 
             Label top = new Label(); top.Text = Lang.T("Escolha um jogo e defina o que muda enquanto ele estiver aberto. Ao sair do jogo, tudo volta ao normal. Jogos aparecem aqui se estiverem na sua lista (aba Gamer) ou já tiverem partidas gravadas.");
             top.SetBounds(10, 8, 620, 36); Controls.Add(top);
 
-            games = new ListBox(); games.SetBounds(10, 50, 190, 310); games.SelectedIndexChanged += delegate { LoadSel(); }; Controls.Add(games);
+            games = new ListBox(); games.SetBounds(10, 50, 190, 360); games.SelectedIndexChanged += delegate { LoadSel(); }; Controls.Add(games);
 
             own = new CheckBox(); own.Text = Lang.T("Usar uma barra compacta própria neste jogo"); own.SetBounds(215, 50, 400, 22);
             own.CheckedChanged += delegate { foreach (CheckBox c in bars) c.Enabled = own.Checked; };
@@ -1094,11 +1103,13 @@ namespace PCMonitor
             }
             gm = new CheckBox(); gm.Text = Lang.T("Ligar o Modo Gamer sozinho neste jogo"); gm.SetBounds(215, 215, 410, 22); Controls.Add(gm);
             alerts = new CheckBox(); alerts.Text = Lang.T("Mostrar alertas durante este jogo"); alerts.SetBounds(215, 240, 400, 22); Controls.Add(alerts);
-            hint = new Label(); hint.SetBounds(215, 270, 410, 60); hint.Text = ""; Controls.Add(hint);
+            Label pl = new Label(); pl.Text = Lang.T("Perfil de desempenho enquanto este jogo estiver aberto"); pl.SetBounds(215, 272, 410, 20); Controls.Add(pl);
+            perf = new Segmented(); perf.Items = new string[] { Lang.T("Não mudar"), Lang.T("Economia"), Lang.T("Equilibrado"), Lang.T("Máximo") }; perf.Selected = 0; perf.SetBounds(215, 296, 410, 32); Controls.Add(perf);
+            hint = new Label(); hint.SetBounds(215, 336, 410, 44); hint.Text = ""; Controls.Add(hint);
 
-            Button save = new GamerButton(); save.Text = Lang.T("Salvar perfil"); save.SetBounds(215, 340, 130, 32); save.Click += delegate { SaveSel(); }; Controls.Add(save);
-            Button del = new GamerButton(); del.Text = Lang.T("Remover perfil"); del.SetBounds(355, 340, 130, 32); del.Click += delegate { DelSel(); }; Controls.Add(del);
-            Button close = new GamerButton(); close.Text = Lang.T("Fechar"); close.SetBounds(530, 378, 100, 32); close.Click += delegate { Close(); }; Controls.Add(close);
+            Button save = new GamerButton(); save.Text = Lang.T("Salvar perfil"); save.SetBounds(215, 390, 130, 32); save.Click += delegate { SaveSel(); }; Controls.Add(save);
+            Button del = new GamerButton(); del.Text = Lang.T("Remover perfil"); del.SetBounds(355, 390, 130, 32); del.Click += delegate { DelSel(); }; Controls.Add(del);
+            Button close = new GamerButton(); close.Text = Lang.T("Fechar"); close.SetBounds(530, 428, 100, 32); close.Click += delegate { Close(); }; Controls.Add(close);
             Theme.Apply(this);
             Fill();
         }
@@ -1123,7 +1134,7 @@ namespace PCMonitor
             own.Checked = p != null && p.BarMask >= 0;
             int mask = (p != null && p.BarMask >= 0) ? p.BarMask : AppSettings.BarMask;
             for (int i = 0; i < 11; i++) { bars[i].Checked = (mask & BarBits[i]) != 0; bars[i].Enabled = own.Checked; }
-            gm.Checked = p == null || p.GmAuto; alerts.Checked = p == null || p.Alerts;
+            gm.Checked = p == null || p.GmAuto; alerts.Checked = p == null || p.Alerts; perf.Selected = p == null ? 0 : p.Perf + 1; perf.Invalidate();
             hint.Text = p == null ? Lang.T("Este jogo ainda não tem perfil: usa as configurações normais.") : Lang.T("Perfil salvo: vale só enquanto este jogo estiver em foco.");
         }
 
@@ -1133,7 +1144,7 @@ namespace PCMonitor
             GameProfile p = AppSettings.FindProfile(n);
             if (p == null) { p = new GameProfile(); p.Name = n; AppSettings.Profiles.Add(p); }
             int mask = 0; for (int i = 0; i < 11; i++) if (bars[i].Checked) mask |= BarBits[i];
-            p.BarMask = own.Checked ? mask : -1; p.GmAuto = gm.Checked; p.Alerts = alerts.Checked;
+            p.BarMask = own.Checked ? mask : -1; p.GmAuto = gm.Checked; p.Alerts = alerts.Checked; p.Perf = Math.Max(0, perf.Selected) - 1;
             AppSettings.Save(); hint.Text = Lang.T("Perfil salvo.");
         }
 
@@ -1280,7 +1291,7 @@ namespace PCMonitor
                     Cursor = Cursors.WaitCursor;
                     string err = perfOn ? PerfPlan.TurnOff() : PerfPlan.TurnOn();
                     Cursor = Cursors.Default;
-                    if (err == null) Changes.Add(perfOn ? Lang.T("Plano de energia normal") : Lang.T("Plano de energia de alto desempenho"));
+                    if (err == null) Changes.Add(perfOn ? Lang.T("Plano de energia normal") : Lang.T("Plano de energia de alto desempenho"), perfOn ? "power:off" : "power:on");
                     if (err != null) MessageBox.Show(this, err, Lang.T("Plano de energia"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     Build();
                 });
@@ -1295,7 +1306,7 @@ namespace PCMonitor
                 {
                     bool want = hs != 2;
                     if (!GpuScheduling.Set(want)) { MessageBox.Show(this, Lang.T("N\u00E3o foi poss\u00EDvel mudar essa configura\u00E7\u00E3o."), Lang.T("Agendamento de GPU"), MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
-                    Changes.Add(want ? Lang.T("Agendamento de GPU ligado") : Lang.T("Agendamento de GPU desligado"));
+                    Changes.Add(want ? Lang.T("Agendamento de GPU ligado") : Lang.T("Agendamento de GPU desligado"), want ? "gpu:1" : "gpu:0");
                     Build();
                     if (MessageBox.Show(this, Lang.T("Pronto. A mudan\u00E7a s\u00F3 vale depois de reiniciar o PC.\n\nReiniciar agora? Salve o que estiver aberto antes."), Lang.T("Agendamento de GPU"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                     { try { Process.Start("shutdown.exe", "/r /t 15"); } catch { } }
@@ -1348,20 +1359,6 @@ namespace PCMonitor
             double ramGb = 0; try { using (System.Management.ManagementObjectSearcher s = new System.Management.ManagementObjectSearcher("SELECT TotalPhysicalMemory FROM Win32_ComputerSystem")) foreach (System.Management.ManagementObject o in s.Get()) ramGb = Convert.ToDouble(o["TotalPhysicalMemory"]) / 1073741824.0; } catch { }
             if (ramGb > 0)
                 row(ref y, ramGb <= 8.5 ? 1 : 0, Lang.T("Mem\u00F3ria RAM instalada: ") + ramGb.ToString("0") + " GB", ramGb <= 8.5 ? Lang.T("Com 8 GB ou menos, feche o navegador e outros programas ao jogar e use Limpar mem\u00F3ria. Mais RAM \u00E9 a melhoria mais barata.") : Lang.T("Boa quantidade para jogos atuais."), null, null);
-
-            // 8b) Velocidade da memoria (XMP/EXPO)
-            if (RamCheck.Configured > 0 || RamCheck.Slow)
-                row(ref y, RamCheck.Slow ? 1 : 0, RamCheck.Slow ? Lang.T("Memória abaixo da velocidade de fábrica") : Lang.T("Velocidade da memória"), RamCheck.Describe(), null, null);
-
-            // 8c) Taxa de atualizacao das telas
-            List<DisplayIssue> hz = DisplayCheck.Find();
-            if (hz.Count == 0) row(ref y, 0, Lang.T("Taxa de atualização da tela"), Lang.T("Todas as telas estão na taxa máxima que aceitam."), null, null);
-            foreach (DisplayIssue dz in hz)
-            {
-                DisplayIssue cur = dz;
-                row(ref y, 1, string.Format(Lang.T("{0} abaixo da taxa máxima"), cur.Label), DisplayCheck.Describe(cur), string.Format(Lang.T("Usar {0} Hz"), cur.MaxHz),
-                    (Action)delegate { string e = DisplayCheck.Fix(cur); if (e != null) MessageBox.Show(this, e, Lang.T("Taxa de atualização"), MessageBoxButtons.OK, MessageBoxIcon.Warning); Build(); });
-            }
 
             // 9) Tendencia ao longo do tempo (temperatura em repouso e disco)
             try

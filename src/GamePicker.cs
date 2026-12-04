@@ -196,6 +196,61 @@ namespace PCMonitor
             catch { }
         }
 
+        static void Rockstar(Dictionary<string, GameEntry> byProc, List<GameEntry> list)
+        {
+            try
+            {
+                foreach (Environment.SpecialFolder sf in new Environment.SpecialFolder[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 })
+                {
+                    string root = Path.Combine(Environment.GetFolderPath(sf), "Rockstar Games");
+                    if (!Directory.Exists(root)) continue;
+                    foreach (string d in Directory.GetDirectories(root))
+                    {
+                        string n = Path.GetFileName(d);
+                        if (n.ToLowerInvariant().Contains("launcher") || n.ToLowerInvariant().Contains("social club")) continue;
+                        Add(byProc, list, n, "Rockstar", FindExes(d));
+                    }
+                }
+            }
+            catch { }
+        }
+
+        // Jogos do app Xbox / Game Pass instalados em <disco>:\XboxGames\<jogo>\Content
+        static void Xbox(Dictionary<string, GameEntry> byProc, List<GameEntry> list)
+        {
+            try
+            {
+                foreach (DriveInfo di in DriveInfo.GetDrives())
+                {
+                    if (!di.IsReady || di.DriveType != DriveType.Fixed) continue;
+                    string root = Path.Combine(di.RootDirectory.FullName, "XboxGames");
+                    if (!Directory.Exists(root)) continue;
+                    foreach (string d in Directory.GetDirectories(root))
+                    {
+                        string c = Path.Combine(d, "Content");
+                        if (!Directory.Exists(c)) c = d;
+                        Add(byProc, list, Path.GetFileName(d), "Xbox", FindExes(c));
+                    }
+                }
+            }
+            catch { }
+        }
+
+        // Soma os jogos instalados que ainda nao estao na lista do Modo Gamer; devolve quantos nomes novos entraram
+        public static int AutoAdd(List<string> target, out List<string> names)
+        {
+            names = new List<string>(); int n = 0;
+            Dictionary<string, GameEntry> byProc = new Dictionary<string, GameEntry>(); List<GameEntry> list = new List<GameEntry>();
+            Steam(byProc, list); Epic(byProc, list); Gog(byProc, list); Riot(byProc, list); Rockstar(byProc, list); Xbox(byProc, list);
+            foreach (GameEntry e in list)
+            {
+                bool any = false;
+                foreach (string p in e.Procs) if (!target.Contains(p)) { target.Add(p); any = true; }
+                if (any) { n++; names.Add(e.Name); }
+            }
+            return n;
+        }
+
         public static void Running(Dictionary<string, GameEntry> byProc, List<GameEntry> list)
         {
             int me = Process.GetCurrentProcess().Id;
@@ -222,7 +277,7 @@ namespace PCMonitor
         {
             Dictionary<string, GameEntry> byProc = new Dictionary<string, GameEntry>();
             List<GameEntry> list = new List<GameEntry>();
-            Steam(byProc, list); Epic(byProc, list); Gog(byProc, list); Riot(byProc, list); Running(byProc, list);
+            Steam(byProc, list); Epic(byProc, list); Gog(byProc, list); Riot(byProc, list); Rockstar(byProc, list); Xbox(byProc, list); Running(byProc, list);
             list.Sort(delegate(GameEntry a, GameEntry b)
             {
                 int ra = a.Source == "Aberto agora" ? 1 : 0, rb = b.Source == "Aberto agora" ? 1 : 0;

@@ -251,6 +251,18 @@ namespace PCMonitor
             finally { lock (pend) pend.Remove(id); }
         }
 
+        // quadros pulados e total da transmissao atual (para avisar quando a live perde quadros)
+        public static bool StreamStats(out long skipped, out long total)
+        {
+            skipped = total = 0;
+            ObsMsg r = Call("GetStreamStatus", null);
+            if (r == null || !r.Ok || r.Data == null) return false;
+            object a, b;
+            if (!r.Data.TryGetValue("outputSkippedFrames", out a) || !r.Data.TryGetValue("outputTotalFrames", out b)) return false;
+            try { skipped = (long)Convert.ToDouble(a, System.Globalization.CultureInfo.InvariantCulture); total = (long)Convert.ToDouble(b, System.Globalization.CultureInfo.InvariantCulture); return total > 0; }
+            catch { return false; }
+        }
+
         static bool Do(string type, string dataJson) { ObsMsg r = Call(type, dataJson); return r != null && r.Ok; }
 
         public static bool Toggle(string what)
