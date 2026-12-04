@@ -547,6 +547,14 @@ namespace PCMonitor
 
         static string lastAlert = ""; static DateTime lastAlertAt = DateTime.MinValue;
         static void OnAlert(int kind, string msg) { lastAlert = msg ?? ""; lastAlertAt = DateTime.Now; }
+        static string cpuName;
+        static string CpuNameCached()
+        {
+            if (cpuName != null) return cpuName;
+            string n = "";
+            try { using (System.Management.ManagementObjectSearcher q = new System.Management.ManagementObjectSearcher("SELECT Name FROM Win32_Processor")) foreach (System.Management.ManagementObject o in q.Get()) { n = Convert.ToString(o["Name"]).Trim(); break; } } catch { }
+            cpuName = n; return n;
+        }
         static SessionInfo lastSession;
         static void OnSessionEnded(SessionInfo i) { lastSession = i; }
         static void LoadLastSession()
@@ -577,6 +585,12 @@ namespace PCMonitor
              .Append(",\"vd\":\"").Append(GameAnalyzer.Active ? Esc(Verdict(cur)) : "").Append("\",\"title\":\"").Append(Esc(AppSettings.HudTitle)).Append("\"")
              .Append(",\"th\":{\"lo\":\"").Append(Hex(c[0])).Append("\",\"mid\":\"").Append(Hex(c[1])).Append("\",\"hi\":\"").Append(Hex(c[2])).Append("\",\"cr\":\"").Append(Hex(c[3])).Append("\",\"lb\":\"").Append(Hex(c[4])).Append("\",\"bg\":\"").Append(Hex(c[6])).Append("\"}");
             if (lastAlert.Length > 0 && (DateTime.Now - lastAlertAt).TotalSeconds < 60) b.Append(",\"al\":\"").Append(Esc(lastAlert.Length > 120 ? lastAlert.Substring(0, 120) : lastAlert)).Append("\"");
+            b.Append(",\"cn\":\"").Append(Esc(CpuNameCached())).Append("\",\"gn\":\"").Append(Esc(s.GpuName ?? "")).Append("\",\"gw\":").Append(s.GpuPower).Append(",\"cw\":").Append(s.CpuPower)
+             .Append(",\"ru\":").Append(J(s.RamUsedGB)).Append(",\"rt\":").Append(J(s.RamTotalGB)).Append(",\"nd\":").Append((long)s.NetDown).Append(",\"nu\":").Append((long)s.NetUp)
+             .Append(",\"pl\":").Append(s.PingLoss).Append(",\"fl\":").Append(s.FpsLow1).Append(",\"fa\":").Append(s.FpsAvg);
+            b.Append(",\"dk\":[");
+            DiskInfo[] dks = s.Disks; for (int di = 0; di < dks.Length && di < 6; di++) { if (di > 0) b.Append(','); b.Append("[\"").Append(Esc(dks[di].Letter ?? "")).Append("\",").Append((int)dks[di].Pct).Append(']'); }
+            b.Append(']');
             SessionInfo ls = lastSession;
             if (ls != null) b.Append(",\"ls\":{\"n\":\"").Append(Esc(ls.Name.Length > 24 ? ls.Name.Substring(0, 24) : ls.Name)).Append("\",\"avg\":").Append(ls.AvgFps).Append(",\"p1\":").Append(ls.P1Fps).Append(",\"st\":").Append(ls.Stutters)
              .Append(",\"ct\":").Append(ls.MaxCpuTemp).Append(",\"gt\":").Append(ls.MaxGpuTemp).Append(",\"lim\":\"").Append(Esc(LimitText.Long(ls.Main))).Append("\"}");
@@ -909,6 +923,8 @@ namespace PCMonitor
                 new string[] { "seek", Lang.T("Procurando o PC na rede...") }, new string[] { "fixH", Lang.T("Endereço fixo") },
                 new string[] { "fixT", Lang.T("Este PC também responde em {0}. Esse endereço não muda quando o IP do PC muda: abra por ele e adicione de novo à tela inicial.") },
                 new string[] { "fixGo", Lang.T("Abrir pelo endereço fixo") }, new string[] { "fixOn", Lang.T("Você já está usando o endereço fixo deste PC.") },
+                new string[] { "pgFull", Lang.T("Completo") }, new string[] { "pgFps", Lang.T("Só FPS") }, new string[] { "pgLive", Lang.T("Para live") }, new string[] { "autoPg", Lang.T("Trocar sozinho para Só FPS durante o jogo") },
+                new string[] { "tSys", Lang.T("Sistema") }, new string[] { "sysProc", Lang.T("Processador") }, new string[] { "sysGfx", Lang.T("Gráficos") }, new string[] { "sysMem", Lang.T("Memória") }, new string[] { "sysNet", Lang.T("Rede") }, new string[] { "sysGame", Lang.T("Jogo") }, new string[] { "sysLow", Lang.T("1% pior") }, new string[] { "sysLoss", Lang.T("perda") },
                 new string[] { "foot", Lang.T("Mantenha o PC e o celular na mesma rede. Feche esta página quando não precisar.") } };
             StringBuilder b = new StringBuilder("{");
             for (int i = 0; i < t.Length; i++) b.Append(i > 0 ? "," : "").Append(t[i][0]).Append(":'").Append(JsEsc(t[i][1])).Append("'");
