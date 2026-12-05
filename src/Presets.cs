@@ -65,7 +65,8 @@ namespace PCMonitor
             l.Add(P(dc, Lang.T("Mic do Windows"), "mic_mute", "", ""));
             string perf = Lang.T("Desempenho");
             l.Add(P(perf, Lang.T("Modo Foco"), "focus", "", "")); l.Add(P(perf, Lang.T("Saúde do PC"), "health", "", "")); l.Add(P(perf, Lang.T("FPS (60 s)"), "fpsg", "", ""));
-            foreach (string c in new string[] { tp, cl, au }) foreach (string[] w in Desk.WK) if (wcat(w[0]) == c) l.Add(P(c, Lang.T(w[1]), w[0], w[3], ""));
+            foreach (string c in new string[] { tp, cl })   // o grupo "Automacao e casa" nao aparece na biblioteca
+             foreach (string[] w in Desk.WK) if (wcat(w[0]) == c) l.Add(P(c, Lang.T(w[1]), w[0], w[3], ""));
             string pw = Lang.T("Energia e processos");
             l.Add(P(pw, Lang.T("Apagar tela"), "pw_screen", "", "")); l.Add(P(pw, Lang.T("Suspender"), "pw_sleep", "", "")); l.Add(P(pw, Lang.T("Reiniciar"), "pw_restart", "", "")); l.Add(P(pw, Lang.T("Desligar"), "pw_shutdown", "", ""));
             l.Add(P(pw, Lang.T("Processos"), "procs", "", ""));

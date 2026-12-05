@@ -226,7 +226,7 @@ namespace PCMonitor
                 foreach (System.Net.NetworkInformation.NetworkInterface ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
                 {
                     if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
-                    if (ni.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Ethernet && ni.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Wireless80211) continue;
+                    if (ni.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Ethernet) continue;   // Wake-on-LAN so serve com cabo; em Wi-Fi a linha some
                     string d = (ni.Description + " " + ni.Name).ToLowerInvariant();
                     if (d.Contains("virtual") || d.Contains("vmware") || d.Contains("hyper-v") || d.Contains("vethernet") || d.Contains("vpn")) continue;
                     if (ni.GetIPProperties().GatewayAddresses.Count == 0) continue;

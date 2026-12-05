@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.12.7.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.12.7.0")]
+[assembly: System.Reflection.AssemblyVersion("2.12.8.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.12.8.0")]
 
 namespace PCMonitor
 {
@@ -5013,10 +5013,7 @@ namespace PCMonitor
             pinB.Click += delegate { if (PinForm.Ask(this)) pinB.Text = Lang.T("Alterar PIN"); };
             y += 40;
 GamerButton rulesB = new GamerButton(); rulesB.Text = Lang.T("Regras de automação..."); rulesB.SetBounds(38, y, 230, 30); p.Controls.Add(rulesB); rulesB.Click += delegate { RulesForm.Open(this); };
-            GamerButton hookB = new GamerButton(); hookB.Text = Lang.T("Copiar link de webhook"); hookB.SetBounds(278, y, 230, 30); p.Controls.Add(hookB);
-            hookB.Click += delegate { try { if (AppSettings.HookKey.Length == 0) { AppSettings.HookKey = Guid.NewGuid().ToString("N").Substring(0, 16); AppSettings.Save(); } Clipboard.SetText(PhoneServer.HookUrl()); hookB.Text = Lang.T("Copiado"); } catch { } };
             y += 36;
-            Label hookL = Lbl(p, Lang.T("Webhook: um programa, script ou automação (Home Assistant, IFTTT, curl) abre o link trocando n pelo nome e v pelo valor; o valor aparece no widget de webhook da Mesa e pode disparar regras. Vale só na rede local."), 38, y, 470, 52); y += 56;
             string wakeMac = WakeInfo.Mac();
             if (wakeMac.Length > 0)
             {
