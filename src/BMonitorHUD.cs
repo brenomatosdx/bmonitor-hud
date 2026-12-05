@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.12.6.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.12.6.0")]
+[assembly: System.Reflection.AssemblyVersion("2.12.7.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.12.7.0")]
 
 namespace PCMonitor
 {
@@ -99,6 +99,7 @@ namespace PCMonitor
         public static bool BatteryAlert = true;         // alerta quando o notebook joga na bateria
         public static bool PhoneOn = false;             // painel no celular (servidor local)
         public static bool RemoteOn = false;             // controlar o PC pelo celular (aparelhos pareados); desligado por padrao e ao restaurar o padrao
+        public static string HookKey = "";              // chave do webhook (valores enviados por outros programas); nasce na primeira vez que o link e copiado
         public static string PhoneKey = "";             // chave secreta do painel (nao e zerada ao restaurar padrao)
         public static bool Streamer = false;            // modo streamer: esconde IP do servidor do jogo e o QR do painel
         public static string Hide(string s) { return Streamer && !string.IsNullOrEmpty(s) ? "•••••" : s; }
@@ -215,6 +216,7 @@ namespace PCMonitor
             sb.AppendLine("BatteryAlert=" + (BatteryAlert ? 1 : 0));
             sb.AppendLine("PhoneOn=" + (PhoneOn ? 1 : 0));
             sb.AppendLine("PhoneKey=" + PhoneKey);
+            sb.AppendLine("HookKey=" + HookKey);
             sb.AppendLine("RemoteOn=" + (RemoteOn ? 1 : 0));
             sb.AppendLine("WeeklyLast=" + WeeklyLast);
             sb.AppendLine("AlertsOn=" + (AlertsOn ? 1 : 0));
@@ -283,6 +285,7 @@ namespace PCMonitor
                     else if (k == "BatteryAlert") BatteryAlert = v == "1";
                     else if (k == "PhoneOn") PhoneOn = v == "1";
                     else if (k == "PhoneKey") PhoneKey = v.Trim();
+                    else if (k == "HookKey") HookKey = v.Trim();
                     else if (k == "RemoteOn") RemoteOn = v == "1";
                     else if (k == "WeeklyLast") WeeklyLast = v.Trim();
                     else if (k == "AlertsOn") AlertsOn = v == "1";
@@ -1727,6 +1730,7 @@ namespace PCMonitor
                     try { ReadNet(tick); } catch { }
                     try { Fps = ReadFps(); } catch { Fps = -1; }
                     try { GameAnalyzer.Tick(this); } catch { }
+                    try { AutoRules.Tick(this); } catch { }
                     if (tick % 5 == 0) { try { ReadProcs(); } catch { } }
                     if (tick % 10 == 0) { try { ReadDisks(); } catch { } }
                     if (tick % 5 == 2) { try { ReadCpuTemp(); } catch { } }
@@ -4065,11 +4069,12 @@ namespace PCMonitor
             Controls.Add(search);
             nav = new NavList(); nav.SetBounds(0, 108, 190, 532); Controls.Add(nav);
             content = new Panel(); content.SetBounds(194, 72, 592, 568); content.BackColor = Theme.Panel; Controls.Add(content);
-            string[] navNames = new string[] { Lang.T("Início"), Lang.T("Aparência"), Lang.T("Exibição"), Lang.T("Modo Gamer"), Lang.T("Ferramentas"), Lang.T("Sensores"), Lang.T("Atalhos"), Lang.T("Geral") };
-            string[] navIcons = new string[] { "home", "sliders", "monitor", "gamepad", "wrench", "activity", "keyboard", "settings" };
+            string[] navNames = new string[] { Lang.T("Início"), Lang.T("Aparência"), Lang.T("Exibição"), Lang.T("Modo Gamer"), Lang.T("Ferramentas"), Lang.T("Sensores"), Lang.T("Atalhos"), Lang.T("Segunda tela"), Lang.T("Geral") };
+            string[] navIcons = new string[] { "home", "sliders", "monitor", "gamepad", "wrench", "activity", "keyboard", "phone", "settings" };
             navTitles = navNames;
             for (int i = 0; i < navNames.Length; i++) { nav.Items.Add(navNames[i]); nav.Icons.Add(navIcons[i]); Panel pg = Page(); pages.Add(pg); content.Controls.Add(pg); }
-            BuildGeneral(pages[7]);
+            BuildGeneral(pages[8]);
+            BuildPhone(pages[7]);
 
             BuildVisual(pages[1]);
             BuildBar(pages[2]);
@@ -4079,7 +4084,7 @@ namespace PCMonitor
             BuildHotkeys(pages[6]);
             BuildHome(pages[0]);
             foreach (Panel pg in pages) MakeAccordion(pg);
-            nav.SelectedChanged += delegate { ShowPage(nav.Selected); Motion.Cascade(pages[nav.Selected]); if (nav.Selected == 4 && phoneRefresh != null) phoneRefresh(); };
+            nav.SelectedChanged += delegate { ShowPage(nav.Selected); Motion.Cascade(pages[nav.Selected]); if (nav.Selected == 7 && phoneRefresh != null) phoneRefresh(); };
             ShowPage(0);
 
             Button def = new GamerButton(); def.Text = Lang.T("Restaurar padrão"); def.SetBounds(12, 652, 140, 32);
@@ -4939,6 +4944,30 @@ namespace PCMonitor
                 delegate { return Prefs.On("manut_semanal"); }, delegate(bool v) { Prefs.Set("manut_semanal", v); }, false); y += 32;
             Chk(p, Lang.T("Mostrar a temperatura da placa de vídeo no ícone da bandeja"), 20, y, 480, 24,
                 delegate { return Prefs.On("tray_num"); }, delegate(bool v) { Prefs.Set("tray_num", v); }, false); y += 40;
+            Section(p, Lang.T("Alertas durante o jogo"), ref y);
+            Chk(p, Lang.T("Mostrar um aviso discreto na tela quando algo der problema"), 20, y, 480, 24,
+                delegate { return AppSettings.AlertsOn; }, delegate(bool v) { AppSettings.AlertsOn = v; }, false); y += 28;
+            string[] alN = { Lang.T("Temperatura alta"), Lang.T("Memória cheia (RAM ou vídeo)"), Lang.T("Ping alto"), Lang.T("Queda forte de FPS"), Lang.T("Travadas frequentes") };
+            for (int ai = 0; ai < 5; ai++)
+            {
+                int bit = 1 << ai;
+                Chk(p, alN[ai], 44, y, 400, 24,
+                    delegate { return (AppSettings.AlertMask & bit) != 0; },
+                    delegate(bool v) { if (v) AppSettings.AlertMask |= bit; else AppSettings.AlertMask &= ~bit; }, false);
+                y += 26;
+            }
+            Chk(p, Lang.T("Notebook na bateria"), 44, y, 400, 24, delegate { return AppSettings.BatteryAlert; }, delegate(bool v) { AppSettings.BatteryAlert = v; }, false); y += 26;
+            y += 10;
+            p.AutoScrollMinSize = new Size(0, y);
+        }
+
+        // ── Aba: Segunda tela (celular, tablet ou outro monitor): tudo sobre o painel remoto fica aqui ──
+        void BuildPhone(Panel p)
+        {
+            p.AutoScroll = true;
+            p.MouseEnter += delegate { p.Focus(); };
+            int y = 6;
+            Label intro = Lbl(p, Lang.T("Tudo da segunda tela fica aqui: ligar o painel, QR code, aparelhos pareados, regras de automação, webhook e OBS. A mesa de botões e os widgets como agenda, clima, Home Assistant e página web são ajustados no próprio celular, tocando em Editar na Mesa."), 8, y, 510, 70); intro.ForeColor = Theme.Dim; y += 76;
             Section(p, Lang.T("Painel remoto (celular, tablet ou outra tela)"), ref y);
             y += 30;   // a caixa de selecao fica em y - 30; o QR code vem logo abaixo
             QrBox qr = new QrBox(); qr.Placeholder = Lang.T("O QR code aparece aqui quando o painel estiver ligado."); qr.SetBounds(38, y, 176, 176); p.Controls.Add(qr);
@@ -4982,7 +5011,12 @@ namespace PCMonitor
             Label remNote = Lbl(p, Lang.T("Desligado por padrão. Aberto neste PC (por exemplo, num segundo monitor), o painel entra direto como Administrador. Em outro aparelho, a pessoa escolhe ao abrir: Controlar entra na hora e avisa aqui; Administrar pede o PIN. Desligar, reiniciar, suspender e forçar o fechamento de programas sempre pedem o PIN. Use só em redes em que você confia."), 38, y, 470, 96); remNote.ForeColor = Theme.Dim; y += 100;
             GamerButton pinB = new GamerButton(); pinB.Text = RemoteControl.HasPin ? Lang.T("Alterar PIN") : Lang.T("Definir PIN"); pinB.SetBounds(38, y, 140, 30); p.Controls.Add(pinB);
             pinB.Click += delegate { if (PinForm.Ask(this)) pinB.Text = Lang.T("Alterar PIN"); };
-            GamerButton deskB = new GamerButton(); deskB.Text = Lang.T("Editar a mesa de botões..."); deskB.SetBounds(188, y, 320, 30); p.Controls.Add(deskB); deskB.Click += delegate { DeskForm.Open(this, Desk.Mesa); }; y += 40;
+            y += 40;
+GamerButton rulesB = new GamerButton(); rulesB.Text = Lang.T("Regras de automação..."); rulesB.SetBounds(38, y, 230, 30); p.Controls.Add(rulesB); rulesB.Click += delegate { RulesForm.Open(this); };
+            GamerButton hookB = new GamerButton(); hookB.Text = Lang.T("Copiar link de webhook"); hookB.SetBounds(278, y, 230, 30); p.Controls.Add(hookB);
+            hookB.Click += delegate { try { if (AppSettings.HookKey.Length == 0) { AppSettings.HookKey = Guid.NewGuid().ToString("N").Substring(0, 16); AppSettings.Save(); } Clipboard.SetText(PhoneServer.HookUrl()); hookB.Text = Lang.T("Copiado"); } catch { } };
+            y += 36;
+            Label hookL = Lbl(p, Lang.T("Webhook: um programa, script ou automação (Home Assistant, IFTTT, curl) abre o link trocando n pelo nome e v pelo valor; o valor aparece no widget de webhook da Mesa e pode disparar regras. Vale só na rede local."), 38, y, 470, 52); y += 56;
             string wakeMac = WakeInfo.Mac();
             if (wakeMac.Length > 0)
             {
@@ -5046,21 +5080,7 @@ namespace PCMonitor
                 obsMsg.Text = ObsConfig.Enabled ? Lang.T("Salvo. Conectando ao OBS...") : Lang.T("Salvo. Controle do OBS desligado.");
             };
             obsEdit.Click += delegate { DeskForm.Open(this, Desk.Stream); };
-            Section(p, Lang.T("Alertas durante o jogo"), ref y);
-            Chk(p, Lang.T("Mostrar um aviso discreto na tela quando algo der problema"), 20, y, 480, 24,
-                delegate { return AppSettings.AlertsOn; }, delegate(bool v) { AppSettings.AlertsOn = v; }, false); y += 28;
-            string[] alN = { Lang.T("Temperatura alta"), Lang.T("Memória cheia (RAM ou vídeo)"), Lang.T("Ping alto"), Lang.T("Queda forte de FPS"), Lang.T("Travadas frequentes") };
-            for (int ai = 0; ai < 5; ai++)
-            {
-                int bit = 1 << ai;
-                Chk(p, alN[ai], 44, y, 400, 24,
-                    delegate { return (AppSettings.AlertMask & bit) != 0; },
-                    delegate(bool v) { if (v) AppSettings.AlertMask |= bit; else AppSettings.AlertMask &= ~bit; }, false);
-                y += 26;
-            }
-            Chk(p, Lang.T("Notebook na bateria"), 44, y, 400, 24, delegate { return AppSettings.BatteryAlert; }, delegate(bool v) { AppSettings.BatteryAlert = v; }, false); y += 26;
-            y += 10;
-            p.AutoScrollMinSize = new Size(0, y);
+            p.AutoScrollMinSize = new Size(0, y + 10);
         }
 
         // ── Aba: Geral (versão, iniciar com o Windows, atualizações) ──

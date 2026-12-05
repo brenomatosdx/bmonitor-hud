@@ -17,9 +17,9 @@ namespace PCMonitor
     {
         // tipos da Mesa (os 11 de sempre + atalho de teclado)
         public static readonly string[] MesaKinds = new string[] { "play", "prev", "next", "mute", "voldown", "volup", "lock", "game", "clean", "compact", "open", "hotkey", "volume", "stat", "clock", "dc_mute", "dc_deaf", "dc_vol", "dc_appmute", "dc_voldown", "dc_volup", "mic_mute", "focus", "health", "fpsg", "pw_screen", "pw_sleep", "pw_restart", "pw_shutdown", "procs",
-            "timer", "pomo", "stopw", "world", "weather", "counter", "note", "ambient", "battery", "disks", "netw", "feed", "steam", "sound", "macro", "snippet", "mixer" };
+            "timer", "pomo", "stopw", "world", "weather", "counter", "note", "ambient", "battery", "disks", "netw", "feed", "steam", "sound", "macro", "snippet", "mixer", "nowplaying", "inbox", "agenda", "forecast", "countdown", "dayprog", "quote", "gpu", "webpage", "ha", "panic", "typing" };
         // widgets do celular cujo destino (cidade, minutos, nome) pode ir ao aparelho; o dos que rodam no PC (som, macro, texto) nunca vai
-        public static readonly string[] PhoneTargetKinds = new string[] { "timer", "pomo", "world", "weather", "counter", "note", "feed" };
+        public static readonly string[] PhoneTargetKinds = new string[] { "timer", "pomo", "world", "weather", "counter", "note", "feed", "agenda", "forecast", "countdown", "webpage", "ha" };
         // tipos da aba Stream (OBS)
         public static readonly string[] StreamKinds = new string[] { "obs_live", "obs_rectime", "obs_scene", "obs_curscene", "obs_stream", "obs_record", "obs_pause", "obs_replay", "obs_mic" };
 
@@ -31,7 +31,7 @@ namespace PCMonitor
         {
             if (b.Kind == "obs_scene" || b.Kind == "obs_mic") return b.Target ?? "";
             if (b.Kind == "stat" && Array.IndexOf(StatKeys, b.Target) >= 0) return b.Target;
-            if (Array.IndexOf(PhoneTargetKinds, b.Kind) >= 0) return Clean(b.Target, 60);
+            if (Array.IndexOf(PhoneTargetKinds, b.Kind) >= 0) return Clean(b.Target, 240);
             return "";
         }
 

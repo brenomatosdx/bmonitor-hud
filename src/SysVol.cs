@@ -116,6 +116,20 @@ namespace PCMonitor
             finally { Free(ov); Free(d); }
         }
 
+        // muda so o mudo da saida padrao (silencio de emergencia)
+        public static bool SetMuted(bool on)
+        {
+            IMMDevice d = null; object ov = null;
+            try
+            {
+                d = DefaultDevice(); if (d == null) return false;
+                ov = Activate(d, IidVol); IAudioEndpointVolume v = ov as IAudioEndpointVolume; if (v == null) return false;
+                Guid ctx = Guid.Empty; return v.SetMute(on, ref ctx) == 0;
+            }
+            catch { return false; }
+            finally { Free(ov); Free(d); }
+        }
+
         public static string JsonOf(int percent, bool mute, int level)
         {
             return "{\"v\":" + percent + ",\"m\":" + (mute ? 1 : 0) + ",\"p\":" + level + "}";
@@ -420,6 +434,11 @@ namespace PCMonitor
             bool m = false; int n;
             lock (gate) n = ForMic(delegate(IAudioEndpointVolume v) { bool mm; if (v.GetMute(out mm) == 0 && mm) m = true; });
             mute = m; return n > 0;
+        }
+
+        public static bool SetMic(bool mute)
+        {
+            lock (gate) return ForMic(delegate(IAudioEndpointVolume v) { Guid g = Guid.Empty; v.SetMute(mute, ref g); }) > 0;
         }
 
         public static bool ToggleMic()

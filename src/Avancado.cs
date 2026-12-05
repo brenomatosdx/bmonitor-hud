@@ -517,6 +517,12 @@ namespace PCMonitor
             c.Response.Headers["Cache-Control"] = "no-store"; c.Response.OutputStream.Write(b, 0, b.Length); c.Response.OutputStream.Close();
         }
 
+        static void SendBytes(HttpListenerContext c, string type, byte[] b)
+        {
+            c.Response.StatusCode = 200; c.Response.ContentType = type; c.Response.ContentLength64 = b.Length; c.Response.Headers["Cache-Control"] = "no-store";
+            c.Response.OutputStream.Write(b, 0, b.Length); c.Response.OutputStream.Close();
+        }
+
         static string J(double v) { return v.ToString("0.#", CultureInfo.InvariantCulture); }
 
         // Texto seguro para dentro de uma string JSON (e JS)
@@ -547,6 +553,9 @@ namespace PCMonitor
 
         static string lastAlert = ""; static DateTime lastAlertAt = DateTime.MinValue;
         static void OnAlert(int kind, string msg) { lastAlert = msg ?? ""; lastAlertAt = DateTime.Now; }
+        public static void PushAlert(string msg) { OnAlert(0, msg); }
+        static string pageT = ""; static int pageSeq;
+        public static void ForcePage(string t) { pageT = (t ?? "").Trim().ToLowerInvariant(); if (pageT.Length > 8) pageT = pageT.Substring(0, 8); pageSeq++; }
         static string cpuName;
         static string CpuNameCached()
         {
@@ -588,8 +597,12 @@ namespace PCMonitor
             b.Append(",\"cn\":\"").Append(Esc(CpuNameCached())).Append("\",\"gn\":\"").Append(Esc(s.GpuName ?? "")).Append("\",\"gw\":").Append(s.GpuPower).Append(",\"cw\":").Append(s.CpuPower)
              .Append(",\"ru\":").Append(J(s.RamUsedGB)).Append(",\"rt\":").Append(J(s.RamTotalGB)).Append(",\"nd\":").Append((long)s.NetDown).Append(",\"nu\":").Append((long)s.NetUp)
              .Append(",\"pl\":").Append(s.PingLoss).Append(",\"fl\":").Append(s.FpsLow1).Append(",\"fa\":").Append(s.FpsAvg);
+            { string npt = NowPlaying.Title(); if (npt.Length > 0) b.Append(",\"np\":\"").Append(Esc(npt)).Append("\""); }
             { string stn = SteamNow.Name(); if (stn.Length > 0) b.Append(",\"st\":\"").Append(Esc(stn)).Append("\""); }
             b.Append(",\"fd\":").Append(Feeds.Json());
+            b.Append(Live.Json());
+            if (pageSeq > 0) b.Append(",\"pg\":{\"t\":\"").Append(Esc(pageT)).Append("\",\"s\":").Append(pageSeq).Append("}");
+            if (lv >= 1) b.Append(",\"ib\":").Append(Inbox.Json()).Append(",\"ha\":").Append(HomeAssist.Configured() ? 1 : 0);
             b.Append(",\"dk\":[");
             DiskInfo[] dks = s.Disks; for (int di = 0; di < dks.Length && di < 6; di++) { if (di > 0) b.Append(','); b.Append("[\"").Append(Esc(dks[di].Letter ?? "")).Append("\",").Append((int)dks[di].Pct).Append(']'); }
             b.Append(']');
@@ -654,6 +667,15 @@ namespace PCMonitor
 
         static void Handle(HttpListenerContext c)
         {
+            if (c.Request.Url.AbsolutePath == "/hook")
+            {
+                string hk = c.Request.QueryString["h"];
+                if (string.IsNullOrEmpty(AppSettings.HookKey) || hk != AppSettings.HookKey) { Send(c, 403, "text/plain", "403"); return; }
+                string hm = c.Request.QueryString["m"];
+                if (!string.IsNullOrEmpty(hm)) { Inbox.Add(hm); Send(c, 200, "application/json", "{\"ok\":1}"); return; }
+                bool hok = Feeds.Set(c.Request.QueryString["n"], c.Request.QueryString["v"]);
+                Send(c, hok ? 200 : 400, "application/json", hok ? "{\"ok\":1}" : "{\"ok\":0}"); return;
+            }
             string k = c.Request.QueryString["k"];
             if (string.IsNullOrEmpty(AppSettings.PhoneKey) || k != AppSettings.PhoneKey) { Send(c, 403, "text/plain", "403"); return; }
             string path = c.Request.Url.AbsolutePath, tk = c.Request.Headers["X-Tk"];
@@ -819,6 +841,15 @@ namespace PCMonitor
                     Send(c, 200, "application/json", mb.Append("]}").ToString()); return;
                 }
                 if (path == "/x/procs") { Send(c, 200, "application/json", RemoteControl.ProcsJson()); return; }
+                if (path == "/x/media") { Send(c, 200, "application/json", MediaNow.Json()); return; }
+                if (path == "/x/cover")
+                {
+                    byte[] cb = MediaNow.Cover();
+                    if (cb == null || cb.Length < 8) { Send(c, 404, "text/plain", "404"); return; }
+                    SendBytes(c, cb[0] == 0x89 ? "image/png" : "image/jpeg", cb); return;
+                }
+                if (path == "/x/agenda") { Send(c, 200, "application/json", Agenda.Get(q["u"])); return; }
+                if (path == "/x/ha") { Send(c, 200, "application/json", HomeAssist.State(q["e"])); return; }
                 if (path == "/x/s") { Send(c, 200, "application/json", SettingsJson()); return; }
                 if (path == "/x/profiles") { Send(c, 200, "application/json", DeskPresets.ProfilesJson()); return; }
                 if (path == "/x/deck") { Send(c, 200, "application/json", Desk.Get(q["d"]).Json()); return; }
@@ -858,6 +889,12 @@ namespace PCMonitor
                 else if (path == "/x/mixset") { int mv; ok = int.TryParse(q["v"], out mv) && AppAudio.MixSet(q["n"], mv); }
                 else if (path == "/x/mixmute") ok = AppAudio.MixMute(q["n"]);
                 else if (path == "/x/outset") { ok = OutDev.SetDefaultByName(q["n"]); Log.Write("Controle remoto (" + dev + "): saida de audio " + (ok ? "trocada" : "recusada")); }
+                else if (path == "/x/mediacmd") { double ms; double.TryParse(q["s"], NumberStyles.Float, CultureInfo.InvariantCulture, out ms); ok = MediaNow.Cmd(q["c"], ms); }
+                else if (path == "/x/panic") ok = Live.Panic(q["on"] != "0");
+                else if (path == "/x/inboxclear") { Inbox.Clear(); ok = true; }
+                else if (path == "/x/type") { string tt = q["t"]; ok = !string.IsNullOrEmpty(tt) && tt.Length <= 400 && Desk.TypeText(tt); Log.Write("Controle remoto (" + dev + "): texto digitado do celular " + (ok ? "enviado" : "recusado")); }
+                else if (path == "/x/haset") ok = HomeAssist.Act(q["e"], q["a"]);
+                else if (path == "/x/haconf") { if (lv < 2) err = "perm"; else if (!RemoteControl.CheckPin(c.Request.Headers["X-Pin"])) err = "pin"; else { ok = HomeAssist.Conf(q["u"], q["t"]); Log.Write("Controle remoto (" + dev + "): Home Assistant " + (ok ? "configurado" : "recusado")); } }
                 else if (path == "/x/feedset") { if (lv < 2) err = "perm"; else ok = Feeds.Set(q["n"], q["v"]); }
                 else if (path == "/x/killname")
                 {
@@ -874,7 +911,7 @@ namespace PCMonitor
                     }
                 }
                 else if (path == "/x/deckmv") { int mi, md; ok = int.TryParse(q["i"], out mi) && int.TryParse(q["m"], out md) && Desk.Get(q["d"]).Move(mi, md); }
-                else if (path == "/x/deckset") { int si; ok = int.TryParse(q["i"], out si) && Desk.Get(q["d"]).SetLook(si, q["n"], q["c"], q["s"]); }
+                else if (path == "/x/deckset") { int si; ok = int.TryParse(q["i"], out si) && Desk.Get(q["d"]).SetLook(si, q["n"], q["c"], q["s"], q["t"]); }
                 else if (path == "/x/deckorder") ok = Desk.Get(q["d"]).Reorder(q["o"]);
                 else if (path == "/x/deckdel") { int di; ok = int.TryParse(q["i"], out di) && Desk.Get(q["d"]).Remove(di); }
                 else if (path == "/x/deckadd") { int ai; ok = int.TryParse(q["p"], out ai) && Desk.Get(q["d"]).AddPreset(Desk.Catalog(q["d"]), ai); }
@@ -961,7 +998,65 @@ namespace PCMonitor
                 new string[] { "mixMuted", Lang.T("Mudo") },
                 new string[] { "mixNone", Lang.T("Nenhum programa com áudio agora") },
                 new string[] { "mixOut", Lang.T("Saída de áudio") },
+                new string[] { "wNow", Lang.T("Tocando agora") }, new string[] { "wNoMusic", Lang.T("Nada tocando") },
+                new string[] { "tl_weather", Lang.T("Cidade (para escolher o estado: Campinas, São Paulo)") }, new string[] { "tl_world", Lang.T("Fuso (ex.: America/New_York)") }, new string[] { "tl_timer", Lang.T("Minutos") },
+                new string[] { "tl_pomo", Lang.T("Foco e pausa em minutos (ex.: 25,5)") }, new string[] { "tl_name", Lang.T("Nome") }, new string[] { "tl_feed", Lang.T("Nome do valor (webhook)") },
                 new string[] { "pgLbl", Lang.T("Página") },
+                new string[] { "bgLens", Lang.T("Efeito de lente (refração)") },
+                new string[] { "bgH", Lang.T("Fundo da página") },
+                new string[] { "bgPick", Lang.T("Escolher imagem") },
+                new string[] { "bgRm", Lang.T("Remover fundo") },
+                new string[] { "bgDim", Lang.T("Escurecer") },
+                new string[] { "bgBlur", Lang.T("Desfocar") },
+                new string[] { "bgBig", Lang.T("Imagem grande demais para guardar") },
+                new string[] { "fcCity", Lang.T("Trocar a cidade (ex.: Manaus, Amazonas)") },
+                new string[] { "fcChange", Lang.T("Trocar") },
+                new string[] { "ibT", Lang.T("Avisos") },
+                new string[] { "ibNone", Lang.T("Nenhum aviso por enquanto") },
+                new string[] { "ibClear", Lang.T("Limpar avisos") },
+                new string[] { "agH", Lang.T("Agenda") },
+                new string[] { "agNone", Lang.T("Sem compromissos") },
+                new string[] { "agNoUrl", Lang.T("Informe o calendário") },
+                new string[] { "agAll", Lang.T("Dia todo") },
+                new string[] { "fcH", Lang.T("Previsão") },
+                new string[] { "fcHour", Lang.T("Próximas horas") },
+                new string[] { "fcDays", Lang.T("Próximos dias") },
+                new string[] { "fcSun", Lang.T("Sol") },
+                new string[] { "fcMoon", Lang.T("Lua") },
+                new string[] { "fcAir", Lang.T("Qualidade do ar") },
+                new string[] { "moons", Lang.T("Nova|Crescente|Quarto crescente|Gibosa crescente|Cheia|Gibosa minguante|Quarto minguante|Minguante") },
+                new string[] { "aqiL", Lang.T("Boa|Moderada|Ruim para sensíveis|Ruim|Muito ruim|Perigosa") },
+                new string[] { "cdNone", Lang.T("Informe AAAA-MM-DD=Nome") },
+                new string[] { "cdToday", Lang.T("Hoje") },
+                new string[] { "dpWeek", Lang.T("Semana") },
+                new string[] { "dpYear", Lang.T("Ano") },
+                new string[] { "quotes", Lang.T("Comece pelo mais difícil.|Um passo por vez já é avanço.|Pausa também faz parte do trabalho.|Foco em uma coisa até terminar.|O que você adia hoje pesa amanhã.|Feito é melhor que perfeito.|Respire fundo e recomece.|Pequenas rotinas sustentam grandes metas.|Descanse antes de precisar.|Hoje é um bom dia para terminar algo.|Ajuda é parte da jornada, não fraqueza.|Beba água e alongue as costas.") },
+                new string[] { "haUrl", Lang.T("Endereço do Home Assistant (ex.: http://192.168.0.5:8123)") },
+                new string[] { "haTok", Lang.T("Token de acesso de longa duração do Home Assistant") },
+                new string[] { "haAsk", Lang.T("Guardar o acesso ao Home Assistant no PC?") },
+                new string[] { "goOk", Lang.T("Confirmar") },
+                new string[] { "haOk", Lang.T("Home Assistant conectado") },
+                new string[] { "haSetup", Lang.T("Conectar") },
+                new string[] { "wbBad", Lang.T("Endereço inválido: use https://") },
+                new string[] { "tpH", Lang.T("Digitar no PC") },
+                new string[] { "tpSub", Lang.T("O texto é colado onde o cursor do PC estiver") },
+                new string[] { "tpPh", Lang.T("Escreva ou dite aqui (use o microfone do teclado do celular)") },
+                new string[] { "tpSend", Lang.T("Enviar para o PC") },
+                new string[] { "tpSent", Lang.T("Texto enviado") },
+                new string[] { "lyBtn", Lang.T("Buscar a letra") },
+                new string[] { "lyNone", Lang.T("Letra não encontrada") },
+                new string[] { "oaOn", Lang.T("No ar") },
+                new string[] { "oaMic", Lang.T("microfone") },
+                new string[] { "oaCam", Lang.T("câmera") },
+                new string[] { "oaMute", Lang.T("Silenciar tudo") },
+                new string[] { "oaUnmute", Lang.T("Tirar o silêncio") },
+                new string[] { "oaMuted", Lang.T("Som e microfones silenciados") },
+                new string[] { "oaFree", Lang.T("Som liberado") },
+                new string[] { "pgRule", Lang.T("Página trocada por uma regra") },
+                new string[] { "tl_agenda", Lang.T("Endereço do calendário .ics (Google, Outlook ou iCloud)") },
+                new string[] { "tl_cd", Lang.T("Data e nome (ex.: 2026-12-25=Natal)") },
+                new string[] { "tl_web", Lang.T("Endereço da página (https://...)") },
+                new string[] { "tl_ha", Lang.T("Entidade (ex.: light.sala)") },
                 new string[] { "wkLbl", Lang.T("Tela ligada") }, new string[] { "wkNo", Lang.T("Este navegador não permite manter a tela ligada") },
                 new string[] { "procsH", Lang.T("Processos") }, new string[] { "procsRam", Lang.T("Os que mais usam memória agora") }, new string[] { "procsN", Lang.T("{0} instâncias") }, new string[] { "procs1", Lang.T("1 instância") }, new string[] { "endB", Lang.T("Encerrar") }, new string[] { "endAll", Lang.T("Encerrar todos ({0})") }, new string[] { "endQ", Lang.T("Encerrar {0}?") }, new string[] { "endAllQ", Lang.T("Encerrar todas as instâncias de {0}?") }, new string[] { "startedAgo", Lang.T("iniciado há {0}") }, new string[] { "holdPw", Lang.T("Segure para confirmar") }, new string[] { "noProcs", Lang.T("Nenhum processo encontrado") }, new string[] { "procsLoad", Lang.T("Medindo os processos...") },
                 new string[] { "pgFull", Lang.T("Completo") }, new string[] { "pgFps", Lang.T("Só FPS") }, new string[] { "pgLive", Lang.T("Para live") }, new string[] { "autoPg", Lang.T("Trocar sozinho para Só FPS durante o jogo") },
@@ -1030,6 +1125,12 @@ namespace PCMonitor
             return good;
         }
 
+        // link do webhook: qualquer programa na rede local manda um valor (n = nome, v = valor)
+        public static string HookUrl()
+        {
+            string u = LocalUrl(); int i = u.IndexOf("/?k=", StringComparison.Ordinal); if (i > 0) u = u.Substring(0, i);
+            return u + "/hook?h=" + AppSettings.HookKey + "&n=valor&v=123";
+        }
         public static int Pick;   // qual endereco da lista esta escolhido
         public static string UrlFor(string ip) { return "http://" + ip + ":" + Port + "/?k=" + AppSettings.PhoneKey; }
 

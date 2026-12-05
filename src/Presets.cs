@@ -33,9 +33,22 @@ namespace PCMonitor
         public static List<DeskPreset> Mesa()
         {
             string media = Lang.T("Mídia e volume"), sys = Lang.T("Janelas e sistema"), keys = Lang.T("Atalhos de teclado"), open = Lang.T("Abrir");
+            string ind = Lang.T("Indicadores ao vivo"), tp = Lang.T("Tempo e produtividade"), cl = Lang.T("Clima e ambiente"), au = Lang.T("Automação e casa");
+            Func<string, string> wcat = delegate(string k)
+            {
+                switch (k)
+                {
+                    case "nowplaying": case "mixer": case "sound": case "panic": return media;
+                    case "weather": case "forecast": case "ambient": return cl;
+                    case "battery": case "disks": case "netw": case "gpu": case "steam": return ind;
+                    case "feed": case "inbox": case "ha": case "webpage": case "macro": case "snippet": case "typing": return au;
+                    default: return tp;
+                }
+            };
             List<DeskPreset> l = new List<DeskPreset>();
             l.Add(P(media, Lang.T("Tocar / pausar"), "play", "", "")); l.Add(P(media, Lang.T("Anterior"), "prev", "", "")); l.Add(P(media, Lang.T("Próxima"), "next", "", ""));
             l.Add(P(media, Lang.T("Barra de volume"), "volume", "", "")); l.Add(P(media, Lang.T("Mudo"), "mute", "", "")); l.Add(P(media, Lang.T("Volume -"), "voldown", "", "")); l.Add(P(media, Lang.T("Volume +"), "volup", "", ""));
+            foreach (string[] w in Desk.WK) if (wcat(w[0]) == media) l.Add(P(media, Lang.T(w[1]), w[0], w[3], ""));
             l.Add(P(sys, Lang.T("Área de trabalho"), "hotkey", "win+d", "")); l.Add(P(sys, Lang.T("Captura de tela"), "hotkey", "win+shift+s", ""));
             l.Add(P(sys, Lang.T("Gerenciador de tarefas"), "open", "taskmgr.exe", "")); l.Add(P(sys, Lang.T("Calculadora"), "open", "calc.exe", ""));
             l.Add(P(sys, Lang.T("Bloquear"), "lock", "", "")); l.Add(P(sys, Lang.T("Modo Gamer"), "game", "", ""));
@@ -52,14 +65,13 @@ namespace PCMonitor
             l.Add(P(dc, Lang.T("Mic do Windows"), "mic_mute", "", ""));
             string perf = Lang.T("Desempenho");
             l.Add(P(perf, Lang.T("Modo Foco"), "focus", "", "")); l.Add(P(perf, Lang.T("Saúde do PC"), "health", "", "")); l.Add(P(perf, Lang.T("FPS (60 s)"), "fpsg", "", ""));
-            string wd = Lang.T("Widgets e utilidades");
-            foreach (string[] w in Desk.WK) l.Add(P(wd, Lang.T(w[1]), w[0], w[3], ""));
+            foreach (string c in new string[] { tp, cl, au }) foreach (string[] w in Desk.WK) if (wcat(w[0]) == c) l.Add(P(c, Lang.T(w[1]), w[0], w[3], ""));
             string pw = Lang.T("Energia e processos");
             l.Add(P(pw, Lang.T("Apagar tela"), "pw_screen", "", "")); l.Add(P(pw, Lang.T("Suspender"), "pw_sleep", "", "")); l.Add(P(pw, Lang.T("Reiniciar"), "pw_restart", "", "")); l.Add(P(pw, Lang.T("Desligar"), "pw_shutdown", "", ""));
             l.Add(P(pw, Lang.T("Processos"), "procs", "", ""));
-            string ind = Lang.T("Indicadores ao vivo");
             l.Add(P(ind, Lang.T("Relógio"), "clock", "", "")); l.Add(P(ind, "CPU", "stat", "cpu", "")); l.Add(P(ind, "GPU", "stat", "gpu", "")); l.Add(P(ind, "RAM", "stat", "ram", ""));
             l.Add(P(ind, "FPS", "stat", "fps", "")); l.Add(P(ind, Lang.T("Temp. da GPU"), "stat", "gpuT", "")); l.Add(P(ind, Lang.T("Temp. da CPU"), "stat", "cpuT", "")); l.Add(P(ind, "Ping", "stat", "ping", ""));
+            foreach (string[] w in Desk.WK) if (wcat(w[0]) == ind) l.Add(P(ind, Lang.T(w[1]), w[0], w[3], ""));
             return l;
         }
 
@@ -75,6 +87,12 @@ namespace PCMonitor
                 "Modo Gamer", "Limpar RAM", "FPS", "CPU", "GPU", "Temp. da GPU", "Ping", "Barra compacta", "Gravar tela (Xbox)", "Captura de tela", "Alternar janela", "Tela cheia", "Barra de volume", "Mudo", "Volume -", "Volume +", "Gerenciador de tarefas", "Bloquear"));
             r.Add(Prof(all, Lang.T("Multimídia"), Lang.T("Controle de filmes, músicas e vídeos."),
                 "Tocar / pausar", "Anterior", "Próxima", "Barra de volume", "Mudo", "Volume -", "Volume +", "Relógio", "Tela cheia", "YouTube", "Barra compacta", "Bloquear"));
+            r.Add(Prof(all, Lang.T("Estudo e foco"), Lang.T("Pomodoro, temporizador, cronômetro, nota rápida, clima e relógio."),
+                "Pomodoro (foco e pausa)", "Temporizador", "Cronômetro", "Nota rápida", "Contador", "Clima e previsão", "Relógio", "Modo ambiente (relógio grande na tela)", "Modo Foco", "Mudo", "Bloquear"));
+            r.Add(Prof(all, Lang.T("Live e stream"), Lang.T("Mixer, microfone, sons, textos prontos e o PC sob controle."),
+                "Mixer de áudio por programa e saída de som", "Mutar mic", "Tocar um som (arquivo .wav)", "Digitar um texto pronto", "Macro (várias ações em sequência)", "Jogo aberto na Steam", "CPU", "RAM", "FPS (60 s)", "Captura de tela", "Gravar tela (Xbox)", "Processos"));
+            r.Add(Prof(all, Lang.T("Cabeceira"), Lang.T("Celular parado na mesa: relógio, clima, fusos, bateria e estado do PC."),
+                "Modo ambiente (relógio grande na tela)", "Clima e previsão", "Relógio de outro fuso", "Bateria do celular", "Discos do PC", "Velocidade da rede", "CPU", "RAM", "Tocar / pausar", "Barra de volume", "Apagar tela"));
             r.Add(Prof(all, Lang.T("Completo"), Lang.T("Os botões prontos mais usados, até o limite de 24."), null));
             return r;
         }

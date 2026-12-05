@@ -252,6 +252,11 @@ namespace PCMonitor
             lock (map) { if (map.Count >= 30 && !map.ContainsKey(name)) return false; map[name] = new string[] { value, DateTime.Now.Ticks.ToString() }; }
             return true;
         }
+        public static bool TryNumber(string name, out double v)
+        {
+            v = 0; string[] x; lock (map) { if (!map.TryGetValue(name ?? "", out x)) return false; }
+            return double.TryParse(x[0].Replace(',', '.').Trim().TrimEnd('%'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v);
+        }
         public static string Json()
         {
             StringBuilder b = new StringBuilder("{"); bool first = true;
@@ -302,6 +307,44 @@ namespace PCMonitor
                 }
                 catch { }
             return "Steam";
+        }
+    }
+
+    // Musica tocando agora: o titulo da janela do player (Spotify, VLC, foobar etc.) ou da aba do navegador (YouTube, Spotify Web)
+    public static class NowPlaying
+    {
+        static string cached = ""; static DateTime at = DateTime.MinValue;
+        static readonly string[] players = new string[] { "spotify", "vlc", "foobar2000", "musicbee", "aimp", "itunes", "wmplayer", "winamp", "tidal", "deezer", "amazonmusic" };
+        static readonly string[] browsers = new string[] { "chrome", "msedge", "firefox", "brave", "opera", "vivaldi" };
+        public static string Title()
+        {
+            if ((DateTime.Now - at).TotalSeconds < 2) return cached;
+            at = DateTime.Now; string best = "";
+            try
+            {
+                foreach (System.Diagnostics.Process p in System.Diagnostics.Process.GetProcesses())
+                {
+                    try
+                    {
+                        string n = p.ProcessName.ToLowerInvariant(), t = p.MainWindowTitle; if (string.IsNullOrEmpty(t)) continue;
+                        if (Array.IndexOf(players, n) >= 0)
+                        {
+                            string tl = t.ToLowerInvariant();
+                            if (tl == "spotify" || tl == "spotify free" || tl == "spotify premium" || tl == "vlc media player" || tl == n) continue;
+                            t = t.Replace(" - VLC media player", ""); best = t; break;
+                        }
+                        if (best.Length == 0 && Array.IndexOf(browsers, n) >= 0)
+                        {
+                            foreach (string suf in new string[] { " - YouTube Music", " - YouTube", " | Spotify" })
+                            { int i = t.IndexOf(suf, StringComparison.Ordinal); if (i > 0) { best = t.Substring(0, i); break; } }
+                        }
+                    }
+                    catch { }
+                    finally { p.Dispose(); }
+                }
+            }
+            catch { }
+            cached = best.Length > 80 ? best.Substring(0, 80) : best; return cached;
         }
     }
 }

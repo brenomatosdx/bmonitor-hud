@@ -255,6 +255,8 @@ namespace PCMonitor
                         g.DrawPath(p, Theme.Round(new Rectangle(1, 3, 14, 10), 2));
                         for (int i = 0; i < 4; i++) g.FillEllipse(b, 3.4f + i * 2.6f, 6.1f, 1.4f, 1.4f);
                         g.DrawLine(p, 5, 10, 11, 10); break;
+                    case "phone":
+                        g.DrawPath(p, Theme.Round(new Rectangle(4, 1, 8, 14), 2)); g.DrawLine(p, 7, 12.5f, 9, 12.5f); break;
                     case "settings":
                         g.DrawEllipse(p, 5.6f, 5.6f, 4.8f, 4.8f); g.DrawEllipse(p, 3.2f, 3.2f, 9.6f, 9.6f);
                         for (int i = 0; i < 8; i++)

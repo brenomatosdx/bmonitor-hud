@@ -74,7 +74,7 @@ namespace PCMonitor
             Save(); Log.Write("Mesa: perfil '" + ps[i].Name + "' aplicado (" + (replace ? "substituindo" : "adicionando") + ")"); return true;
         }
         // size: null mantem o tamanho atual
-        public bool SetLook(int i, string name, string color, string size)
+        public bool SetLook(int i, string name, string color, string size, string target)
         {
             lock (Sync)
             {
@@ -82,6 +82,7 @@ namespace PCMonitor
                 name = DeckStore.Clean(name, 24); if (name.Length > 0) Buttons[i].Name = name;
                 Buttons[i].Color = DeckStore.ValidColor(color) ? color : "";
                 int sz; if (size != null && int.TryParse(size, out sz) && DeckStore.ValidSize(sz)) Buttons[i].Size = sz;
+                if (target != null && Array.IndexOf(DeckStore.PhoneTargetKinds, Buttons[i].Kind) >= 0) Buttons[i].Target = DeckStore.Clean(target, 240);
             }
             Save(); return true;
         }
@@ -197,14 +198,19 @@ namespace PCMonitor
 
         // widgets novos: tipo, texto na lista, rotulo do destino, destino padrao ("" = nao usa destino)
         public static readonly string[][] WK = new string[][] {
-            new string[] { "timer", "Temporizador", "Minutos (ex.: 10):", "10" }, new string[] { "pomo", "Pomodoro (foco e pausa)", "Minutos de foco e de pausa (ex.: 25,5):", "25,5" },
-            new string[] { "stopw", "Cronômetro", "", "" }, new string[] { "world", "Relógio de outro fuso", "Fuso (ex.: America/New_York ou Europe/Lisbon):", "America/New_York" },
-            new string[] { "weather", "Clima e previsão", "Cidade (ex.: São Paulo):", "São Paulo" }, new string[] { "counter", "Contador", "Nome do contador:", "Contador" },
-            new string[] { "note", "Nota rápida", "Título da nota:", "Nota" }, new string[] { "ambient", "Modo ambiente (relógio grande na tela)", "", "" },
-            new string[] { "battery", "Bateria do celular", "", "" }, new string[] { "disks", "Discos do PC", "", "" }, new string[] { "netw", "Velocidade da rede", "", "" },
-            new string[] { "feed", "Valor enviado por outro programa (webhook)", "Nome do valor (letras e números):", "valor" }, new string[] { "steam", "Jogo aberto na Steam", "", "" },
-            new string[] { "sound", "Tocar um som (arquivo .wav)", "Arquivo .wav a tocar:", "" }, new string[] { "macro", "Macro (várias ações em sequência)", "Passos separados por ; (ex.: ctrl+c;espera:300;abrir:notepad.exe;texto:oi):", "" },
-            new string[] { "snippet", "Digitar um texto pronto", "Texto a digitar:", "" }, new string[] { "mixer", "Mixer de áudio por programa e saída de som", "", "" } };
+            new string[] { "timer", Lang.T("Temporizador"), Lang.T("Minutos (ex.: 10):"), "10" }, new string[] { "pomo", Lang.T("Pomodoro (foco e pausa)"), Lang.T("Minutos de foco e de pausa (ex.: 25,5):"), "25,5" },
+            new string[] { "stopw", Lang.T("Cronômetro"), "", "" }, new string[] { "world", Lang.T("Relógio de outro fuso"), Lang.T("Fuso (ex.: America/New_York ou Europe/Lisbon):"), "America/New_York" },
+            new string[] { "weather", Lang.T("Clima e previsão"), Lang.T("Cidade (ex.: São Paulo):"), "São Paulo" }, new string[] { "counter", Lang.T("Contador"), Lang.T("Nome do contador:"), "Contador" },
+            new string[] { "note", Lang.T("Nota rápida"), Lang.T("Título da nota:"), "Nota" }, new string[] { "ambient", Lang.T("Modo ambiente (relógio grande na tela)"), "", "" },
+            new string[] { "battery", Lang.T("Bateria do celular"), "", "" }, new string[] { "disks", Lang.T("Discos do PC"), "", "" }, new string[] { "netw", Lang.T("Velocidade da rede"), "", "" },
+            new string[] { "feed", Lang.T("Valor enviado por outro programa (webhook)"), Lang.T("Nome do valor (letras e números):"), "valor" }, new string[] { "steam", Lang.T("Jogo aberto na Steam"), "", "" },
+            new string[] { "sound", Lang.T("Tocar um som (arquivo .wav)"), Lang.T("Arquivo .wav a tocar:"), "" }, new string[] { "macro", Lang.T("Macro (várias ações em sequência)"), Lang.T("Passos separados por ; (ex.: ctrl+c;espera:300;abrir:notepad.exe;texto:oi):"), "" },
+            new string[] { "snippet", Lang.T("Digitar um texto pronto"), Lang.T("Texto a digitar:"), "" }, new string[] { "mixer", Lang.T("Mixer de áudio por programa e saída de som"), "", "" }, new string[] { "nowplaying", Lang.T("Player de música (capa, progresso e controles)"), "", "" },
+            new string[] { "inbox", Lang.T("Caixa de avisos (scripts, Home Assistant, regras)"), "", "" }, new string[] { "agenda", Lang.T("Agenda: próximo compromisso"), Lang.T("Endereço do calendário .ics (Google, Outlook ou iCloud):"), "" },
+            new string[] { "forecast", Lang.T("Previsão por hora e 7 dias, sol, lua e ar"), Lang.T("Cidade (ex.: São Paulo):"), "São Paulo" }, new string[] { "countdown", Lang.T("Contagem regressiva"), Lang.T("Data e nome (ex.: 2026-12-25=Natal):"), "2026-12-25=Natal" },
+            new string[] { "dayprog", Lang.T("Progresso do dia, da semana e do ano"), "", "" }, new string[] { "quote", Lang.T("Frase do dia"), "", "" }, new string[] { "gpu", Lang.T("Placa de vídeo em detalhe"), "", "" },
+            new string[] { "webpage", Lang.T("Página web própria (painel, Grafana, Home Assistant)"), Lang.T("Endereço da página (https://...):"), "https://" },
+            new string[] { "panic", Lang.T("Silêncio de emergência (som e microfones)"), "", "" }, new string[] { "typing", Lang.T("Digitar no PC pelo celular"), "", "" } };
         static string[] WkOf(string k) { foreach (string[] w in WK) if (w[0] == k) return w; return null; }
         public static string WkDefault(string k) { string[] w = WkOf(k); return w == null ? "" : w[3]; }
 
@@ -297,7 +303,7 @@ namespace PCMonitor
             catch { return false; }
         }
         // digita um texto no programa em foco: copia para a area de transferencia e cola (ctrl+v); a area de transferencia exige uma thread propria
-        static bool TypeText(string text)
+        public static bool TypeText(string text)
         {
             if (string.IsNullOrEmpty(text)) return false;
             bool ok = false;
@@ -358,7 +364,7 @@ namespace PCMonitor
                 case "dc_vol": return true;   // so mostra; quem muda e o /x/dcvol (arrastar a barra)
                 case "mic_mute": return AppAudio.ToggleMic();
                 case "pw_screen": return RemoteControl.Power("screen", dev);
-                case "timer": case "pomo": case "stopw": case "world": case "weather": case "counter": case "note": case "ambient": case "battery": case "disks": case "netw": case "feed": case "steam": case "mixer": return true;   // so o celular cuida
+                case "timer": case "pomo": case "stopw": case "world": case "weather": case "counter": case "note": case "ambient": case "battery": case "disks": case "netw": case "feed": case "steam": case "mixer": case "nowplaying": case "inbox": case "agenda": case "forecast": case "countdown": case "dayprog": case "quote": case "gpu": case "webpage": case "ha": case "panic": case "typing": return true;   // so o celular cuida
                 case "sound": return PlaySound(b.Target);
                 case "snippet": return TypeText(b.Target);
                 case "macro": return RunMacro(b.Target);
