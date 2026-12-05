@@ -692,7 +692,7 @@
 691|Queda forte de FPS
 692|Travadas frequentes
 693|Notebook na bateria
-694|Tudo da segunda tela fica aqui: ligar o painel, QR code, aparelhos pareados, regras de automação, webhook e OBS. A mesa de botões e os widgets como agenda, clima, Home Assistant e página web são ajustados no próprio celular, tocando em Editar na Mesa.
+694|Tudo da segunda tela fica aqui: ligar o painel, QR code, aparelhos pareados, regras de automação e OBS. A mesa de botões e os widgets como agenda e clima são ajustados no próprio celular, tocando em Editar na Mesa.
 695|Painel remoto (celular, tablet ou outra tela)
 696|O QR code aparece aqui quando o painel estiver ligado.
 697|Aponte a câmera do celular para o código ou copie o endereço para abrir em outra tela, como um segundo monitor. O aparelho precisa estar na mesma rede do PC; se o PC estiver em duas redes, escolha abaixo a certa.
@@ -1776,76 +1776,75 @@
 1775|Ping (ms)
 1776|FPS
 1777|Jogo aberto (1 = sim, 0 = não)
-1778|Valor enviado por webhook (nome abaixo)
-1779|Programa aberto (nome abaixo; 1 = sim)
-1780|Programa em primeiro plano (nome abaixo; 1 = sim)
-1781|Minutos sem mexer no PC
-1782|Dentro do horário (abaixo, ex. 22:00-07:00; 1 = sim)
-1783|Microfone em uso (1 = sim)
-1784|Câmera em uso (1 = sim)
-1785|No ar: microfone ou câmera em uso (1 = sim)
-1786|Avisar no celular e na bandeja
-1787|Chamar um endereço http (Home Assistant, IFTTT, webhook)
-1788|Abrir programa, pasta ou endereço
-1789|Apertar um atalho de teclado
-1790|Rodar uma macro
-1791|Tocar um som (.wav)
-1792|Ligar o Modo Gamer
-1793|Apagar a tela
-1794|Trocar a página do celular (1, 2, 3, mesa ou stream)
-1795|Tirar o silêncio de emergência
-1796|Regra de automação disparada
-1797|Regras de automação
-1798|Quando um indicador passar do valor por alguns segundos, o programa faz a ação escolhida (no máximo uma vez a cada 30 s por regra). Em "Nome ou horário" vai o nome do programa ou a janela de horário.
-1799|Nome:
-1800|Quando:
-1801|Nome ou horário:
-1802|Condição:
-1803|acima de
-1804|abaixo de
-1805|por
-1806|segundos
-1807|Fazer:
-1808|Texto ou destino:
-1809|Regra ligada
-1810|Salvar regra
-1811|Nova regra
-1812|Ficha do PC
-1813|verificado em 
-1814|Melhores FPS médios
-1815|Sem partidas gravadas ainda.
-1816|FPS de cada jogo antes e depois das otimizações
-1817|Salvar imagem
-1818|A live está perdendo quadros no OBS ({0}% nos últimos instantes). Baixe a resolução ou o bitrate, ou feche programas pesados.
-1819|Manutenção semanal: {0} MB de arquivos temporários limpos.
-1820|O BMonitor HUD fechou por um erro da última vez. Quer copiar o relatório e abrir a página de problemas para avisar o desenvolvedor? Nada é enviado sozinho; o relatório não tem dados pessoais além do erro.
-1821|Relatório de erro
-1822|nvidia display
-1823|Em execução
-1824|Desconhecido
-1825|Serviços: 
-1826| parado(s)
-1827| não pôde(m) parar
-1828| reiniciado(s)
-1829| falhou
-1830|Serviços para parar
-1831|Serviços que não são do Windows (como no MSCONFIG). Os marcados são parados ao ligar o Modo Gamer e iniciados de novo ao desligar.
-1832|Pare só o que você conhece (launchers, atualizadores, sincronização). Serviços de áudio, anti-cheat, vídeo e antivírus ficam protegidos e aparecem em cinza. Parar um serviço pode desligar o programa que depende dele até o Modo Gamer terminar.
-1833|(não encontrado)
-1834| serviço(s)).\nEla será usada pelo Modo Gamer se a opção estiver marcada.
-1835|Serviços
-1836|Sobre o projeto
-1837|Obrigado por usar o BMonitor HUD
-1838|Feito para quem leva o jogo a sério: mais FPS, menos distração e o seu PC sob controle. 
-1839|Cada pessoa que usa e indica ajuda este projeto a crescer e a ficar ainda melhor.
-1840|Criado por
-1841|Não foi possível abrir o vídeo. O arquivo está em: 
-1842|Melhorias e correções gerais.
-1843|Atualizar agora
-1844|O programa fecha e reabre sozinho.
-1845|Bora jogar!
-1846|Você está na versão 
-1847|. A versão 
-1848| traz estas novidades:
-1849|Novidades desta versão
-1850|Obrigado por atualizar. Veja o que mudou:
+1778|Programa aberto (nome abaixo; 1 = sim)
+1779|Programa em primeiro plano (nome abaixo; 1 = sim)
+1780|Minutos sem mexer no PC
+1781|Dentro do horário (abaixo, ex. 22:00-07:00; 1 = sim)
+1782|Microfone em uso (1 = sim)
+1783|Câmera em uso (1 = sim)
+1784|No ar: microfone ou câmera em uso (1 = sim)
+1785|Avisar no celular e na bandeja
+1786|Chamar um endereço http (Home Assistant, IFTTT, webhook)
+1787|Abrir programa, pasta ou endereço
+1788|Apertar um atalho de teclado
+1789|Rodar uma macro
+1790|Tocar um som (.wav)
+1791|Ligar o Modo Gamer
+1792|Apagar a tela
+1793|Trocar a página do celular (1, 2, 3, mesa ou stream)
+1794|Tirar o silêncio de emergência
+1795|Regra de automação disparada
+1796|Regras de automação
+1797|Quando um indicador passar do valor por alguns segundos, o programa faz a ação escolhida (no máximo uma vez a cada 30 s por regra). Em "Nome ou horário" vai o nome do programa ou a janela de horário.
+1798|Nome:
+1799|Quando:
+1800|Nome ou horário:
+1801|Condição:
+1802|acima de
+1803|abaixo de
+1804|por
+1805|segundos
+1806|Fazer:
+1807|Texto ou destino:
+1808|Regra ligada
+1809|Salvar regra
+1810|Nova regra
+1811|Ficha do PC
+1812|verificado em 
+1813|Melhores FPS médios
+1814|Sem partidas gravadas ainda.
+1815|FPS de cada jogo antes e depois das otimizações
+1816|Salvar imagem
+1817|A live está perdendo quadros no OBS ({0}% nos últimos instantes). Baixe a resolução ou o bitrate, ou feche programas pesados.
+1818|Manutenção semanal: {0} MB de arquivos temporários limpos.
+1819|O BMonitor HUD fechou por um erro da última vez. Quer copiar o relatório e abrir a página de problemas para avisar o desenvolvedor? Nada é enviado sozinho; o relatório não tem dados pessoais além do erro.
+1820|Relatório de erro
+1821|nvidia display
+1822|Em execução
+1823|Desconhecido
+1824|Serviços: 
+1825| parado(s)
+1826| não pôde(m) parar
+1827| reiniciado(s)
+1828| falhou
+1829|Serviços para parar
+1830|Serviços que não são do Windows (como no MSCONFIG). Os marcados são parados ao ligar o Modo Gamer e iniciados de novo ao desligar.
+1831|Pare só o que você conhece (launchers, atualizadores, sincronização). Serviços de áudio, anti-cheat, vídeo e antivírus ficam protegidos e aparecem em cinza. Parar um serviço pode desligar o programa que depende dele até o Modo Gamer terminar.
+1832|(não encontrado)
+1833| serviço(s)).\nEla será usada pelo Modo Gamer se a opção estiver marcada.
+1834|Serviços
+1835|Sobre o projeto
+1836|Obrigado por usar o BMonitor HUD
+1837|Feito para quem leva o jogo a sério: mais FPS, menos distração e o seu PC sob controle. 
+1838|Cada pessoa que usa e indica ajuda este projeto a crescer e a ficar ainda melhor.
+1839|Criado por
+1840|Não foi possível abrir o vídeo. O arquivo está em: 
+1841|Melhorias e correções gerais.
+1842|Atualizar agora
+1843|O programa fecha e reabre sozinho.
+1844|Bora jogar!
+1845|Você está na versão 
+1846|. A versão 
+1847| traz estas novidades:
+1848|Novidades desta versão
+1849|Obrigado por atualizar. Veja o que mudou:

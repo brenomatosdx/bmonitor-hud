@@ -190,6 +190,7 @@ svg.i{width:20px;height:20px;display:block;flex:none}
 .dkb .ic.vl{font-size:18px;font-weight:600;padding:0;border-radius:0;color:var(--t1)}
 .dkb .ic.bgx{font-size:34px;font-weight:500;padding:0;border-radius:0;letter-spacing:0;color:var(--t1);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:10px}
 .dkb .ic.bgx svg.i{width:24px;height:24px;color:var(--t2)}
+.dkb .ic.pl3{display:flex;flex-direction:column;gap:6px;width:100%;padding:0 2px;font-size:12px;font-weight:400;color:var(--t2);text-align:left;height:auto}.pl3 .pr{display:block}.pl3 .pq{display:flex;justify-content:space-between;gap:6px;line-height:1.2}.pl3 .pq i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t1);font-weight:500}.pl3 .pq b{font-weight:400;color:var(--t2);white-space:nowrap;font-variant-numeric:tabular-nums}.pl3 .pbr{display:block;height:3px;margin-top:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}.pl3 .pbr u{display:block;height:100%;border-radius:2px;background:var(--ac,#ff6b81);text-decoration:none}
 .dkb[data-k=clock] .nm{text-transform:none}
 .rgc .rb{stroke:rgba(232,238,246,.1)}.rgc .rv{font-weight:600;font-variant-numeric:tabular-nums}
 .vf{background:var(--af,rgba(0,230,255,.22));transition:width .3s var(--ease),opacity .3s}
@@ -773,6 +774,7 @@ var NOKC={stat:1,clock:1,fpsg:1,volume:1,dc_vol:1,health:1,focus:1};
 function bcol(b){return/^#[0-9a-fA-F]{6}$/.test(b.c||'')?b.c:(NOKC[b.k]?'':(KC[b.i2]||KC[b.k]||''))}
 function tint(b){var c=bcol(b)||'#a3e635';return'--ac:'+c+';--af:'+rgba(c,.14)+';--ab:'+rgba(c,.4)}
 function icHtml(b,f){var k=b.k;
+ if(k==='procs')return'<span class="ic pl3">--</span>';
  if(WKS[k]&&k!=='mixer'&&k!=='ambient')return'<span class="ic bgx wx">--</span>';
  if(k==='stat')return'<span class="ic rgc"><svg viewBox="0 0 44 44"><circle class="rb" cx="22" cy="22" r="20"/><circle class="rf" cx="22" cy="22" r="20"/></svg><b class="rv">--</b></span>';
  if(k==='clock')return'<span class="ic bgx">--:--</span>';
@@ -794,7 +796,7 @@ function refreshClock(){var el=$(DK.mesa.el);if(!el||view!=='desk')return;var c=
  for(i=0;i<c.length;i++){setTx(c[i].getElementsByClassName('ic')[0],hm);setTx(c[i].getElementsByClassName('nm')[0],esc(dt))}}
 setInterval(refreshClock,1000);
 // widgets do celular: timer, pomodoro, cronometro, relogio mundial, clima, contador, nota, bateria, discos, rede, valor externo, Steam, modo ambiente, mixer
-var WKS={nowplaying:1,timer:1,pomo:1,stopw:1,world:1,weather:1,counter:1,note:1,battery:1,disks:1,netw:1,feed:1,steam:1,ambient:1,mixer:1,inbox:1,agenda:1,forecast:1,countdown:1,dayprog:1,quote:1,gpu:1,webpage:1,ha:1,panic:1,typing:1},BAT=null,WX={};
+var WKS={nowplaying:1,timer:1,pomo:1,stopw:1,world:1,weather:1,counter:1,note:1,battery:1,disks:1,netw:1,feed:1,steam:1,ambient:1,mixer:1,inbox:1,agenda:1,forecast:1,countdown:1,dayprog:1,quote:1,gpu:1,webpage:1,ha:1,panic:1,typing:1,procs:1},BAT=null,WX={};
 function wKey(b){return'w_'+b.k+'_'+(b.t||b.n)}
 function wGet(b){try{return JSON.parse(ls(wKey(b))||'{}')}catch(e){return{}}}
 function wSet(b,o){ls(wKey(b),JSON.stringify(o))}
@@ -814,6 +816,7 @@ function wTick(b,o){var n=Date.now();
  if(b.k==='disks'){var dk=last&&last.dk||[],w=null,i;for(i=0;i<dk.length;i++)if(!w||dk[i][1]>w[1])w=dk[i];return[w?esc(w[0])+' '+w[1]+'%':'--',S.wDisks]}
  if(b.k==='netw'){return[last?'&darr; '+bps(last.nd):'--',last?'&uarr; '+bps(last.nu):S.wNet]}
  if(b.k==='feed'){var v=last&&last.fd&&last.fd[b.t||''];return[v?esc(v):'--',b.t||b.n]}
+ if(b.k==='procs'){var pp=PS.top||[],ph='',pi,pm=pp[0]?pp[0].m:1;for(pi=0;pi<3;pi++)if(pp[pi])ph+='<span class="pr"><span class="pq"><i>'+esc(pp[pi].n)+'</i><b>'+psMem(pp[pi].m)+'</b></span><span class="pbr"><u style="width:'+Math.max(4,Math.round(pp[pi].m/pm*100))+'%"></u></span></span>';return[ph||'--',b.n||S.procsH]}
  if(b.k==='nowplaying'){return[last&&last.np?'&#9835;':'--',last&&last.np?esc(last.np):S.wNoMusic]}
  if(b.k==='steam'){return[last&&last.st?'&#9654;':'--',last&&last.st?esc(last.st):S.wNoGame]}
  if(b.k==='weather'||b.k==='forecast'){var wf=FC[b.t||''],c=WX[b.t||''],fd=wf&&wf.w&&wf.w.daily,cu=wf&&wf.w&&wf.w.current,nm=esc(capCity(b.t||b.n));
@@ -837,8 +840,9 @@ function wWeather(b){var city=b.t||'',c=WX[city];if(!city||(c&&Date.now()-c.at<9
  fetch('https://geocoding-api.open-meteo.com/v1/search?language=pt&count='+(rg?20:1)+'&name='+encodeURIComponent(nm0)).then(function(r){return r.json()}).then(function(g){var rs=g.results||[],p=rs[0],q;if(rg)for(q=0;q<rs.length;q++){var a1=(rs[q].admin1||'').toLowerCase(),co=(rs[q].country||'').toLowerCase(),cc=(rs[q].country_code||'').toLowerCase();if(a1.indexOf(rg)===0||co.indexOf(rg)===0||cc===rg){p=rs[q];break}}if(!p)throw 0;
   return fetch('https://api.open-meteo.com/v1/forecast?current=temperature_2m&latitude='+p.latitude+'&longitude='+p.longitude).then(function(r){return r.json()})}).then(function(w){WX[city]={at:Date.now(),t:w.current.temperature_2m};ls('wx_'+city,JSON.stringify(WX[city]))}).catch(function(){WX[city]={at:Date.now()-8e5,t:NaN}})}
 function refreshW(){var dk=DK.mesa,el=$(dk.el);if(!el||view!=='desk'||!dk.j||!dk.j.b)return;var bs=el.querySelectorAll('.dkb[data-k]'),i,b,r;
- for(i=0;i<bs.length;i++){b=dk.j.b[+bs[i].getAttribute('data-i')];if(!b||!WKS[b.k])continue;if(b.k==='nowplaying'){npUpdate(bs[i],b);continue}if(b.k==='weather')wWeather(b);if(b.k==='agenda')wAgenda(b.t||'');if(b.k==='forecast'||b.k==='weather')wForecast(b.t||'');if(b.k==='ha')wHA(b.t||'');r=wTick(b,wGet(b));if(r){setTx(bs[i].getElementsByClassName('ic')[0],r[0]);setTx(bs[i].getElementsByClassName('nm')[0],r[1])}}}
+ for(i=0;i<bs.length;i++){b=dk.j.b[+bs[i].getAttribute('data-i')];if(!b||!WKS[b.k])continue;if(b.k==='nowplaying'){npUpdate(bs[i],b);continue}if(b.k==='procs')procsTop();if(b.k==='weather')wWeather(b);if(b.k==='agenda')wAgenda(b.t||'');if(b.k==='forecast'||b.k==='weather')wForecast(b.t||'');if(b.k==='ha')wHA(b.t||'');r=wTick(b,wGet(b));if(r){setTx(bs[i].getElementsByClassName('ic')[0],r[0]);setTx(bs[i].getElementsByClassName('nm')[0],r[1])}}}
 setInterval(refreshW,1000);
+var PB=0,PT=0;function procsTop(){if(PB||document.hidden||LV<1||Date.now()-PT<8000)return;PB=1;PT=Date.now();api('/x/procs').then(function(j){PB=0;if(j&&j.p){PS.top=j.p.slice().sort(function(a,b){return b.m-a.m}).slice(0,3);refreshW()}}).catch(function(){PB=0})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&ls('wl')==='1'){WL=null;wake(true)}});setTimeout(function(){if(ls('wl')==='1')wake(true)},1500);
 try{if(navigator.getBattery)navigator.getBattery().then(function(b){BAT=b;b.onlevelchange=b.onchargingchange=refreshW})}catch(e){}
 // toque: o terco esquerdo zera (cronometro, timer, pomodoro) ou diminui (contador)
@@ -999,7 +1003,7 @@ function runHealth(me,cb){if(hsBusy)return;hsBusy=1;toast(S.hsRun);
   if(last){last.hs=j.s;last.hsa=0}refreshHealth();toast(S.hsDone.replace('{0}',j.s));if(cb)cb(j)}).catch(function(){end();toast(S.fail);if(cb)cb(null)})}
 // Mesa e Stream: grade densa com tamanhos (1x1, 2x1, 2x2). Segurar um widget entra na edicao; na edicao, segurar e arrastar muda a ordem e tocar abre o painel do widget
 var GPLUS=G('<path d="M12 5v14M5 12h14"/>'),LI={stat:G('<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'),clock:G('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')},lpAt=0,SW=['#00e6ff','#5aa9ff','#b388ff','#ff5c8a','#ff5252','#ffaa00','#ffd54f','#8cff00','#2de2c4'];
-function szOf(b){return b.s>=1&&b.s<=3?b.s:(WKS[b.k]&&b.k!=='mixer'&&b.k!=='ambient'&&b.k!=='counter'&&b.k!=='battery'?2:b.k==='volume'||b.k==='dc_vol'||b.k==='clock'||b.k==='focus'||b.k==='fpsg'?2:1)}
+function szOf(b){return b.s>=1&&b.s<=3?b.s:(WKS[b.k]&&b.k!=='mixer'&&b.k!=='ambient'&&b.k!=='counter'&&b.k!=='battery'&&b.k!=='procs'?2:b.k==='volume'||b.k==='dc_vol'||b.k==='clock'||b.k==='focus'||b.k==='fpsg'?2:1)}
 function szCls(n){return n===3?' w3':n===2?' w2':''}
 // as linhas da grade tem a altura da largura de uma coluna, assim o Grande (2x2) fica quadrado
 function fitDk(){var g=document.querySelectorAll('.view.on .dk'),i,c,w,n,gap;

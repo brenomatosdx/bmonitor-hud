@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.12.8.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.12.8.0")]
+[assembly: System.Reflection.AssemblyVersion("2.12.9.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.12.9.0")]
 
 namespace PCMonitor
 {
@@ -4967,7 +4967,7 @@ namespace PCMonitor
             p.AutoScroll = true;
             p.MouseEnter += delegate { p.Focus(); };
             int y = 6;
-            Label intro = Lbl(p, Lang.T("Tudo da segunda tela fica aqui: ligar o painel, QR code, aparelhos pareados, regras de automação, webhook e OBS. A mesa de botões e os widgets como agenda, clima, Home Assistant e página web são ajustados no próprio celular, tocando em Editar na Mesa."), 8, y, 510, 70); intro.ForeColor = Theme.Dim; y += 76;
+            Label intro = Lbl(p, Lang.T("Tudo da segunda tela fica aqui: ligar o painel, QR code, aparelhos pareados, regras de automação e OBS. A mesa de botões e os widgets como agenda e clima são ajustados no próprio celular, tocando em Editar na Mesa."), 8, y, 510, 70); intro.ForeColor = Theme.Dim; y += 76;
             Section(p, Lang.T("Painel remoto (celular, tablet ou outra tela)"), ref y);
             y += 30;   // a caixa de selecao fica em y - 30; o QR code vem logo abaixo
             QrBox qr = new QrBox(); qr.Placeholder = Lang.T("O QR code aparece aqui quando o painel estiver ligado."); qr.SetBounds(38, y, 176, 176); p.Controls.Add(qr);

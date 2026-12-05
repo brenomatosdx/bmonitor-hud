@@ -668,7 +668,6 @@
 691|Sharp FPS drop
 692|Frequent stutters
 693|Laptop on battery
-694|Everything about the second screen is here: turning the panel on, QR code, paired devices, automation rules, webhook and OBS. The button desk and widgets like calendar, weather, Home Assistant and web page are set up on the phone itself, by tapping Edit on the Desk.
 695|Remote panel (phone, tablet or another screen)
 696|The QR code appears here when the dashboard is on.
 697|Point the phone camera at the code or copy the address to open it on another screen, such as a second monitor. The device must be on the same network as the PC; if the PC is on two networks, pick the right one below.
@@ -1732,75 +1731,75 @@
 1775|Ping (ms)
 1776|FPS
 1777|Game open (1 = yes, 0 = no)
-1778|Value sent by webhook (name below)
-1779|Program running (name below; 1 = yes)
-1780|Program in the foreground (name below; 1 = yes)
-1781|Minutes without touching the PC
-1782|Within the time window (below, e.g. 22:00-07:00; 1 = yes)
-1783|Microphone in use (1 = yes)
-1784|Camera in use (1 = yes)
-1785|On air: microphone or camera in use (1 = yes)
-1786|Notify on phone and tray
-1787|Call an http address (Home Assistant, IFTTT, webhook)
-1788|Open program, folder or address
-1789|Press a keyboard shortcut
-1790|Run a macro
-1791|Play a sound (.wav)
-1792|Turn on Gamer Mode
-1793|Turn off the screen
-1794|Change the phone page (1, 2, 3, mesa or stream)
-1795|Turn off the emergency mute
-1796|Automation rule triggered
-1797|Automation rules
-1798|When an indicator passes the value for a few seconds, the program does the chosen action (at most once every 30 s per rule). In "Name or time" put the program name or the time window.
-1799|Name:
-1800|When:
-1801|Name or time:
-1802|Condition:
-1803|above
-1804|below
-1805|for
-1806|seconds
-1807|Do:
-1808|Text or target:
-1809|Rule on
-1810|Save rule
-1811|New rule
-1812|PC card
-1813|checked on 
-1814|Best average FPS
-1815|No recorded matches yet.
-1816|FPS of each game before and after optimizations
-1817|Save image
-1818|The stream is dropping frames in OBS ({0}% recently). Lower the resolution or bitrate, or close heavy programs.
-1819|Weekly maintenance: {0} MB of temporary files cleaned.
-1820|BMonitor HUD closed because of an error last time. Do you want to copy the report and open the issues page to let the developer know? Nothing is sent automatically; the report has no personal data besides the error.
-1821|Error report
-1823|Running
-1824|Unknown
-1825|Services:
-1826| stopped
-1827| could not stop
-1828| restarted
-1829| failed
-1830|Services to stop
-1831|Non-Windows services (like MSCONFIG). The checked ones are stopped when Gamer Mode turns on and started again when it turns off.
-1832|Stop only what you know (launchers, updaters, sync). Audio, anti-cheat, video and antivirus services are protected and shown in gray. Stopping a service can turn off the program that depends on it until Gamer Mode ends.
-1833|(not found)
-1834| service(s)).\nIt will be used by Gamer Mode if the option is checked.
-1835|Services
-1836|About the project
-1837|Thanks for using BMonitor HUD
-1838|Made for those who take gaming seriously: more FPS, less distraction and your PC under control. 
-1839|Everyone who uses and recommends it helps this project grow and get even better.
-1840|Created by
-1841|Could not open the video. The file is at: 
-1842|General improvements and fixes.
-1843|Update now
-1844|The program closes and reopens by itself.
-1845|Let's play!
-1846|You are on version
-1847|. Version
-1848| brings these new features:
-1849|What's new in this version
-1850|Thanks for updating. Here's what changed:
+1778|Program running (name below; 1 = yes)
+1779|Program in the foreground (name below; 1 = yes)
+1780|Minutes without touching the PC
+1781|Within the time window (below, e.g. 22:00-07:00; 1 = yes)
+1782|Microphone in use (1 = yes)
+1783|Camera in use (1 = yes)
+1784|On air: microphone or camera in use (1 = yes)
+1785|Notify on phone and tray
+1786|Call an http address (Home Assistant, IFTTT, webhook)
+1787|Open program, folder or address
+1788|Press a keyboard shortcut
+1789|Run a macro
+1790|Play a sound (.wav)
+1791|Turn on Gamer Mode
+1792|Turn off the screen
+1793|Change the phone page (1, 2, 3, mesa or stream)
+1794|Turn off the emergency mute
+1795|Automation rule triggered
+1796|Automation rules
+1797|When an indicator passes the value for a few seconds, the program does the chosen action (at most once every 30 s per rule). In "Name or time" put the program name or the time window.
+1798|Name:
+1799|When:
+1800|Name or time:
+1801|Condition:
+1802|above
+1803|below
+1804|for
+1805|seconds
+1806|Do:
+1807|Text or target:
+1808|Rule on
+1809|Save rule
+1810|New rule
+1811|PC card
+1812|checked on 
+1813|Best average FPS
+1814|No recorded matches yet.
+1815|FPS of each game before and after optimizations
+1816|Save image
+1817|The stream is dropping frames in OBS ({0}% recently). Lower the resolution or bitrate, or close heavy programs.
+1818|Weekly maintenance: {0} MB of temporary files cleaned.
+1819|BMonitor HUD closed because of an error last time. Do you want to copy the report and open the issues page to let the developer know? Nothing is sent automatically; the report has no personal data besides the error.
+1820|Error report
+1822|Running
+1823|Unknown
+1824|Services:
+1825| stopped
+1826| could not stop
+1827| restarted
+1828| failed
+1829|Services to stop
+1830|Non-Windows services (like MSCONFIG). The checked ones are stopped when Gamer Mode turns on and started again when it turns off.
+1831|Stop only what you know (launchers, updaters, sync). Audio, anti-cheat, video and antivirus services are protected and shown in gray. Stopping a service can turn off the program that depends on it until Gamer Mode ends.
+1832|(not found)
+1833| service(s)).\nIt will be used by Gamer Mode if the option is checked.
+1834|Services
+1835|About the project
+1836|Thanks for using BMonitor HUD
+1837|Made for those who take gaming seriously: more FPS, less distraction and your PC under control. 
+1838|Everyone who uses and recommends it helps this project grow and get even better.
+1839|Created by
+1840|Could not open the video. The file is at: 
+1841|General improvements and fixes.
+1842|Update now
+1843|The program closes and reopens by itself.
+1844|Let's play!
+1845|You are on version
+1846|. Version
+1847| brings these new features:
+1848|What's new in this version
+1849|Thanks for updating. Here's what changed:
+694|Everything about the second screen is here: turning the panel on, QR code, paired devices, automation rules and OBS. The button desk and widgets like calendar and weather are adjusted on the phone itself, by tapping Edit on the Desk.

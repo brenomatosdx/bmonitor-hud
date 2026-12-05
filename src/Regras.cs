@@ -26,7 +26,7 @@ namespace PCMonitor
         public static readonly string[][] Metrics = new string[][] {
             new string[] { "cpu", Lang.T("Uso da CPU (%)") }, new string[] { "gpu", Lang.T("Uso da GPU (%)") }, new string[] { "ram", Lang.T("Uso da RAM (%)") },
             new string[] { "cpuT", Lang.T("Temperatura da CPU (°C)") }, new string[] { "gpuT", Lang.T("Temperatura da GPU (°C)") }, new string[] { "ping", Lang.T("Ping (ms)") },
-            new string[] { "fps", Lang.T("FPS") }, new string[] { "game", Lang.T("Jogo aberto (1 = sim, 0 = não)") }, new string[] { "feed", Lang.T("Valor enviado por webhook (nome abaixo)") },
+            new string[] { "fps", Lang.T("FPS") }, new string[] { "game", Lang.T("Jogo aberto (1 = sim, 0 = não)") },
             new string[] { "proc", Lang.T("Programa aberto (nome abaixo; 1 = sim)") }, new string[] { "fg", Lang.T("Programa em primeiro plano (nome abaixo; 1 = sim)") }, new string[] { "idle", Lang.T("Minutos sem mexer no PC") },
             new string[] { "time", Lang.T("Dentro do horário (abaixo, ex. 22:00-07:00; 1 = sim)") }, new string[] { "mic", Lang.T("Microfone em uso (1 = sim)") }, new string[] { "cam", Lang.T("Câmera em uso (1 = sim)") }, new string[] { "live", Lang.T("No ar: microfone ou câmera em uso (1 = sim)") } };
         public static readonly string[][] Acts = new string[][] {

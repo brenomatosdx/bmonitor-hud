@@ -667,15 +667,6 @@ namespace PCMonitor
 
         static void Handle(HttpListenerContext c)
         {
-            if (c.Request.Url.AbsolutePath == "/hook")
-            {
-                string hk = c.Request.QueryString["h"];
-                if (string.IsNullOrEmpty(AppSettings.HookKey) || hk != AppSettings.HookKey) { Send(c, 403, "text/plain", "403"); return; }
-                string hm = c.Request.QueryString["m"];
-                if (!string.IsNullOrEmpty(hm)) { Inbox.Add(hm); Send(c, 200, "application/json", "{\"ok\":1}"); return; }
-                bool hok = Feeds.Set(c.Request.QueryString["n"], c.Request.QueryString["v"]);
-                Send(c, hok ? 200 : 400, "application/json", hok ? "{\"ok\":1}" : "{\"ok\":0}"); return;
-            }
             string k = c.Request.QueryString["k"];
             if (string.IsNullOrEmpty(AppSettings.PhoneKey) || k != AppSettings.PhoneKey) { Send(c, 403, "text/plain", "403"); return; }
             string path = c.Request.Url.AbsolutePath, tk = c.Request.Headers["X-Tk"];
@@ -1125,12 +1116,6 @@ namespace PCMonitor
             return good;
         }
 
-        // link do webhook: qualquer programa na rede local manda um valor (n = nome, v = valor)
-        public static string HookUrl()
-        {
-            string u = LocalUrl(); int i = u.IndexOf("/?k=", StringComparison.Ordinal); if (i > 0) u = u.Substring(0, i);
-            return u + "/hook?h=" + AppSettings.HookKey + "&n=valor&v=123";
-        }
         public static int Pick;   // qual endereco da lista esta escolhido
         public static string UrlFor(string ip) { return "http://" + ip + ":" + Port + "/?k=" + AppSettings.PhoneKey; }
 
