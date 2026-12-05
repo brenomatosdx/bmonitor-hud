@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.12.9.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.12.9.0")]
+[assembly: System.Reflection.AssemblyVersion("2.13.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.13.0.0")]
 
 namespace PCMonitor
 {
@@ -56,6 +56,7 @@ namespace PCMonitor
     {
         public static int OpacityFull = 95;
         public static int OpacityBar = 85;
+        public static int OpacityBarText = 100;   // opacidade dos numeros da barra compacta (a do fundo fica em OpacityBar)
         public static bool ClickThroughBar = false;
         public static bool SingleColor = false;
         // 0 baixo, 1 médio, 2 alto, 3 crítico, 4 rótulos, 5 cor única
@@ -141,7 +142,7 @@ namespace PCMonitor
 
         public static void Defaults()
         {
-            OpacityFull = 95; OpacityBar = 85; ClickThroughBar = false; SingleColor = false;
+            OpacityFull = 95; OpacityBar = 85; OpacityBarText = 100; ClickThroughBar = false; SingleColor = false;
             Colors[0] = Color.FromArgb(255, 140, 255, 0);
             Colors[1] = Color.FromArgb(255, 0, 230, 255);
             Colors[2] = Color.FromArgb(255, 255, 170, 0);
@@ -166,6 +167,7 @@ namespace PCMonitor
             System.Text.StringBuilder sb = new System.Text.StringBuilder();
             sb.AppendLine("OpacityFull=" + OpacityFull);
             sb.AppendLine("OpacityBar=" + OpacityBar);
+            sb.AppendLine("OpacityBarText=" + OpacityBarText);
             sb.AppendLine("ClickThroughBar=" + (ClickThroughBar ? 1 : 0));
             sb.AppendLine("SingleColor=" + (SingleColor ? 1 : 0));
             for (int i = 0; i < Colors.Length; i++)
@@ -237,7 +239,8 @@ namespace PCMonitor
                     if (eq < 1) continue;
                     string k = line.Substring(0, eq), v = line.Substring(eq + 1);
                     if (k == "OpacityFull") OpacityFull = Math.Max(20, Math.Min(100, int.Parse(v)));
-                    else if (k == "OpacityBar") OpacityBar = Math.Max(20, Math.Min(100, int.Parse(v)));
+                    else if (k == "OpacityBar") OpacityBar = Math.Max(0, Math.Min(100, int.Parse(v)));
+                    else if (k == "OpacityBarText") OpacityBarText = int.Parse(v) < 0 ? 100 : Math.Max(20, Math.Min(100, int.Parse(v)));
                     else if (k == "ClickThroughBar") ClickThroughBar = v == "1";
                     else if (k == "SingleColor") SingleColor = v == "1";
                     else if (k == "BarMask") BarMask = int.Parse(v) & 2047;
@@ -1191,6 +1194,16 @@ namespace PCMonitor
     static class Native
     {
         [DllImport("user32.dll")] public static extern bool ReleaseCapture();
+        [StructLayout(LayoutKind.Sequential)] public struct POINT { public int x, y; }
+        [StructLayout(LayoutKind.Sequential)] public struct SIZE { public int cx, cy; }
+        [StructLayout(LayoutKind.Sequential, Pack = 1)] public struct BLENDFUNCTION { public byte BlendOp, BlendFlags, SourceConstantAlpha, AlphaFormat; }
+        [DllImport("user32.dll", SetLastError = true)] public static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, IntPtr pptDst, ref SIZE psize, IntPtr hdcSrc, ref POINT pptSrc, int crKey, ref BLENDFUNCTION pblend, int dwFlags);
+        [DllImport("user32.dll")] public static extern IntPtr GetDC(IntPtr hWnd);
+        [DllImport("user32.dll")] public static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
+        [DllImport("gdi32.dll")] public static extern IntPtr CreateCompatibleDC(IntPtr hDC);
+        [DllImport("gdi32.dll")] public static extern IntPtr SelectObject(IntPtr hDC, IntPtr hObj);
+        [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr hObj);
+        [DllImport("gdi32.dll")] public static extern bool DeleteDC(IntPtr hDC);
         [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr hWnd, int id, uint mods, uint vk);
         [DllImport("user32.dll")] public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
         [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
@@ -2420,6 +2433,7 @@ namespace PCMonitor
                 cp.ExStyle |= 0x08000000;                       // WS_EX_NOACTIVATE
                 if (!AppSettings.ShowTaskbar) cp.ExStyle |= 0x80;   // WS_EX_TOOLWINDOW: so na bandeja, sem botao na barra de tarefas nem no Alt+Tab
                 if (compact && (AppSettings.ClickThroughBar || AppSettings.LockPos)) cp.ExStyle |= 0x20 | 0x80000; // click-through (tambem com a posicao travada)
+                if (WantPerPixel()) cp.ExStyle |= 0x80000;   // janela em camadas: fundo e numeros da barra com transparencias diferentes
                 return cp;
             }
         }
@@ -2552,7 +2566,9 @@ namespace PCMonitor
             // botao na barra de tarefas ligado/desligado (o Windows recria a janela, entao os recursos que dependem dela sao reaplicados abaixo)
             if (IsHandleCreated && ShowInTaskbar != AppSettings.ShowTaskbar) ShowInTaskbar = AppSettings.ShowTaskbar;
             SyncLockMenu();
-            Opacity = (compact ? AppSettings.OpacityBar : AppSettings.OpacityFull) / 100.0;
+            bool pp = WantPerPixel();
+            if (pp != ppActive) { ppActive = pp; if (IsHandleCreated) { Opacity = 1.0; RecreateHandle(); } }
+            Opacity = pp ? 1.0 : (compact ? AppSettings.OpacityBar : AppSettings.OpacityFull) / 100.0;
             foreach (SolidBrush b in brushes.Values) b.Dispose();
             brushes.Clear();
             foreach (Pen p in pens.Values) p.Dispose();
@@ -3263,6 +3279,7 @@ namespace PCMonitor
         {
             base.OnVisibleChanged(e);
             mon.Enabled = Visible; // oculto = não coleta nada
+            if (ppActive && compact && Visible) RenderLayered();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -3553,8 +3570,65 @@ namespace PCMonitor
         }
 
         // ── Pintura ──
+        bool ppActive, inRender;
+        static bool WantPerPixelOn(bool c) { return c; }
+        bool WantPerPixel() { return WantPerPixelOn(compact); }
+        protected override void OnInvalidated(InvalidateEventArgs e) { base.OnInvalidated(e); if (ppActive && compact) RenderLayered(); }
+        protected override void OnSizeChanged(EventArgs e) { base.OnSizeChanged(e); if (ppActive && compact) RenderLayered(); }
+
+        // Barra compacta com dois niveis de transparencia: o fundo e os numeros. Desenha a barra num bitmap e entrega ao Windows com alfa por pixel.
+        void RenderLayered()
+        {
+            if (inRender || !IsHandleCreated || !compact) return;
+            int w = Width, h = Height; if (w < 4 || h < 4) return;
+            inRender = true;
+            IntPtr scr = IntPtr.Zero, mem = IntPtr.Zero, hb = IntPtr.Zero, old = IntPtr.Zero;
+            try
+            {
+                using (Bitmap full = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+                using (Bitmap bg = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+                {
+                    using (Graphics g = Graphics.FromImage(full)) { g.Clear(Color.Transparent); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; PaintCompact(g, w, h); }
+                    using (Graphics g2 = Graphics.FromImage(bg)) { g2.Clear(Color.Transparent); g2.SmoothingMode = SmoothingMode.AntiAlias; RoundRect(g2, new RectangleF(0, 0, w, h), 5, BgDark, Border, 1); }
+                    Rectangle r = new Rectangle(0, 0, w, h);
+                    System.Drawing.Imaging.BitmapData fd = full.LockBits(r, System.Drawing.Imaging.ImageLockMode.ReadWrite, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+                    System.Drawing.Imaging.BitmapData bd = bg.LockBits(r, System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+                    int n = w * h; int[] fp = new int[n], bp = new int[n];
+                    Marshal.Copy(fd.Scan0, fp, 0, n); Marshal.Copy(bd.Scan0, bp, 0, n);
+                    int ba = AppSettings.OpacityBar * 255 / 100, ta = AppSettings.OpacityBarText * 255 / 100;
+                    for (int i = 0; i < n; i++)
+                    {
+                        int f = fp[i], a = (f >> 24) & 255; if (a == 0) continue;
+                        int b = bp[i];
+                        int d = Math.Max(Math.Abs(((f >> 16) & 255) - ((b >> 16) & 255)), Math.Max(Math.Abs(((f >> 8) & 255) - ((b >> 8) & 255)), Math.Abs((f & 255) - (b & 255))));
+                        d = Math.Max(d, Math.Abs(a - ((b >> 24) & 255)));
+                        int k = d >= 48 ? 255 : d * 255 / 48;   // 0 = fundo da barra, 255 = numero ou desenho
+                        int al = (ba + (ta - ba) * k / 255) * a / 255;
+                        fp[i] = (al << 24) | (f & 0xFFFFFF);
+                    }
+                    Marshal.Copy(fp, 0, fd.Scan0, n); full.UnlockBits(fd); bg.UnlockBits(bd);
+                    scr = Native.GetDC(IntPtr.Zero); mem = Native.CreateCompatibleDC(scr);
+                    hb = full.GetHbitmap(Color.FromArgb(0)); old = Native.SelectObject(mem, hb);
+                    Native.SIZE sz = new Native.SIZE(); sz.cx = w; sz.cy = h;
+                    Native.POINT src = new Native.POINT();
+                    Native.BLENDFUNCTION bf = new Native.BLENDFUNCTION(); bf.BlendOp = 0; bf.BlendFlags = 0; bf.SourceConstantAlpha = 255; bf.AlphaFormat = 1;
+                    Native.UpdateLayeredWindow(Handle, scr, IntPtr.Zero, ref sz, mem, ref src, 0, ref bf, 2);
+                }
+            }
+            catch { }
+            finally
+            {
+                if (mem != IntPtr.Zero && old != IntPtr.Zero) Native.SelectObject(mem, old);
+                if (hb != IntPtr.Zero) Native.DeleteObject(hb);
+                if (mem != IntPtr.Zero) Native.DeleteDC(mem);
+                if (scr != IntPtr.Zero) Native.ReleaseDC(IntPtr.Zero, scr);
+                inRender = false;
+            }
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
+            if (ppActive && compact) return;   // nesse modo a janela e desenhada por RenderLayered
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
@@ -4251,16 +4325,17 @@ namespace PCMonitor
             return n;
         }
 
-        void Track(Control parent, int y, Func<int> get, Action<int> set)
+        void Track(Control parent, int y, Func<int> get, Action<int> set) { Track(parent, y, get, set, 20); }
+        void Track(Control parent, int y, Func<int> get, Action<int> set, int min)
         {
             TrackBar t = new TrackBar();
-            t.Minimum = 20; t.Maximum = 100; t.TickFrequency = 10; t.LargeChange = 10;
-            t.Value = Math.Max(20, Math.Min(100, get()));
+            t.Minimum = min; t.Maximum = 100; t.TickFrequency = 10; t.LargeChange = 10;
+            t.Value = Math.Max(min, Math.Min(100, get()));
             t.SetBounds(8, y, 320, 40);
             parent.Controls.Add(t);
             Label v = Lbl(parent, t.Value + "%", 340, y + 6, 50, 20);
             t.Scroll += delegate { set(t.Value); v.Text = t.Value + "%"; hud.ApplySettings(); };
-            refreshers.Add(delegate { t.Value = Math.Max(20, Math.Min(100, get())); v.Text = t.Value + "%"; });
+            refreshers.Add(delegate { t.Value = Math.Max(min, Math.Min(100, get())); v.Text = t.Value + "%"; });
         }
 
         // Linha de cor moderna (amostra + nome + HEX); o clique abre o seletor do programa.
@@ -4455,8 +4530,10 @@ namespace PCMonitor
 
             Lbl(p, Lang.T("Transpar\u00EAncia da janela completa"), 8, y, 400, 20); y += 20;
             Track(p, y, delegate { return AppSettings.OpacityFull; }, delegate(int v) { AppSettings.OpacityFull = v; }); y += 44;
-            Lbl(p, Lang.T("Transpar\u00EAncia da barra compacta"), 8, y, 400, 20); y += 20;
-            Track(p, y, delegate { return AppSettings.OpacityBar; }, delegate(int v) { AppSettings.OpacityBar = v; }); y += 44;
+            Lbl(p, Lang.T("Transpar\u00EAncia da barra compacta (fundo)"), 8, y, 400, 20); y += 20;
+            Track(p, y, delegate { return AppSettings.OpacityBar; }, delegate(int v) { AppSettings.OpacityBar = v; }, 0); y += 44;
+            Lbl(p, Lang.T("Transpar\u00EAncia dos n\u00FAmeros da barra compacta"), 8, y, 400, 20); y += 20;
+            Track(p, y, delegate { return AppSettings.OpacityBarText; }, delegate(int v) { AppSettings.OpacityBarText = v; }); y += 44;
 
             Lbl(p, Lang.T("Tamanho do HUD completo"), 8, y, 300, 20); y += 20;
             TrackBar zt = new TrackBar(); zt.Minimum = 80; zt.Maximum = 150; zt.TickFrequency = 10; zt.LargeChange = 10;
