@@ -30,9 +30,10 @@ try {
         }
     } finally { $za.Dispose() }
 
+    [System.IO.File]::WriteAllText((Join-Path $tmp 'versao.txt'), $v)
     $out = Join-Path $OutDir "BMonitorHUD-Setup-$v.exe"
     $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-    & $csc /nologo /target:winexe /optimize+ "/win32manifest:$root\tools\setup\setup.manifest" "/win32icon:$root\src\app.ico" "/out:$out" "/resource:$zip,pacote.zip" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "$root\tools\setup\Setup.cs"
+    & $csc /nologo /target:winexe /optimize+ "/win32manifest:$root\tools\setup\setup.manifest" "/win32icon:$root\src\app.ico" "/out:$out" "/resource:$zip,pacote.zip" "/resource:$tmp\versao.txt,versao.txt" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "$root\tools\setup\Setup.cs"
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o instalador.' }
     $sha = (Get-FileHash $out -Algorithm SHA256).Hash.ToLowerInvariant()
     Write-Host "Instalador: $out"

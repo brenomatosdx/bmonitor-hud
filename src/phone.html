@@ -953,7 +953,6 @@ function openBg(){var k=bgKey();if(!k)return;var u=ls('bg_'+k),s=bgSet();
 
 // vidro: o brilho da borda gira conforme o dedo ou o mouse se move (e conforme o aparelho inclina, onde o navegador deixa)
 (function(){var raf=0,r=document.documentElement;function set(a){if(raf)return;raf=requestAnimationFrame(function(){raf=0;r.style.setProperty('--ang',a.toFixed(0)+'deg')})}
- document.addEventListener('pointermove',function(e){if(!r.classList.contains('hasbg'))return;set(100+(e.clientX/Math.max(1,innerWidth))*80+(e.clientY/Math.max(1,innerHeight))*20)},{passive:true});
  window.addEventListener('deviceorientation',function(e){if(!r.classList.contains('hasbg')||e.gamma==null)return;set(135+Math.max(-40,Math.min(40,e.gamma)))},{passive:true})})();
 // player de musica da Mesa: capa, titulo, progresso e controles (pequeno, largo ou grande)
 var MD=null,mdBusy=0;

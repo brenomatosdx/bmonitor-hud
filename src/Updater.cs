@@ -13,7 +13,8 @@ namespace PCMonitor
     public class UpdateInfo
     {
         public Version Version;
-        public string File;     // nome do .zip no release
+        public string File;     // nome do arquivo no release: o instalador (.exe) ou, nas versoes antigas, um .zip
+        public bool IsSetup { get { return File != null && File.EndsWith(".exe", StringComparison.OrdinalIgnoreCase); } }
         public string Sha256;   // hex minusculo, 64 caracteres
         public string ZipUrl;
         public string[] Notes = new string[0];   // novidades para o usuario final (texto simples)
@@ -121,8 +122,10 @@ namespace PCMonitor
         public static UpdateInfo ParseManifest(string json)
         {
             string ver = Field(json, "version"), file = Field(json, "file"), sha = Field(json, "sha256");
+            string setup = Field(json, "setup"), setupSha = Field(json, "setupSha256");
+            if (setup.Length > 0 && setupSha.Length > 0) { file = setup; sha = setupSha; }   // o instalador tem prioridade; o .zip do release e so para versoes antigas
             if (!Regex.IsMatch(ver, @"^\d+(\.\d+){1,3}$")) throw new InvalidDataException("version.json: versao invalida.");
-            if (!Regex.IsMatch(file, @"^[A-Za-z0-9._-]+\.zip$") || file.Contains("..")) throw new InvalidDataException("version.json: nome de arquivo invalido.");
+            if (!Regex.IsMatch(file, @"^[A-Za-z0-9._-]+\.(zip|exe)$") || file.Contains("..")) throw new InvalidDataException("version.json: nome de arquivo invalido.");
             if (!Regex.IsMatch(sha, @"^[0-9A-Fa-f]{64}$")) throw new InvalidDataException("version.json: SHA-256 invalido.");
             UpdateInfo i = new UpdateInfo();
             i.Version = new Version(ver);
@@ -145,7 +148,8 @@ namespace PCMonitor
             }
         }
 
-        // Baixa o .zip, confere o SHA-256 e extrai para uma pasta temporaria. Retorna a pasta com os arquivos novos.
+        // Baixa o arquivo, confere o SHA-256 e prepara a instalacao. Para .zip extrai numa pasta temporaria e retorna a pasta;
+        // para o instalador (.exe) retorna o caminho do proprio .exe baixado.
         public static string DownloadAndVerify(UpdateInfo info, Action<int> progress)
         {
             string work = Path.Combine(Path.GetTempPath(), "BMonitorHUD-update-" + Guid.NewGuid().ToString("N"));
@@ -187,6 +191,7 @@ namespace PCMonitor
                 }
                 Log.Write("SHA-256 conferido: " + actual);
 
+                if (info.IsSetup) return zip;
                 string stage = Path.Combine(work, "novo");
                 Extract(zip, stage);
                 if (!File.Exists(Path.Combine(stage, "BMonitorHUD.exe")))
@@ -238,6 +243,16 @@ namespace PCMonitor
         // instalacao e reabre o programa. O chamador deve fechar o aplicativo logo em seguida.
         public static void StartInstaller(string stageDir)
         {
+            if (stageDir.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(stageDir))
+            {
+                // atualizacao pelo instalador: ele fecha o programa, troca os arquivos desta pasta (sem tocar nas configuracoes) e abre de novo
+                ProcessStartInfo sp = new ProcessStartInfo(stageDir, "/UPDATE /D=\"" + AppDir + "\"");
+                sp.UseShellExecute = true;
+                sp.WorkingDirectory = Path.GetTempPath();
+                Process.Start(sp);
+                Log.Write("Instalador da atualizacao iniciado (setup).");
+                return;
+            }
             string work = Directory.GetParent(stageDir).FullName;
             string cmd = Path.Combine(work, "atualizar.cmd");
             string app = AppDir;
