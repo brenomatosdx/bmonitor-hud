@@ -393,6 +393,12 @@ html.hasbg .dkb{box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -14px 24p
 .mpk{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,34px);margin-top:2px}.mpk span{display:flex;align-items:center;justify-content:center;color:var(--t1)}.mpk svg.i{width:22px;height:22px}.mpk .mpp{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16)}.mpk .mpp svg.i{width:22px;height:22px}
 .mp.s1{padding:6px;gap:8px}.mp.s1 .mpx{gap:0}.mp.s1 .mpa,.mp.s1 .mpb,.mp.s1 .mpm,.mp.s1 .mpk{display:none}.mp.s1 .mpt{font-size:12px;white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.mp.s1 .mpc{height:auto;width:46%;max-height:none;font-size:22px}
 .mp.s3{flex-direction:column;align-items:stretch;gap:10px}.mp.s3 .mpc{height:auto;width:100%;flex:1;min-height:0;aspect-ratio:auto}.mp.s3 .mpx{flex:none}
+/* dica da lista de widgets (mouse): previa do widget e o que ele faz */
+.pvt{position:fixed;z-index:30;width:252px;padding:12px;background:var(--card2);border:1px solid var(--line2);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.45);pointer-events:none;display:none;animation:vin .12s var(--ease)}
+.pvt>b{display:block;font-weight:500;font-size:14px;margin-top:10px}.pvt>p{margin:4px 0 0;color:var(--t2);font-size:13px;line-height:1.4}
+.pvd{display:flex;justify-content:center}.pvd .dkw{width:112px;animation:none}.pvd .dkw.w2,.pvd .dkw.w3{width:228px}.pvd .dkw .dkb{aspect-ratio:1}.pvd .dkw.w2 .dkb{aspect-ratio:2/1}
+.dkb .ic:has(.qtt){width:100%;max-width:100%;height:auto;overflow:hidden;font-family:inherit;padding:0;display:flex;justify-content:center}
+.qtt{-webkit-line-clamp:unset;font-family:'Geist','Segoe UI',system-ui,sans-serif;overflow-wrap:normal;word-break:normal;hyphens:none;padding:0;white-space:normal}
 </style></head><body>
 <div class="al" id="al"></div>
 <div class="top"><div class="brand"><i id="dot"></i><span id="ttl">BMONITOR</span></div>
@@ -840,7 +846,15 @@ function wWeather(b){var city=b.t||'',c=WX[city];if(!city||(c&&Date.now()-c.at<9
  fetch('https://geocoding-api.open-meteo.com/v1/search?language=pt&count='+(rg?20:1)+'&name='+encodeURIComponent(nm0)).then(function(r){return r.json()}).then(function(g){var rs=g.results||[],p=rs[0],q;if(rg)for(q=0;q<rs.length;q++){var a1=(rs[q].admin1||'').toLowerCase(),co=(rs[q].country||'').toLowerCase(),cc=(rs[q].country_code||'').toLowerCase();if(a1.indexOf(rg)===0||co.indexOf(rg)===0||cc===rg){p=rs[q];break}}if(!p)throw 0;
   return fetch('https://api.open-meteo.com/v1/forecast?current=temperature_2m&latitude='+p.latitude+'&longitude='+p.longitude).then(function(r){return r.json()})}).then(function(w){WX[city]={at:Date.now(),t:w.current.temperature_2m};ls('wx_'+city,JSON.stringify(WX[city]))}).catch(function(){WX[city]={at:Date.now()-8e5,t:NaN}})}
 function refreshW(){var dk=DK.mesa,el=$(dk.el);if(!el||view!=='desk'||!dk.j||!dk.j.b)return;var bs=el.querySelectorAll('.dkb[data-k]'),i,b,r;
- for(i=0;i<bs.length;i++){b=dk.j.b[+bs[i].getAttribute('data-i')];if(!b||!WKS[b.k])continue;if(b.k==='nowplaying'){npUpdate(bs[i],b);continue}if(b.k==='procs')procsTop();if(b.k==='weather')wWeather(b);if(b.k==='agenda')wAgenda(b.t||'');if(b.k==='forecast'||b.k==='weather')wForecast(b.t||'');if(b.k==='ha')wHA(b.t||'');r=wTick(b,wGet(b));if(r){setTx(bs[i].getElementsByClassName('ic')[0],r[0]);setTx(bs[i].getElementsByClassName('nm')[0],r[1])}}}
+ for(i=0;i<bs.length;i++){b=dk.j.b[+bs[i].getAttribute('data-i')];if(!b||!WKS[b.k])continue;if(b.k==='nowplaying'){npUpdate(bs[i],b);continue}if(b.k==='procs')procsTop();if(b.k==='weather')wWeather(b);if(b.k==='agenda')wAgenda(b.t||'');if(b.k==='forecast'||b.k==='weather')wForecast(b.t||'');if(b.k==='ha')wHA(b.t||'');r=wTick(b,wGet(b));if(r){setTx(bs[i].getElementsByClassName('ic')[0],r[0]);setTx(bs[i].getElementsByClassName('nm')[0],r[1])}}fitQts(el)}
+// frase do dia: o tamanho da letra se ajusta ao card (o maior que cabe, sem cortar palavras); so recalcula quando o texto ou o card mudam
+function fitQts(el){var q=el?el.querySelectorAll('.dkb .qtt'):[],i;for(i=0;i<q.length;i++)fitQt(q[i])}
+function fitQt(q){var b=q.closest('.dkb');if(!b||!b.clientWidth)return;var nm=b.getElementsByClassName('nm')[0],cs=getComputedStyle(b),
+ W=b.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-4,H=b.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0)-(nm&&nm.offsetHeight?nm.offsetHeight+(parseFloat(cs.rowGap)||8):0)-4,
+ key=W+'x'+H+'|'+q.textContent;if(q.getAttribute('data-f')===key)return;q.setAttribute('data-f',key);
+ var s=Math.max(9,Math.min(44,Math.round(H/2.2)));q.style.maxWidth=W+'px';q.style.maxHeight='none';
+ for(;s>9;s--){q.style.fontSize=s+'px';if(q.scrollHeight<=H+1&&q.scrollWidth<=W+1)break}
+ q.style.fontSize=s+'px';q.style.maxHeight=H+'px'}
 setInterval(refreshW,1000);
 var PB=0,PT=0;function procsTop(){if(PB||document.hidden||LV<1||Date.now()-PT<8000)return;PB=1;PT=Date.now();api('/x/procs').then(function(j){PB=0;if(j&&j.p){PS.top=j.p.slice().sort(function(a,b){return b.m-a.m}).slice(0,3);refreshW()}}).catch(function(){PB=0})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&ls('wl')==='1'){WL=null;wake(true)}});setTimeout(function(){if(ls('wl')==='1')wake(true)},1500);
@@ -1005,7 +1019,7 @@ var GPLUS=G('<path d="M12 5v14M5 12h14"/>'),LI={stat:G('<path d="M22 12h-4l-3 9L
 function szOf(b){return b.s>=1&&b.s<=3?b.s:(WKS[b.k]&&b.k!=='mixer'&&b.k!=='ambient'&&b.k!=='counter'&&b.k!=='battery'&&b.k!=='procs'?2:b.k==='volume'||b.k==='dc_vol'||b.k==='clock'||b.k==='focus'||b.k==='fpsg'?2:1)}
 function szCls(n){return n===3?' w3':n===2?' w2':''}
 // as linhas da grade tem a altura da largura de uma coluna, assim o Grande (2x2) fica quadrado
-function fitDk(){var g=document.querySelectorAll('.view.on .dk'),i,c,w,n,gap;
+function fitDk(){setTimeout(function(){fitQts(document.querySelector('.view.on'))},0);var g=document.querySelectorAll('.view.on .dk'),i,c,w,n,gap;
  for(i=0;i<g.length;i++){w=g[i].clientWidth;if(!w)continue;
   if(g[i].classList.contains('fill')){fillDk(g[i]);continue}
   g[i].style.gridTemplateColumns='';g[i].style.removeProperty('--z');
@@ -1040,7 +1054,7 @@ function refreshStream(){var dk=DK.stream;if(view!=='stream'||!dk.j||!dk.j.b||dk
  var bs=$(dk.el).getElementsByClassName('dkb'),i,n,b,f,ic;
  for(i=0;i<bs.length;i++){if(!bs[i].hasAttribute('data-k'))continue;n=+bs[i].getAttribute('data-i');b=dk.j.b[n];if(!b)continue;f=obsInfo(b);bs[i].className=btnCls(dk,n,f);
   if(f.dsp&&f.txt!==null){ic=bs[i].getElementsByClassName('ic')[0];if(ic&&ic.textContent!==f.txt)ic.textContent=f.txt}}}
-function drawDeck(dk,q){bgApply();
+function drawDeck(dk,q){pvHide();bgApply();
  var j=dk.j,el=$(dk.el),h,i,b,f,n,s=dk===DK.stream,I=function(n){return $(n+dk.el)};
  if(!j)return;if(!j.b)j.b=[];n=j.b.length;
  // Preencher e Editar ficam no topo, ao lado do tela cheia; a linha de dica so aparece na edicao
@@ -1149,19 +1163,44 @@ var GCHK=G('<path d="M20 6 9 17l-5-5"/>');
 // posicao do widget que veio deste pronto (o ultimo, se houver repetido); -1 se nao esta na lista
 function libIdx(dk,p){var b=dk.j.b,i;for(i=b.length-1;i>=0;i--)if(b[i].k===p.k&&(p.t?b[i].t===p.t:b[i].n===p.n))return i;return -1}
 function libHas(dk,p){return libIdx(dk,p)>=0}
-function drawLib(dk){var el=$('libL'+dk.el),j=dk.cat,h='',a,b,c,p,l,k;if(!el||!j)return;
+function drawLib(dk){pvHide();var el=$('libL'+dk.el),j=dk.cat,h='',a,b,c,p,l,k;if(!el||!j)return;
  for(a=0;a<(j.c||[]).length;a++){c=j.c[a];h+='<h3 class="lbh">'+esc(c.n)+'</h3><div class="lib">';
   for(b=0;b<c.p.length;b++){p=c.p[b];h+='<button class="lbi'+(libHas(dk,p)?' has':'')+'" data-p="'+p.i+'"><span class="ic"'+(KC[p.k]?' style="color:'+KC[p.k]+'"':'')+'>'+(DI[p.k]||LI[p.k]||'')+'</span><span class="nm">'+esc(p.n)+'</span><i class="ck">'+GCHK+'</i></button>'}
   h+='</div>'}
  el.innerHTML=h;l=el.querySelectorAll('.lbi');
+ for(k=0;k<l.length;k++){l[k].onpointerenter=function(e){if(e.pointerType!=='mouse')return;var pi=this.getAttribute('data-p'),x,y;for(x=0;x<j.c.length;x++)for(y=0;y<j.c[x].p.length;y++)if(String(j.c[x].p[y].i)===pi)pvShow(this,j.c[x].p[y])};l[k].onpointerleave=pvHide}
  // tocar num pronto marcado (ja esta na lista) tira o widget; num desmarcado, adiciona
  for(k=0;k<l.length;k++)l[k].onclick=function(){var pi=this.getAttribute('data-p'),pp=null,x,y;
+  pvHide();
   for(x=0;x<j.c.length;x++)for(y=0;y<j.c[x].p.length;y++)if(String(j.c[x].p[y].i)===pi)pp=j.c[x].p[y];
   var ri=pp?libIdx(dk,pp):-1;
   if(ri>=0){post('/x/deckdel?i='+ri+(dk.d?'&d='+dk.d:''),'',function(){dk.j.b.splice(ri,1);toast(S.libRm||'');drawDeck(dk,1)});return}
   if(dk.j.b.length>=24){toast(S.dkFull);return}
   post('/x/deckadd?p='+pi+(dk.d?'&d='+dk.d:''),'',function(){toast(S.added);
    buildDeck(dk,1,function(){var w=$(dk.el).querySelectorAll('.dkw[data-i]'),z=w[w.length-1];if(z)z.classList.add('new')})})}}
+// dica da lista de widgets: com o mouse em cima, mostra uma previa de como o widget fica na Mesa e o que ele faz
+function pvHide(){var t=$('pvT');if(t)t.style.display='none'}
+function pvShow(el,p){if(!p)return;var t=$('pvT');if(!t){t=document.createElement('div');t.id='pvT';t.className='pvt';document.body.appendChild(t)}
+ var b={k:p.k,n:p.n,t:p.t||'',c:''},h='';
+ try{h='<div class="dk pvd"><div class="dkw'+szCls(szOf(b))+'"><div class="dkb" data-k="'+b.k+'" style="'+tint(b)+'">'+auHtml(b)+icHtml(b,obsInfo(b))+'<span class="nm">'+esc(b.n)+'</span></div></div></div>'}catch(e){}
+ t.innerHTML=h+'<b>'+esc(p.n)+'</b>'+(p.d?'<p>'+esc(p.d)+'</p>':'');
+ try{pvFill(t.querySelector('.dkb'),b)}catch(e){}
+ t.style.display='block';var r=el.getBoundingClientRect(),w=t.offsetWidth,hh=t.offsetHeight,x=r.right+10,y=r.top;
+ if(x+w>innerWidth-8)x=r.left-w-10;if(x<8)x=Math.max(8,Math.min(innerWidth-w-8,r.left));
+ if(x<r.right&&x+w>r.left)y=r.bottom+8;if(y+hh>innerHeight-8)y=Math.max(8,(x<r.right&&x+w>r.left?r.top-hh-8:innerHeight-hh-8));
+ t.style.left=x+'px';t.style.top=y+'px'}
+// valores de exemplo (ou os de agora) para a previa nao ficar so com tracos
+function pvFill(e,b){if(!e)return;var ic=e.getElementsByClassName('ic')[0],nm=e.getElementsByClassName('nm')[0],k=b.k,v,i,n=new Date();
+ if(k==='stat'){var df=SK[b.t]||SK.cpu;v=last&&last[df[0]]>=0?last[df[0]]:42;e.getElementsByClassName('rf')[0].style.strokeDasharray=(Math.min(1,v/df[1])*125.7)+' 126';e.getElementsByClassName('rv')[0].innerHTML=v+df[2]}
+ else if(k==='clock'){ic.textContent=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);try{nm.textContent=n.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}catch(x){}}
+ else if(k==='focus'){var z=ic.getElementsByTagName('i');for(i=0;i<z.length;i++)z[i].className=+z[i].getAttribute('data-p')===(PF>=0?PF:1)?'on':''}
+ else if(k==='health'){v=last&&last.hs>=0?last.hs:84;ic.textContent=v;ic.className='ic bgx hsv'+hsCls(v)}
+ else if(k==='fpsg'){var d=FG.length>1?FG:[],p='',m=60;if(!d.length)for(i=0;i<60;i++)d.push(Math.round(110+18*Math.sin(i/5)+8*Math.sin(i*1.7)));
+  for(i=0;i<d.length;i++)if(d[i]>m)m=d[i];for(i=0;i<d.length;i++)p+=(i?'L':'M')+(60-d.length+i)+','+(40-d[i]/m*38).toFixed(1);
+  var ps=e.getElementsByTagName('path');ps[0].setAttribute('d',p+'L59,40L'+(60-d.length)+',40Z');ps[1].setAttribute('d',p);e.getElementsByTagName('b')[0].textContent=d[d.length-1]}
+ else if(k==='volume'||k==='dc_vol'){var f=e.getElementsByClassName('vf')[0];if(f)f.style.width='60%'}
+ else if(WKS[k]){var r=wTick(b,wGet(b));if(r){ic.innerHTML=r[0];nm.innerHTML=r[1]}}}
+addEventListener('scroll',pvHide,true);
 function loadLib(dk){drawLib(dk);api('/x/catalog'+(dk.d?'?d='+dk.d:'')).then(function(j){if(j&&j.c){dk.cat=j;drawLib(dk)}}).catch(function(){})}
 // programas abertos + energia
 function buildApps(){

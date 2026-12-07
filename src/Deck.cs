@@ -15,6 +15,82 @@ namespace PCMonitor
     // Logica pura das listas de botoes (sem Windows Forms), para poder ser testada por tools\testes
     public static class DeckStore
     {
+        // o que o widget faz, em uma frase (dica ao passar o mouse na lista de widgets do celular)
+        public static string KindHelp(string k)
+        {
+            switch (k)
+            {
+                case "play": return Lang.T("Toca ou pausa a música ou o vídeo que está tocando no PC.");
+                case "prev": return Lang.T("Volta para a faixa anterior no player do PC.");
+                case "next": return Lang.T("Pula para a próxima faixa no player do PC.");
+                case "mute": return Lang.T("Liga ou desliga o som do PC. Fica aceso quando está mudo.");
+                case "voldown": return Lang.T("Abaixa o volume do PC. Segure para abaixar sem parar.");
+                case "volup": return Lang.T("Aumenta o volume do PC. Segure para aumentar sem parar.");
+                case "volume": return Lang.T("Barra do volume do PC: arraste o dedo para os lados para mudar.");
+                case "stat": return Lang.T("Anel com um valor ao vivo do PC, como CPU, GPU, RAM, temperatura, FPS ou ping.");
+                case "clock": return Lang.T("Relógio grande com a data de hoje.");
+                case "lock": return Lang.T("Bloqueia o PC na hora, como Windows+L.");
+                case "game": return Lang.T("Liga ou desliga o Modo Gamer do programa.");
+                case "clean": return Lang.T("Libera memória RAM parada de programas abertos.");
+                case "compact": return Lang.T("Mostra ou esconde a barra compacta do HUD no PC.");
+                case "open": return Lang.T("Abre um programa, uma pasta ou um site no PC.");
+                case "hotkey": return Lang.T("Aperta um atalho de teclado no PC, como Ctrl+C ou Alt+Tab.");
+                case "obs_live": return Lang.T("Mostra se a transmissão do OBS está no ar e há quanto tempo.");
+                case "obs_rectime": return Lang.T("Mostra o tempo da gravação do OBS.");
+                case "obs_scene": return Lang.T("Troca para uma cena do OBS.");
+                case "obs_curscene": return Lang.T("Mostra qual cena do OBS está no ar.");
+                case "obs_stream": return Lang.T("Inicia ou para a transmissão no OBS.");
+                case "obs_record": return Lang.T("Inicia ou para a gravação no OBS.");
+                case "obs_pause": return Lang.T("Pausa ou continua a gravação do OBS.");
+                case "obs_replay": return Lang.T("Salva os últimos segundos do buffer de replay do OBS.");
+                case "obs_mic": return Lang.T("Muta ou desmuta uma entrada de áudio do OBS.");
+                case "dc_mute": return Lang.T("Muta o seu microfone no Discord pelo atalho Ctrl+Alt+Shift+M (cadastre no Discord).");
+                case "dc_deaf": return Lang.T("Ensurdece no Discord pelo atalho Ctrl+Alt+Shift+D (cadastre no Discord).");
+                case "dc_vol": return Lang.T("Barra do volume do Discord no Windows: arraste para mudar só o som do Discord.");
+                case "dc_appmute": return Lang.T("Silencia só o som do Discord, sem mexer no resto do PC.");
+                case "dc_voldown": return Lang.T("Abaixa só o volume do Discord.");
+                case "dc_volup": return Lang.T("Aumenta só o volume do Discord.");
+                case "mic_mute": return Lang.T("Muta ou desmuta o microfone no Windows, para todos os programas.");
+                case "focus": return Lang.T("Troca o perfil do Modo Foco: Economia, Equilibrado ou Máximo.");
+                case "health": return Lang.T("Mostra a nota da saúde do PC. Toque para checar de novo.");
+                case "fpsg": return Lang.T("Gráfico do FPS do último minuto, com o valor de agora.");
+                case "pw_screen": return Lang.T("Apaga a tela do monitor; ela volta ao mexer o mouse.");
+                case "pw_sleep": return Lang.T("Suspende o PC. Segure o botão para confirmar.");
+                case "pw_restart": return Lang.T("Reinicia o PC. Segure o botão para confirmar.");
+                case "pw_shutdown": return Lang.T("Desliga o PC. Segure o botão para confirmar.");
+                case "procs": return Lang.T("Mostra os programas que mais pesam agora e deixa encerrar.");
+                case "timer": return Lang.T("Temporizador que avisa quando o tempo acaba. Toque para iniciar ou pausar.");
+                case "pomo": return Lang.T("Alterna blocos de foco e de pausa (ex.: 25 e 5 minutos).");
+                case "stopw": return Lang.T("Cronômetro: toque para iniciar ou pausar; no lado esquerdo, zera.");
+                case "world": return Lang.T("Mostra a hora em outra cidade ou fuso.");
+                case "weather": return Lang.T("Temperatura de agora e o tempo na cidade escolhida.");
+                case "counter": return Lang.T("Contador: toque para somar; no lado esquerdo, diminui.");
+                case "note": return Lang.T("Uma nota curta que fica guardada no widget.");
+                case "ambient": return Lang.T("Deixa a tela do celular com um relógio grande, bom para deixar na mesa.");
+                case "battery": return Lang.T("Bateria do celular e se está carregando.");
+                case "disks": return Lang.T("Espaço livre dos discos do PC.");
+                case "netw": return Lang.T("Velocidade de download e upload do PC agora.");
+                case "feed": return Lang.T("Mostra um valor que outro programa envia para o BMonitor.");
+                case "steam": return Lang.T("Mostra o jogo aberto na Steam.");
+                case "sound": return Lang.T("Toca um arquivo de som .wav no PC.");
+                case "macro": return Lang.T("Faz várias ações em sequência no PC, como atalhos e esperas.");
+                case "snippet": return Lang.T("Digita um texto pronto no PC, onde estiver o cursor.");
+                case "mixer": return Lang.T("Volume de cada programa aberto e troca da saída de som.");
+                case "nowplaying": return Lang.T("Mostra a música que está tocando no PC, com os controles.");
+                case "inbox": return Lang.T("Recebe avisos de scripts e regras e mostra aqui.");
+                case "agenda": return Lang.T("Mostra o próximo compromisso do seu calendário.");
+                case "forecast": return Lang.T("Previsão por hora e dos próximos 7 dias, com sol, lua e qualidade do ar.");
+                case "countdown": return Lang.T("Conta os dias até uma data, como um aniversário ou lançamento.");
+                case "dayprog": return Lang.T("Quanto já passou do dia, da semana e do ano.");
+                case "quote": return Lang.T("Uma frase diferente a cada dia.");
+                case "gpu": return Lang.T("Uso, temperatura, clock e memória da placa de vídeo.");
+                case "webpage": return Lang.T("Abre uma página da web sua dentro do painel.");
+                case "panic": return Lang.T("Silencia de uma vez o som e os microfones do PC.");
+                case "typing": return Lang.T("Abre um teclado no celular para digitar no PC.");
+            }
+            return "";
+        }
+
         // tipos da Mesa (os 11 de sempre + atalho de teclado)
         public static readonly string[] MesaKinds = new string[] { "play", "prev", "next", "mute", "voldown", "volup", "lock", "game", "clean", "compact", "open", "hotkey", "volume", "stat", "clock", "dc_mute", "dc_deaf", "dc_vol", "dc_appmute", "dc_voldown", "dc_volup", "mic_mute", "focus", "health", "fpsg", "pw_screen", "pw_sleep", "pw_restart", "pw_shutdown", "procs",
             "timer", "pomo", "stopw", "world", "weather", "counter", "note", "ambient", "battery", "disks", "netw", "feed", "steam", "sound", "macro", "snippet", "mixer", "nowplaying", "inbox", "agenda", "forecast", "countdown", "dayprog", "quote", "gpu", "webpage", "ha", "panic", "typing" };

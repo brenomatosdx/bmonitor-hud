@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.13.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.13.1.0")]
+[assembly: System.Reflection.AssemblyVersion("2.13.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.13.2.0")]
 
 namespace PCMonitor
 {
@@ -57,7 +57,7 @@ namespace PCMonitor
         public static int OpacityFull = 95;
         public static int OpacityBar = 85;
         public static int OpacityBarText = 100;   // opacidade dos numeros da barra compacta (a do fundo fica em OpacityBar)
-        public static bool ClickThroughBar = false;
+        public static bool ClickThroughBar = false;   // obsoleto: a trava de posicao ja deixa a barra compacta sem cliques
         public static bool SingleColor = false;
         // 0 baixo, 1 médio, 2 alto, 3 crítico, 4 rótulos, 5 cor única
         public static Color[] Colors = new Color[7];   // 0 baixo, 1 medio, 2 alto, 3 critico, 4 rotulos, 5 cor unica, 6 fundo do HUD
@@ -241,7 +241,7 @@ namespace PCMonitor
                     if (k == "OpacityFull") OpacityFull = Math.Max(20, Math.Min(100, int.Parse(v)));
                     else if (k == "OpacityBar") OpacityBar = Math.Max(0, Math.Min(100, int.Parse(v)));
                     else if (k == "OpacityBarText") OpacityBarText = int.Parse(v) < 0 ? 100 : Math.Max(20, Math.Min(100, int.Parse(v)));
-                    else if (k == "ClickThroughBar") ClickThroughBar = v == "1";
+                    else if (k == "ClickThroughBar") { }   // obsoleto, ignorado
                     else if (k == "SingleColor") SingleColor = v == "1";
                     else if (k == "BarMask") BarMask = int.Parse(v) & 2047;
                     else if (k == "BarVer") { sawBarVer = true; int.TryParse(v.Trim(), out barVer); }
@@ -2432,7 +2432,7 @@ namespace PCMonitor
                 CreateParams cp = base.CreateParams;
                 cp.ExStyle |= 0x08000000;                       // WS_EX_NOACTIVATE
                 if (!AppSettings.ShowTaskbar) cp.ExStyle |= 0x80;   // WS_EX_TOOLWINDOW: so na bandeja, sem botao na barra de tarefas nem no Alt+Tab
-                if (compact && (AppSettings.ClickThroughBar || AppSettings.LockPos)) cp.ExStyle |= 0x20 | 0x80000; // click-through (tambem com a posicao travada)
+                if (compact && AppSettings.LockPos) cp.ExStyle |= 0x20 | 0x80000; // click-through (tambem com a posicao travada)
                 if (WantPerPixel()) cp.ExStyle |= 0x80000;   // janela em camadas: fundo e numeros da barra com transparencias diferentes
                 return cp;
             }
@@ -2591,7 +2591,7 @@ namespace PCMonitor
             try
             {
                 int ex = Native.GetWindowLong(Handle, -20);
-                if (compact && (AppSettings.ClickThroughBar || AppSettings.LockPos)) ex |= 0x20 | 0x80000; else ex &= ~0x20;
+                if (compact && AppSettings.LockPos) ex |= 0x20 | 0x80000; else ex &= ~0x20;
                 Native.SetWindowLong(Handle, -20, ex);
             }
             catch { }
@@ -3588,23 +3588,68 @@ namespace PCMonitor
                 using (Bitmap full = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
                 using (Bitmap bg = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
                 {
-                    using (Graphics g = Graphics.FromImage(full)) { g.Clear(Color.Transparent); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; PaintCompact(g, w, h); }
-                    using (Graphics g2 = Graphics.FromImage(bg)) { g2.Clear(Color.Transparent); g2.SmoothingMode = SmoothingMode.AntiAlias; RoundRect(g2, new RectangleF(0, 0, w, h), 5, BgDark, Border, 1); }
+                    // A barra e desenhada duas vezes, sobre fundo preto e sobre fundo branco: a diferenca entre as duas diz, em cada pixel, quanto e letra
+                    // (cobertura) e qual e a cor pura da letra. Assim o contorno das letras fica nitido, sem manchar com a cor do fundo.
+                    Color keep = AppSettings.Colors[6];
+                    try
+                    {
+                        AppSettings.Colors[6] = Color.Black;
+                        using (Graphics g = Graphics.FromImage(full)) { g.Clear(Color.Transparent); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; PaintCompact(g, w, h); }
+                        AppSettings.Colors[6] = Color.White;
+                        using (Graphics g2 = Graphics.FromImage(bg)) { g2.Clear(Color.Transparent); g2.SmoothingMode = SmoothingMode.AntiAlias; g2.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; PaintCompact(g2, w, h); }
+                    }
+                    finally { AppSettings.Colors[6] = keep; }
                     Rectangle r = new Rectangle(0, 0, w, h);
                     System.Drawing.Imaging.BitmapData fd = full.LockBits(r, System.Drawing.Imaging.ImageLockMode.ReadWrite, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
                     System.Drawing.Imaging.BitmapData bd = bg.LockBits(r, System.Drawing.Imaging.ImageLockMode.ReadOnly, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
                     int n = w * h; int[] fp = new int[n], bp = new int[n];
                     Marshal.Copy(fd.Scan0, fp, 0, n); Marshal.Copy(bd.Scan0, bp, 0, n);
                     int ba = AppSettings.OpacityBar * 255 / 100, ta = AppSettings.OpacityBarText * 255 / 100;
+                    int bgR = keep.R, bgG = keep.G, bgB = keep.B;
                     for (int i = 0; i < n; i++)
                     {
                         int f = fp[i], a = (f >> 24) & 255; if (a == 0) continue;
                         int b = bp[i];
-                        int d = Math.Max(Math.Abs(((f >> 16) & 255) - ((b >> 16) & 255)), Math.Max(Math.Abs(((f >> 8) & 255) - ((b >> 8) & 255)), Math.Abs((f & 255) - (b & 255))));
-                        d = Math.Max(d, Math.Abs(a - ((b >> 24) & 255)));
-                        int k = d >= 48 ? 255 : d * 255 / 48;   // 0 = fundo da barra, 255 = numero ou desenho
-                        int al = (ba + (ta - ba) * k / 255) * a / 255;
-                        fp[i] = (al << 24) | (f & 0xFFFFFF);
+                        int fr = (f >> 16) & 255, fg = (f >> 8) & 255, fb = f & 255, wr = (b >> 16) & 255, wg = (b >> 8) & 255, wb = b & 255;
+                        int dd = Math.Max(wr - fr, Math.Max(wg - fg, wb - fb));   // 0 = so letra/desenho, 255 = so fundo
+                        int k = 255 - Math.Max(0, Math.Min(255, dd));              // cobertura: 0 = fundo da barra, 255 = letra
+                        // fundo (opacidade ba) com a letra por cima (opacidade ta x cobertura): composicao exata, com a cor ja multiplicada pelo alfa
+                        int tR, tG, tB;
+                        if (k < 6) { tR = bgR; tG = bgG; tB = bgB; } else { tR = Math.Min(255, fr * 255 / k); tG = Math.Min(255, fg * 255 / k); tB = Math.Min(255, fb * 255 / k); }
+                        int at = k * ta / 255;                                   // alfa da letra neste pixel (0..255)
+                        int aOut = ba + at - ba * at / 255;                      // alfa final
+                        int rgb;
+                        if (aOut <= 0) rgb = 0;
+                        else
+                        {
+                            int wB = ba * (255 - at) / 255;                      // peso do fundo
+                            int pr = bgR * wB + tR * at, pg = bgG * wB + tG * at, pb = bgB * wB + tB * at;
+                            rgb = (Math.Min(255, pr / aOut) << 16) | (Math.Min(255, pg / aOut) << 8) | Math.Min(255, pb / aOut);
+                        }
+                        int al = aOut * a / 255;
+                        {
+                            // a linha fina da borda faz parte do fundo da barra: acompanha a transparencia do fundo (em 0% some junto)
+                            int px = i % w, py = i / w, ex = Math.Min(px, w - 1 - px), ey = Math.Min(py, h - 1 - py);
+                            bool cantoZ = ex < 6 && ey < 6;
+                            if (Math.Min(ex, ey) <= 1 || (cantoZ && Math.Min(ex, ey) <= 2)) { rgb = Border.ToArgb() & 0xFFFFFF; al = ba * a / 255 * Border.A / 255; k = 255; }
+                        }
+                        if (k < 255 && ba > 0)
+                        {
+                            // vidro: brilho suave no alto da barra, linha clara fina na borda de cima e leve escurecimento embaixo
+                            int y = i / w, half = Math.Max(1, h / 2), hl = y < half ? 46 * (half - y) / half : 0;
+                            if (y <= 1) hl += 70;
+                            int kk = 255 - k;
+                            int wt = hl * kk / 255;
+                            if (wt > 0)
+                            {
+                                int rr = (rgb >> 16) & 255, gg = (rgb >> 8) & 255, bb = rgb & 255;
+                                rr += (255 - rr) * wt / 255; gg += (255 - gg) * wt / 255; bb += (255 - bb) * wt / 255;
+                                rgb = (rr << 16) | (gg << 8) | bb;
+                                al = Math.Min(255, al + wt * a / 255);
+                            }
+                        }
+                        if (al < 1) al = 1;   // alfa 0 deixaria o clique passar direto pela barra (nao daria para arrastar); 1 e invisivel mas recebe o mouse
+                        fp[i] = (al << 24) | rgb;
                     }
                     Marshal.Copy(fp, 0, fd.Scan0, n); full.UnlockBits(fd); bg.UnlockBits(bd);
                     scr = Native.GetDC(IntPtr.Zero); mem = Native.CreateCompatibleDC(scr);
@@ -4547,9 +4592,6 @@ namespace PCMonitor
             Chk(p, Lang.T("Travar a posi\u00E7\u00E3o do HUD (n\u00E3o pode ser arrastado nem redimensionado). A barra compacta tamb\u00E9m deixa de receber cliques; para destravar use o \u00EDcone da bandeja."), 8, y, 500, 54,
                 delegate { return AppSettings.LockPos; }, delegate(bool v) { AppSettings.LockPos = v; hud.OnLockChanged(); }, false);
             y += 60;
-            Chk(p, Lang.T("Barra compacta ignora cliques do mouse (n\u00E3o atrapalha o jogo). Use o \u00EDcone da bandeja para voltar ao normal."),
-                8, y, 500, 40, delegate { return AppSettings.ClickThroughBar; }, delegate(bool v) { AppSettings.ClickThroughBar = v; }, true);
-            y += 52;
             Chk(p, Lang.T("Mostrar o bot\u00E3o na barra de tarefas (desmarcado: fica s\u00F3 na bandeja, perto do rel\u00F3gio)"),
                 8, y, 500, 40, delegate { return AppSettings.ShowTaskbar; }, delegate(bool v) { AppSettings.ShowTaskbar = v; }, true);
             y += 52;

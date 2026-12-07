@@ -117,7 +117,7 @@ namespace PCMonitor
                 DeskPreset p = l[i];
                 if (p.Category != cat) { if (cat != null) s.Append("]},"); cat = p.Category; s.Append("{\"n\":\"").Append(DeckStore.JsonEsc(cat)).Append("\",\"p\":["); first = true; }
                 s.Append(first ? "" : ",").Append("{\"i\":").Append(i).Append(",\"n\":\"").Append(DeckStore.JsonEsc(p.Name)).Append("\",\"k\":\"").Append(p.Kind).Append("\"");
-                string tp = DeckStore.TargetForPhone(p.ToButton()); if (tp.Length > 0) s.Append(",\"t\":\"").Append(DeckStore.JsonEsc(tp)).Append("\""); string ik = DeckStore.IconKey(p.ToButton()); if (ik.Length > 0) s.Append(",\"i2\":\"").Append(ik).Append("\"");
+                string tp = DeckStore.TargetForPhone(p.ToButton()); if (tp.Length > 0) s.Append(",\"t\":\"").Append(DeckStore.JsonEsc(tp)).Append("\""); string ik = DeckStore.IconKey(p.ToButton()); if (ik.Length > 0) s.Append(",\"i2\":\"").Append(ik).Append("\""); s.Append(",\"d\":\"").Append(DeckStore.JsonEsc(DeckStore.KindHelp(p.Kind))).Append("\"");
                 s.Append("}"); first = false;
             }
             if (cat != null) s.Append("]}");
