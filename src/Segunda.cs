@@ -305,7 +305,7 @@ namespace PCMonitor
     // Musica tocando agora: titulo, artista, capa, posicao e controles, lidos da central de midia do Windows por um ajudante em segundo plano
     public static class MediaNow
     {
-        static bool wasOn; static System.Diagnostics.Process proc; static string line = "{\"on\":0}"; static DateTime last = DateTime.MinValue; static Timer watch; static readonly object L = new object();
+        static bool wasOn; static int errN; static string lastErr = ""; static System.Diagnostics.Process proc; static string line = "{\"on\":0}"; static DateTime last = DateTime.MinValue; static Timer watch; static readonly object L = new object();
         static string Dir() { string d = Path.Combine(Path.GetTempPath(), "BMonitorHUD"); try { Directory.CreateDirectory(d); } catch { } return d; }
         public static string CoverPath() { return Path.Combine(Dir(), "capa.img"); }
         static string CmdPath() { return Path.Combine(Dir(), "midia.cmd"); }
@@ -319,12 +319,19 @@ $null=[Windows.Storage.Streams.DataReader,Windows.Storage.Streams,ContentType=Wi
 $asTask=([System.WindowsRuntimeSystemExtensions].GetMethods()|Where-Object{$_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'})[0]
 function Aw($op,$t){$task=$asTask.MakeGenericMethod($t).Invoke($null,@($op));[void]$task.Wait(5000);$task.Result}
 $T=[Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]
-$mgr=Aw ($T::RequestAsync()) $T
+$mgr=$null
+function Pick(){
+ $c=$mgr.GetCurrentSession();$all=@($mgr.GetSessions())
+ $cp=$false;if($c){try{$cp=($c.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing')}catch{}}
+ if(-not $cp){foreach($x in $all){try{if($x.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing'){return $x}}catch{}}}
+ if($c){return $c};if($all.Count -gt 0){return $all[0]};return $null
+}
 $lastKey='';$cv=0;$has=0
 while($true){
  if($ppid -and -not (Get-Process -Id $ppid -ErrorAction SilentlyContinue)){break}
  try{
-  $s=$mgr.GetCurrentSession()
+  if($mgr -eq $null){$mgr=Aw ($T::RequestAsync()) $T;if($mgr -eq $null){throw 'sem acesso ao controle de midia do Windows'}}
+  $s=Pick
   if($s -eq $null){[Console]::Out.WriteLine('{""on"":0}')}
   else{
    if(Test-Path $cmd){
@@ -357,7 +364,7 @@ while($true){
    $o=@{on=1;t=[string]$p.Title;a=[string]$p.Artist;al=[string]$p.AlbumTitle;app=$app;pl=[int]$playing;pos=[math]::Round($pos,1);dur=[math]::Round($end,1);cv=$cv;hc=$has;sk=[int]$pb.Controls.IsPlaybackPositionEnabled}
    [Console]::Out.WriteLine(($o|ConvertTo-Json -Compress))
   }
- }catch{[Console]::Out.WriteLine('{""on"":0}')}
+ }catch{[Console]::Out.WriteLine('{""on"":0,""e"":'+(ConvertTo-Json ([string]$_.Exception.Message) -Compress)+'}')}
  [Console]::Out.Flush()
  Start-Sleep -Milliseconds 700
 }
@@ -372,15 +379,19 @@ while($true){
                 {
                     string sp = Path.Combine(Dir(), "midia.ps1"); File.WriteAllText(sp, Script, new UTF8Encoding(true));
                     System.Diagnostics.ProcessStartInfo si = new System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + sp + "\" \"" + CoverPath() + "\" \"" + CmdPath() + "\" " + System.Diagnostics.Process.GetCurrentProcess().Id);
-                    si.UseShellExecute = false; si.CreateNoWindow = true; si.RedirectStandardOutput = true; si.StandardOutputEncoding = Encoding.UTF8;
-                    proc = System.Diagnostics.Process.Start(si);
+                    si.UseShellExecute = false; si.CreateNoWindow = true; si.RedirectStandardOutput = true; si.StandardOutputEncoding = Encoding.UTF8; si.RedirectStandardError = true;
+                    proc = System.Diagnostics.Process.Start(si); errN = 0;
+                    proc.ErrorDataReceived += delegate(object s, System.Diagnostics.DataReceivedEventArgs e) { if (!string.IsNullOrEmpty(e.Data) && errN++ < 8) Log.Write("Midia: erro do leitor: " + e.Data.Trim()); };   // erros do PowerShell (bloqueio, politica) vao para o log
+                    proc.EnableRaisingEvents = true; proc.Exited += delegate(object s2, EventArgs a2) { try { if (s2 == proc) Log.Write("Midia: leitor fechou sozinho (codigo " + ((System.Diagnostics.Process)s2).ExitCode + ")"); } catch { } };   // fechamento por inatividade (Stop) nao registra
                     proc.OutputDataReceived += delegate(object s, System.Diagnostics.DataReceivedEventArgs e)
                     {
                         if (string.IsNullOrEmpty(e.Data) || e.Data[0] != '{') return;
                         bool on = !e.Data.StartsWith("{\"on\":0"); if (on != wasOn) { wasOn = on; Log.Write("Midia: " + (on ? "tocando (" + (e.Data.Contains("\"app\":\"") ? e.Data.Substring(e.Data.IndexOf("\"app\":\"") + 7).Split('"')[0] : "?") + ")" : "nada tocando")); }   // registra quando a leitura liga e desliga
-                        line = e.Data;
+                        int ei = e.Data.IndexOf(",\"e\":"); string er = ei > 0 ? e.Data.Substring(ei + 5).TrimEnd('}') : "";
+                        if (er != lastErr) { lastErr = er; if (er.Length > 0) Log.Write("Midia: falha ao ler: " + er); }   // so registra quando a falha muda
+                        line = ei > 0 ? "{\"on\":0}" : e.Data;
                     };
-                    proc.BeginOutputReadLine();
+                    proc.BeginOutputReadLine(); proc.BeginErrorReadLine();
                     if (watch == null) watch = new Timer(delegate { if ((DateTime.Now - last).TotalSeconds > 90) Stop(); }, null, 30000, 30000);
                 }
                 catch (Exception ex) { Log.Write("Midia: nao iniciei o leitor: " + ex.Message); }
