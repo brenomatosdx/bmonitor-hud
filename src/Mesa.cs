@@ -196,21 +196,7 @@ namespace PCMonitor
             return k;
         }
 
-        // widgets novos: tipo, texto na lista, rotulo do destino, destino padrao ("" = nao usa destino)
-        public static readonly string[][] WK = new string[][] {
-            new string[] { "timer", Lang.T("Temporizador"), Lang.T("Minutos (ex.: 10):"), "10" }, new string[] { "pomo", Lang.T("Pomodoro (foco e pausa)"), Lang.T("Minutos de foco e de pausa (ex.: 25,5):"), "25,5" },
-            new string[] { "stopw", Lang.T("Cronômetro"), "", "" }, new string[] { "world", Lang.T("Relógio de outro fuso"), Lang.T("Fuso (ex.: America/New_York ou Europe/Lisbon):"), "America/New_York" },
-            new string[] { "weather", Lang.T("Clima e previsão"), Lang.T("Cidade (ex.: São Paulo):"), "São Paulo" }, new string[] { "counter", Lang.T("Contador"), Lang.T("Nome do contador:"), "Contador" },
-            new string[] { "note", Lang.T("Nota rápida"), Lang.T("Título da nota:"), "Nota" }, new string[] { "ambient", Lang.T("Modo ambiente (relógio grande na tela)"), "", "" },
-            new string[] { "battery", Lang.T("Bateria do celular"), "", "" }, new string[] { "disks", Lang.T("Discos do PC"), "", "" }, new string[] { "netw", Lang.T("Velocidade da rede"), "", "" },
-            new string[] { "feed", Lang.T("Valor enviado por outro programa (webhook)"), Lang.T("Nome do valor (letras e números):"), "valor" }, new string[] { "steam", Lang.T("Jogo aberto na Steam"), "", "" },
-            new string[] { "sound", Lang.T("Tocar um som (arquivo .wav)"), Lang.T("Arquivo .wav a tocar:"), "" }, new string[] { "macro", Lang.T("Macro (várias ações em sequência)"), Lang.T("Passos separados por ; (ex.: ctrl+c;espera:300;abrir:notepad.exe;texto:oi):"), "" },
-            new string[] { "snippet", Lang.T("Digitar um texto pronto"), Lang.T("Texto a digitar:"), "" }, new string[] { "mixer", Lang.T("Mixer de áudio por programa e saída de som"), "", "" }, new string[] { "nowplaying", Lang.T("Player de música (capa, progresso e controles)"), "", "" },
-            new string[] { "inbox", Lang.T("Caixa de avisos (scripts, Home Assistant, regras)"), "", "" }, new string[] { "agenda", Lang.T("Agenda: próximo compromisso"), Lang.T("Endereço do calendário .ics (Google, Outlook ou iCloud):"), "" },
-            new string[] { "forecast", Lang.T("Previsão por hora e 7 dias, sol, lua e ar"), Lang.T("Cidade (ex.: São Paulo):"), "São Paulo" }, new string[] { "countdown", Lang.T("Contagem regressiva"), Lang.T("Data e nome (ex.: 2026-12-25=Natal):"), "2026-12-25=Natal" },
-            new string[] { "dayprog", Lang.T("Progresso do dia, da semana e do ano"), "", "" }, new string[] { "quote", Lang.T("Frase do dia"), "", "" }, new string[] { "gpu", Lang.T("Placa de vídeo em detalhe"), "", "" },
-            new string[] { "webpage", Lang.T("Página web própria (painel, Grafana, Home Assistant)"), Lang.T("Endereço da página (https://...):"), "https://" },
-            new string[] { "panic", Lang.T("Silêncio de emergência (som e microfones)"), "", "" }, new string[] { "typing", Lang.T("Digitar no PC pelo celular"), "", "" } };
+        public static readonly string[][] WK = DeckStore.WK;   // a lista mora no Deck.cs (que os testes compilam)
         static string[] WkOf(string k) { foreach (string[] w in WK) if (w[0] == k) return w; return null; }
         public static string WkDefault(string k) { string[] w = WkOf(k); return w == null ? "" : w[3]; }
 

@@ -48,7 +48,7 @@ namespace PCMonitor
             List<DeskPreset> l = new List<DeskPreset>();
             l.Add(P(media, Lang.T("Tocar / pausar"), "play", "", "")); l.Add(P(media, Lang.T("Anterior"), "prev", "", "")); l.Add(P(media, Lang.T("Próxima"), "next", "", ""));
             l.Add(P(media, Lang.T("Barra de volume"), "volume", "", "")); l.Add(P(media, Lang.T("Mudo"), "mute", "", "")); l.Add(P(media, Lang.T("Volume -"), "voldown", "", "")); l.Add(P(media, Lang.T("Volume +"), "volup", "", ""));
-            foreach (string[] w in Desk.WK) if (wcat(w[0]) == media) l.Add(P(media, Lang.T(w[1]), w[0], w[3], ""));
+            foreach (string[] w in DeckStore.WK) if (wcat(w[0]) == media) l.Add(P(media, DeckStore.WkName(w), w[0], w[3], ""));
             l.Add(P(sys, Lang.T("Área de trabalho"), "hotkey", "win+d", "")); l.Add(P(sys, Lang.T("Captura de tela"), "hotkey", "win+shift+s", ""));
             l.Add(P(sys, Lang.T("Gerenciador de tarefas"), "open", "taskmgr.exe", "")); l.Add(P(sys, Lang.T("Calculadora"), "open", "calc.exe", ""));
             l.Add(P(sys, Lang.T("Bloquear"), "lock", "", "")); l.Add(P(sys, Lang.T("Modo Gamer"), "game", "", ""));
@@ -66,13 +66,13 @@ namespace PCMonitor
             string perf = Lang.T("Desempenho");
             l.Add(P(perf, Lang.T("Modo Foco"), "focus", "", "")); l.Add(P(perf, Lang.T("Saúde do PC"), "health", "", "")); l.Add(P(perf, Lang.T("FPS (60 s)"), "fpsg", "", ""));
             foreach (string c in new string[] { tp, cl })   // o grupo "Automacao e casa" nao aparece na biblioteca
-             foreach (string[] w in Desk.WK) if (wcat(w[0]) == c) l.Add(P(c, Lang.T(w[1]), w[0], w[3], ""));
+             foreach (string[] w in DeckStore.WK) if (wcat(w[0]) == c) l.Add(P(c, DeckStore.WkName(w), w[0], w[3], ""));
             string pw = Lang.T("Energia e processos");
             l.Add(P(pw, Lang.T("Apagar tela"), "pw_screen", "", "")); l.Add(P(pw, Lang.T("Suspender"), "pw_sleep", "", "")); l.Add(P(pw, Lang.T("Reiniciar"), "pw_restart", "", "")); l.Add(P(pw, Lang.T("Desligar"), "pw_shutdown", "", ""));
             l.Add(P(pw, Lang.T("Processos"), "procs", "", ""));
             l.Add(P(ind, Lang.T("Relógio"), "clock", "", "")); l.Add(P(ind, "CPU", "stat", "cpu", "")); l.Add(P(ind, "GPU", "stat", "gpu", "")); l.Add(P(ind, "RAM", "stat", "ram", ""));
             l.Add(P(ind, "FPS", "stat", "fps", "")); l.Add(P(ind, Lang.T("Temp. da GPU"), "stat", "gpuT", "")); l.Add(P(ind, Lang.T("Temp. da CPU"), "stat", "cpuT", "")); l.Add(P(ind, "Ping", "stat", "ping", ""));
-            foreach (string[] w in Desk.WK) if (wcat(w[0]) == ind) l.Add(P(ind, Lang.T(w[1]), w[0], w[3], ""));
+            foreach (string[] w in DeckStore.WK) if (wcat(w[0]) == ind) l.Add(P(ind, DeckStore.WkName(w), w[0], w[3], ""));
             return l;
         }
 
