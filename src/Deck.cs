@@ -135,6 +135,23 @@ namespace PCMonitor
             return c != null && c.Length == 7 && Regex.IsMatch(c, "^#[0-9a-fA-F]{6}$");
         }
 
+        // conserta texto acentuado que foi lido como Windows-1252 em vez de UTF-8 ("Ã¡udio" -> "áudio"), mesmo se aconteceu mais de uma vez
+        public static string Unmangle(string t)
+        {
+            if (string.IsNullOrEmpty(t)) return t ?? "";
+            for (int i = 0; i < 4 && (t.IndexOf('Ã') >= 0 || t.IndexOf('Â') >= 0); i++)
+            {
+                try
+                {
+                    byte[] b = System.Text.Encoding.GetEncoding(1252).GetBytes(t);
+                    string u = new System.Text.UTF8Encoding(false, true).GetString(b);
+                    if (u == t) break; t = u;
+                }
+                catch { break; }   // nao era texto estragado (bytes que nao formam UTF-8): fica como esta
+            }
+            return t;
+        }
+
         public static List<DeskButton> Parse(string[] lines, string[] kinds)
         {
             List<DeskButton> l = new List<DeskButton>();
@@ -143,7 +160,7 @@ namespace PCMonitor
                 string[] p = ln.Split('\t');
                 if (p[0] != "btn" || p.Length < 5 || Array.IndexOf(kinds, p[2]) < 0) continue;
                 DeskButton b = new DeskButton();
-                b.Name = Clean(p[1], 24); b.Kind = p[2]; b.Target = Clean(p[3], 260); b.Color = ValidColor(p[4]) ? p[4] : "";
+                b.Name = Clean(Unmangle(p[1]), 24); b.Kind = p[2]; b.Target = Clean(Unmangle(p[3]), 260); b.Color = ValidColor(p[4]) ? p[4] : "";
                 int sz; if (p.Length >= 6 && int.TryParse(p[5], out sz) && ValidSize(sz)) b.Size = sz;
                 l.Add(b);
             }

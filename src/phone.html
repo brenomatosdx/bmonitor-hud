@@ -399,6 +399,14 @@ html.hasbg .dkb{box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -14px 24p
 .pvd{display:flex;justify-content:center}.pvd .dkw{width:112px;animation:none}.pvd .dkw.w2,.pvd .dkw.w3{width:228px}.pvd .dkw .dkb{aspect-ratio:1}.pvd .dkw.w2 .dkb{aspect-ratio:2/1}
 .dkb .ic:has(.qtt){width:100%;max-width:100%;height:auto;overflow:hidden;font-family:inherit;padding:0;display:flex;justify-content:center}
 .qtt{-webkit-line-clamp:unset;font-family:'Geist','Segoe UI',system-ui,sans-serif;overflow-wrap:normal;word-break:normal;hyphens:none;padding:0;white-space:normal}
+/* widget de musica: o tamanho vem do proprio card (medido no script, --h); em card baixo some o que nao cabe */
+.dkb:has(.mpw) .nm{display:none}.dkb>.ic.mpw{position:absolute!important;inset:0;width:auto!important;height:auto!important;overflow:hidden}.ic.mpw .mp{border-radius:inherit}html.hasbg .dkb:has(.mpw)::before{z-index:2}.ic.mpw .mp:not(.s1){padding:12px}.ic.mpw .mp.s1{padding:8px}.mp{overflow:hidden}.mpx{overflow:hidden}
+.mpt{font-size:clamp(12px,calc(var(--h,140px)*.13),22px)}.mpa{font-size:clamp(11px,calc(var(--h,140px)*.1),16px)}
+.mpk{gap:4px;justify-content:space-evenly;max-width:320px;width:100%;margin-left:auto;margin-right:auto}
+.mpk .mpp{width:clamp(26px,calc(var(--h,140px)*.28),44px);height:clamp(26px,calc(var(--h,140px)*.28),44px)}.mpk svg.i,.mpk .mpp svg.i{width:clamp(16px,calc(var(--h,140px)*.17),22px);height:clamp(16px,calc(var(--h,140px)*.17),22px)}
+.mp.c1 .mpm{display:none}.mp.c1 .mpb{margin-top:2px}.mp.c1 .mpk{margin-top:0}.mp.c1 .mpx{gap:3px}.mp.c2 .mpa{display:none}.mp.c3 .mpb{display:none}
+.dkb .ic.pl3{gap:.5em;line-height:1.25}.pl3 .pq{gap:.5em}.pl3 .pbr{height:max(3px,.28em);margin-top:.25em}.dkb .ic.wx,.dkb .ic.bgx{max-width:100%;overflow:hidden;line-height:1.1;white-space:nowrap}.dkb .ic.pl3{width:100%;white-space:normal}
+.dkb .ic.pl3{box-sizing:border-box;align-items:stretch}.pl3 .pr{width:100%;box-sizing:border-box;min-width:0}.pl3 .pq{min-width:0}.pl3.pl3c .pr{display:flex;align-items:center;gap:.6em}.pl3.pl3c .pq{flex:1 1 auto;min-width:0}.pl3.pl3c .pbr{flex:0 0 32%;margin-top:0}
 </style></head><body>
 <div class="al" id="al"></div>
 <div class="top"><div class="brand"><i id="dot"></i><span id="ttl">BMONITOR</span></div>
@@ -550,8 +558,10 @@ function paint(d){try{last=d;syPush(d);['cpu','cpuT','gpu','gpuT','ram','vramP',
 }
 // informacoes de diagnostico enviadas ao PC (aparecem so no log local): modo app, token no endereco, token guardado
 function dbg(){var sa=(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))?1:0,u=/[?&]t=[0-9a-fA-F]{16,}/.test(location.search)?1:0,l=ls('tk')?1:0;return'&s='+sa+'&u='+u+'&l='+l+'&f='+(TK?TK.substr(0,4):'')}
+// o PC atualizou ou foi recompilado: recarrega a pagina para pegar o painel novo (uma vez por versao)
+var VER='';function verCheck(d){if(!d.ver)return;if(!VER){VER=d.ver;return}if(d.ver!==VER&&ls('verR')!==d.ver){ls('verR',d.ver);location.reload()}}
 function tick(){
- fetch('/d?k='+K+dbg(),{cache:'no-store',headers:hd()}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){fails=0;paint(d)}).catch(function(){fails++;if(fails>=2){$('dot').className='off';$('mood').textContent=S.off;$('vd').textContent=seeking?S.seek:''}if(fails>=4&&!seeking&&fails%20===4)pcSeek()});
+ fetch('/d?k='+K+dbg(),{cache:'no-store',headers:hd()}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){fails=0;verCheck(d);paint(d)}).catch(function(){fails++;if(fails>=2){$('dot').className='off';$('mood').textContent=S.off;$('vd').textContent=seeking?S.seek:''}if(fails>=4&&!seeking&&fails%20===4)pcSeek()});
 }
 // reconexao: o painel guarda o nome e os IPs do PC; se o PC some (IP mudou), procura pelo nome.local, pelos IPs guardados e pela rede e abre o endereco novo
 var seeking=0;
@@ -846,8 +856,27 @@ function wWeather(b){var city=b.t||'',c=WX[city];if(!city||(c&&Date.now()-c.at<9
  fetch('https://geocoding-api.open-meteo.com/v1/search?language=pt&count='+(rg?20:1)+'&name='+encodeURIComponent(nm0)).then(function(r){return r.json()}).then(function(g){var rs=g.results||[],p=rs[0],q;if(rg)for(q=0;q<rs.length;q++){var a1=(rs[q].admin1||'').toLowerCase(),co=(rs[q].country||'').toLowerCase(),cc=(rs[q].country_code||'').toLowerCase();if(a1.indexOf(rg)===0||co.indexOf(rg)===0||cc===rg){p=rs[q];break}}if(!p)throw 0;
   return fetch('https://api.open-meteo.com/v1/forecast?current=temperature_2m&latitude='+p.latitude+'&longitude='+p.longitude).then(function(r){return r.json()})}).then(function(w){WX[city]={at:Date.now(),t:w.current.temperature_2m};ls('wx_'+city,JSON.stringify(WX[city]))}).catch(function(){WX[city]={at:Date.now()-8e5,t:NaN}})}
 function refreshW(){var dk=DK.mesa,el=$(dk.el);if(!el||view!=='desk'||!dk.j||!dk.j.b)return;var bs=el.querySelectorAll('.dkb[data-k]'),i,b,r;
- for(i=0;i<bs.length;i++){b=dk.j.b[+bs[i].getAttribute('data-i')];if(!b||!WKS[b.k])continue;if(b.k==='nowplaying'){npUpdate(bs[i],b);continue}if(b.k==='procs')procsTop();if(b.k==='weather')wWeather(b);if(b.k==='agenda')wAgenda(b.t||'');if(b.k==='forecast'||b.k==='weather')wForecast(b.t||'');if(b.k==='ha')wHA(b.t||'');r=wTick(b,wGet(b));if(r){setTx(bs[i].getElementsByClassName('ic')[0],r[0]);setTx(bs[i].getElementsByClassName('nm')[0],r[1])}}fitQts(el)}
+ for(i=0;i<bs.length;i++){b=dk.j.b[+bs[i].getAttribute('data-i')];if(!b||!WKS[b.k])continue;if(b.k==='nowplaying'){npUpdate(bs[i],b);continue}if(b.k==='procs')procsTop();if(b.k==='weather')wWeather(b);if(b.k==='agenda')wAgenda(b.t||'');if(b.k==='forecast'||b.k==='weather')wForecast(b.t||'');if(b.k==='ha')wHA(b.t||'');r=wTick(b,wGet(b));if(r){setTx(bs[i].getElementsByClassName('ic')[0],r[0]);setTx(bs[i].getElementsByClassName('nm')[0],r[1])}}fitQts(el);fitIcs(el)}
 // frase do dia: o tamanho da letra se ajusta ao card (o maior que cabe, sem cortar palavras); so recalcula quando o texto ou o card mudam
+// widgets de texto (valores, tempos, lista de processos): a letra cresce ou diminui ate o conteudo preencher o card sem passar dele.
+// So recalcula quando o card muda de tamanho ou o texto muda de comprimento (um relogio andando nao refaz a conta a cada segundo).
+var FITX={nowplaying:1,quote:1,mixer:1,stat:1,focus:1,fpsg:1};
+function fitIcs(el){var c=el?el.querySelectorAll('.dk .dkb[data-k]'):[],i,k;for(i=0;i<c.length;i++){k=c[i].getAttribute('data-k');if(!FITX[k]&&(WKS[k]||k==='clock'||k==='health'))fitIc(c[i],k)}}
+function fitIc(b,k){var ic=b.getElementsByClassName('ic')[0];if(!ic||!b.clientWidth||ic.querySelector('.qtt,.mp'))return;
+ var nm=b.getElementsByClassName('nm')[0],cs=getComputedStyle(b),gap=parseFloat(cs.rowGap)||8,
+  W=Math.floor(b.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0))-8,
+  H=Math.floor(b.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0)-(nm&&nm.offsetHeight?nm.offsetHeight+gap:0))-6,
+  key=W+'x'+H+'|'+ic.textContent.length+'|'+ic.children.length;
+ if(W<20||H<12||ic.getAttribute('data-fx')===key)return;ic.setAttribute('data-fx',key);
+ var multi=ic.classList.contains('pl3'),lo=9,hi=Math.max(10,Math.min(multi?40:110,Math.floor(H*(multi?.3:.78)))),m;
+ ic.style.maxWidth=W+'px';
+ function fits(z){ic.style.fontSize=z+'px';return ic.scrollHeight<=H+1&&ic.offsetHeight<=H+1&&ic.scrollWidth<=ic.clientWidth+1&&ic.offsetWidth<=W+1&&(!multi||nmOk(z))}
+ function nmOk(z){var t=ic.querySelectorAll('.pq i'),j;for(j=0;j<t.length;j++)if(t[j].clientWidth<Math.min(t[j].scrollWidth,z*4))return false;return true}
+ function srch(a,z){if(fits(z))return z;while(z-a>1){m=(a+z)>>1;if(fits(m))a=m;else z=m}return a}
+ if(multi)ic.classList.remove('pl3c');var r=srch(lo,hi);
+ // lista de processos em card largo e baixo: barra ao lado do nome, uma linha por processo
+ if(multi&&r<13&&W>=150){ic.classList.add('pl3c');var r2=srch(lo,hi);if(r2>r)r=r2;else ic.classList.remove('pl3c')}
+ ic.style.fontSize=r+'px'}
 function fitQts(el){var q=el?el.querySelectorAll('.dkb .qtt'):[],i;for(i=0;i<q.length;i++)fitQt(q[i])}
 function fitQt(q){var b=q.closest('.dkb');if(!b||!b.clientWidth)return;var nm=b.getElementsByClassName('nm')[0],cs=getComputedStyle(b),
  W=b.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-4,H=b.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0)-(nm&&nm.offsetHeight?nm.offsetHeight+(parseFloat(cs.rowGap)||8):0)-4,
@@ -971,20 +1000,26 @@ function openBg(){var k=bgKey();if(!k)return;var u=ls('bg_'+k),s=bgSet();
 // player de musica da Mesa: capa, titulo, progresso e controles (pequeno, largo ou grande)
 var MD=null,mdBusy=0;
 function mdWant(){var j=DK.mesa.j;return view==='desk'&&LV>=1&&j&&j.b&&j.b.some(function(b){return b.k==='nowplaying'})}
-function mdPoll(){if(!mdWant()||mdBusy||document.hidden)return;mdBusy=1;api('/x/media').then(function(j){mdBusy=0;if(j&&j.on!==undefined){MD=j;MD.at=Date.now();refreshW()}}).catch(function(){mdBusy=0})}
+var mdSeen=0;// uma leitura vazia isolada (o Windows as vezes falha um instante) nao apaga a musica da tela
+function mdPoll(){if(!mdWant()||mdBusy||document.hidden)return;mdBusy=1;api('/x/media').then(function(j){mdBusy=0;if(j&&j.on!==undefined){if(!j.on&&MD&&MD.on&&Date.now()-mdSeen<8000)return;if(j.on)mdSeen=Date.now();MD=j;MD.at=Date.now();refreshW()}}).catch(function(){mdBusy=0})}
 setInterval(mdPoll,1500);setTimeout(mdPoll,300);
 function mdPos(){if(!MD||!MD.on)return 0;var p=MD.pos+(MD.pl?(Date.now()-MD.at)/1000:0);return MD.dur>0?Math.min(MD.dur,p):p}
 function npBuild(el,b){var ic=el.getElementsByClassName('ic')[0],n=szOf(b);if(!ic)return null;
  if(ic.getAttribute('data-np')!==String(n)){ic.setAttribute('data-np',String(n));ic.className='ic mpw';
-  ic.innerHTML='<div class="mp s'+n+'"><div class="mpc"><img class="mpi" alt=""><span class="mpn">&#9835;</span></div><div class="mpx"><b class="mpt"></b><small class="mpa"></small><div class="mpb"><i></i></div><div class="mpm"><span class="mpe">0:00</span><span class="mpd">0:00</span></div><div class="mpk"><span data-c="prev">'+GI_PREV+'</span><span data-c="toggle" class="mpp"></span><span data-c="next">'+GI_NEXT+'</span></div></div></div>';ic.removeAttribute('data-cv')}
+  ic.innerHTML='<div class="mp s'+n+'"><div class="mpc"><img class="mpi" alt=""><span class="mpn">&#9835;</span></div><div class="mpx"><b class="mpt"></b><small class="mpa"></small><div class="mpb"><i></i></div><div class="mpm"><span class="mpe">0:00</span><span class="mpd">0:00</span></div><div class="mpk"><span data-c="prev">'+GI_PREV+'</span><span data-c="toggle" class="mpp"></span><span data-c="next">'+GI_NEXT+'</span></div></div></div>';ic.removeAttribute('data-cv');ic.removeAttribute('data-fit')}
  return ic}
 var GI_PREV='<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>',GI_NEXT='<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5l11 7L4 19z"/></svg>',GI_PLAY='<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>',GI_PAUSE='<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 function npTime(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
-function npUpdate(el,b){var ic=npBuild(el,b);if(!ic)return;var m=MD&&MD.on?MD:null,q=function(c){return ic.getElementsByClassName(c)[0]},img=q('mpi');
+// mede o card e encaixa o player nele (o que nao cabe some; letras e botoes acompanham a altura)
+function npFit(el,ic){var cs=getComputedStyle(el),H=Math.floor(el.clientHeight-(parseFloat(cs.paddingTop)||0)-(parseFloat(cs.paddingBottom)||0)),W=Math.floor(el.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)),mp=ic.firstChild;
+ if(H<=0||W<=0||!mp)return;var k=W+'x'+H;if(ic.getAttribute('data-fit')===k)return;ic.setAttribute('data-fit',k);
+ ic.style.setProperty('--h',H+'px');ic.style.borderRadius=Math.max(0,(parseFloat(cs.borderTopLeftRadius)||0)-(parseFloat(cs.borderTopWidth)||0))+'px';
+ var col=mp.classList.contains('s3');mp.classList.toggle('c1',!col&&H<170);mp.classList.toggle('c2',!col&&H<120);mp.classList.toggle('c3',!col&&H<90)}
+function npUpdate(el,b){var ic=npBuild(el,b);if(!ic)return;npFit(el,ic);var m=MD&&MD.on?MD:null,q=function(c){return ic.getElementsByClassName(c)[0]},img=q('mpi');
  var t=m?m.t:(last&&last.np?last.np:''),a=m?(m.a||m.app||''):'';
  setTx(q('mpt'),esc(t||S.wNoMusic));setTx(q('mpa'),esc(a));
  var nmEl=el.getElementsByClassName('nm')[0];if(nmEl)setTx(nmEl,'');
- if(m&&m.hc){var cv=String(m.cv);if(ic.getAttribute('data-cv')!==cv){ic.setAttribute('data-cv',cv);img.onload=function(){img.style.display='block';q('mpn').style.display='none';npTint(ic,img)};fetch('/x/cover?v='+cv+'&k='+K,{headers:hd(),cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){if(img._u)URL.revokeObjectURL(img._u);img._u=URL.createObjectURL(bl);img.src=img._u}).catch(function(){})}}else{img.style.display='none';q('mpn').style.display='';ic.removeAttribute('data-cv');ic.style.removeProperty('--mpc')}
+ if(m&&m.hc){var cv=String(m.cv);if(ic.getAttribute('data-cv')!==cv){ic.setAttribute('data-cv',cv);img.onload=function(){img.style.display='block';q('mpn').style.display='none';npTint(ic,img)};fetch('/x/cover?v='+cv+'&k='+K,{headers:hd(),cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(bl){if(img._u)URL.revokeObjectURL(img._u);img._u=URL.createObjectURL(bl);img.src=img._u}).catch(function(){ic.removeAttribute('data-cv')})}else if(img._u&&img.style.display!=='block'){img.style.display='block';q('mpn').style.display='none'}}else{img.style.display='none';q('mpn').style.display=''}
  var p=mdPos(),d=m?m.dur:0;q('mpb').firstChild.style.width=d>0?Math.min(100,p/d*100)+'%':'0%';setTx(q('mpe'),npTime(p));setTx(q('mpd'),d>0?npTime(d):'--:--');
  setTx(q('mpp'),m&&m.pl?GI_PAUSE:GI_PLAY)}
 function npTint(ic,img){try{var c=document.createElement('canvas');c.width=c.height=8;var g=c.getContext('2d');g.drawImage(img,0,0,8,8);var d=g.getImageData(0,0,8,8).data,r=0,gg=0,bb=0,i,n=0;for(i=0;i<d.length;i+=4){r+=d[i];gg+=d[i+1];bb+=d[i+2];n++}ic.style.setProperty('--mpc','rgba('+Math.round(r/n)+','+Math.round(gg/n)+','+Math.round(bb/n)+',.55)')}catch(e){}}
@@ -1019,7 +1054,7 @@ var GPLUS=G('<path d="M12 5v14M5 12h14"/>'),LI={stat:G('<path d="M22 12h-4l-3 9L
 function szOf(b){return b.s>=1&&b.s<=3?b.s:(WKS[b.k]&&b.k!=='mixer'&&b.k!=='ambient'&&b.k!=='counter'&&b.k!=='battery'&&b.k!=='procs'?2:b.k==='volume'||b.k==='dc_vol'||b.k==='clock'||b.k==='focus'||b.k==='fpsg'?2:1)}
 function szCls(n){return n===3?' w3':n===2?' w2':''}
 // as linhas da grade tem a altura da largura de uma coluna, assim o Grande (2x2) fica quadrado
-function fitDk(){setTimeout(function(){fitQts(document.querySelector('.view.on'))},0);var g=document.querySelectorAll('.view.on .dk'),i,c,w,n,gap;
+function fitDk(){setTimeout(function(){fitQts(document.querySelector('.view.on'));try{refreshW()}catch(e){}},0);var g=document.querySelectorAll('.view.on .dk'),i,c,w,n,gap;
  for(i=0;i<g.length;i++){w=g[i].clientWidth;if(!w)continue;
   if(g[i].classList.contains('fill')){fillDk(g[i]);continue}
   g[i].style.gridTemplateColumns='';g[i].style.removeProperty('--z');

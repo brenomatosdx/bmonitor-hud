@@ -305,7 +305,7 @@ namespace PCMonitor
     // Musica tocando agora: titulo, artista, capa, posicao e controles, lidos da central de midia do Windows por um ajudante em segundo plano
     public static class MediaNow
     {
-        static System.Diagnostics.Process proc; static string line = "{\"on\":0}"; static DateTime last = DateTime.MinValue; static Timer watch; static readonly object L = new object();
+        static bool wasOn; static System.Diagnostics.Process proc; static string line = "{\"on\":0}"; static DateTime last = DateTime.MinValue; static Timer watch; static readonly object L = new object();
         static string Dir() { string d = Path.Combine(Path.GetTempPath(), "BMonitorHUD"); try { Directory.CreateDirectory(d); } catch { } return d; }
         public static string CoverPath() { return Path.Combine(Dir(), "capa.img"); }
         static string CmdPath() { return Path.Combine(Dir(), "midia.cmd"); }
@@ -374,7 +374,12 @@ while($true){
                     System.Diagnostics.ProcessStartInfo si = new System.Diagnostics.ProcessStartInfo("powershell.exe", "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" + sp + "\" \"" + CoverPath() + "\" \"" + CmdPath() + "\" " + System.Diagnostics.Process.GetCurrentProcess().Id);
                     si.UseShellExecute = false; si.CreateNoWindow = true; si.RedirectStandardOutput = true; si.StandardOutputEncoding = Encoding.UTF8;
                     proc = System.Diagnostics.Process.Start(si);
-                    proc.OutputDataReceived += delegate(object s, System.Diagnostics.DataReceivedEventArgs e) { if (!string.IsNullOrEmpty(e.Data) && e.Data[0] == '{') line = e.Data; };
+                    proc.OutputDataReceived += delegate(object s, System.Diagnostics.DataReceivedEventArgs e)
+                    {
+                        if (string.IsNullOrEmpty(e.Data) || e.Data[0] != '{') return;
+                        bool on = !e.Data.StartsWith("{\"on\":0"); if (on != wasOn) { wasOn = on; Log.Write("Midia: " + (on ? "tocando (" + (e.Data.Contains("\"app\":\"") ? e.Data.Substring(e.Data.IndexOf("\"app\":\"") + 7).Split('"')[0] : "?") + ")" : "nada tocando")); }   // registra quando a leitura liga e desliga
+                        line = e.Data;
+                    };
                     proc.BeginOutputReadLine();
                     if (watch == null) watch = new Timer(delegate { if ((DateTime.Now - last).TotalSeconds > 90) Stop(); }, null, 30000, 30000);
                 }

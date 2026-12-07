@@ -609,6 +609,7 @@ namespace PCMonitor
             SessionInfo ls = lastSession;
             if (ls != null) b.Append(",\"ls\":{\"n\":\"").Append(Esc(ls.Name.Length > 24 ? ls.Name.Substring(0, 24) : ls.Name)).Append("\",\"avg\":").Append(ls.AvgFps).Append(",\"p1\":").Append(ls.P1Fps).Append(",\"st\":").Append(ls.Stutters)
              .Append(",\"ct\":").Append(ls.MaxCpuTemp).Append(",\"gt\":").Append(ls.MaxGpuTemp).Append(",\"lim\":\"").Append(Esc(LimitText.Long(ls.Main))).Append("\"}");
+            b.Append(",\"ver\":\"").Append(Updater.VersionText).Append("\"");   // o painel aberto se recarrega quando o programa do PC muda de versao
             b.Append(",\"lv\":").Append(lv).Append(",\"rc\":").Append(AppSettings.RemoteOn ? 1 : 0);
             if (lv >= 1)
             {
@@ -679,7 +680,7 @@ namespace PCMonitor
                 int want; int.TryParse(c.Request.QueryString["m"], out want);
                 bool self = IsSelf(c.Request.RemoteEndPoint);
                 int plv = 0; string perr = "bad", nt = null;
-                if (post && (want != 0 || self)) nt = RemoteControl.TryPair(want == 0 ? 2 : want, c.Request.Headers["X-Pin"], c.Request.QueryString["n"], self, out plv, out perr);
+                if (post && (want != 0 || self)) nt = RemoteControl.TryPair(want == 0 ? 2 : want, c.Request.Headers["X-Pin"], Query(c.Request.Url)["n"], self, out plv, out perr);
                 else if (post) perr = "ask";
                 Send(c, 200, "application/json", nt != null ? "{\"ok\":1,\"tk\":\"" + nt + "\",\"lv\":" + plv + "}" : "{\"ok\":0,\"e\":\"" + perr + "\"}"); return;
             }
@@ -797,6 +798,21 @@ namespace PCMonitor
             return Lang.T("Limpeza concluída: ") + DiskCleaner.Fmt(total) + Lang.T(" liberados.");
         }
 
+        // parametros do endereco sempre em UTF-8 (o HttpListener usa o codigo de pagina do Windows quando o pedido nao diz, e os acentos viravam "Ã¡")
+        static System.Collections.Specialized.NameValueCollection Query(Uri u)
+        {
+            System.Collections.Specialized.NameValueCollection r = new System.Collections.Specialized.NameValueCollection();
+            string qs = u == null ? "" : u.Query; if (qs.StartsWith("?")) qs = qs.Substring(1);
+            foreach (string part in qs.Split('&'))
+            {
+                if (part.Length == 0) continue; int e = part.IndexOf('=');
+                string k = e < 0 ? part : part.Substring(0, e), v = e < 0 ? "" : part.Substring(e + 1);
+                try { k = Uri.UnescapeDataString(k.Replace('+', ' ')); v = Uri.UnescapeDataString(v.Replace('+', ' ')); } catch { }
+                if (r[k] == null) r[k] = v;
+            }
+            return r;
+        }
+
         static readonly string[] PhoneFonts = { "Geist-Regular.ttf", "Geist-SemiBold.ttf", "Geist-Bold.ttf", "GeistMono-Regular.ttf", "GeistMono-SemiBold.ttf" };
 
         // envia um arquivo embutido no programa (fonte do painel) com cache no aparelho
@@ -818,7 +834,7 @@ namespace PCMonitor
         // Controle do PC (so aparelhos pareados): programas abertos, energia e aparencia. Tudo que e perigoso exige nivel Administrador + PIN.
         static void HandleRemote(HttpListenerContext c, string path, int lv, string tk, bool post)
         {
-            System.Collections.Specialized.NameValueCollection q = c.Request.QueryString; string dev = RemoteControl.NameOf(tk);
+            System.Collections.Specialized.NameValueCollection q = Query(c.Request.Url); string dev = RemoteControl.NameOf(tk);
             if (lv < 1) { Send(c, 403, "application/json", "{\"ok\":0,\"e\":\"perm\"}"); return; }
             if (!post)
             {
