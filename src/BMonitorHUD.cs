@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.14.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.14.1.0")]
+[assembly: System.Reflection.AssemblyVersion("2.14.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.14.2.0")]
 
 namespace PCMonitor
 {
@@ -4951,7 +4951,10 @@ namespace PCMonitor
             Head(p, Lang.T("Conselho de upgrade"), ref y);
             string adv = null; int ng = 0; try { adv = UpgradeAdvisor.Advise(SessionStore.Load(), out ng); } catch { }
             Label al = Lbl(p, adv ?? Lang.T("Depois de 3 partidas gravadas, aqui aparece o que mais limitou o desempenho e qual peça vale trocar primeiro."), 8, y, 520, 56); al.ForeColor = adv == null ? Theme.Dim : Theme.Text;
-            y += 64;
+            y += 60;
+            Button upb = new GamerButton(); upb.Text = Lang.T("Qual peça comprar? Ver ganho e preço..."); upb.SetBounds(8, y, 290, 30);
+            upb.Click += delegate { UpgradeConsultant.Open(this); }; p.Controls.Add(upb);
+            y += 42;
 
             Head(p, Lang.T("Checagens"), ref y);
             Label wait = Lbl(p, Lang.T("Verificando a tela e a memória..."), 8, y, 520, 24); wait.ForeColor = Theme.Dim;
