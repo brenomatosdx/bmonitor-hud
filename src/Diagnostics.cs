@@ -173,7 +173,7 @@ namespace PCMonitor
         static int ri;
         static List<Sample> samples;
         static DateTime start;
-        static string name = "";
+        static string name = "", exePath = "";
         static int gameSecs, idleSecs, gmSecs;
 
         // Regras simples sobre o que ja medimos
@@ -222,6 +222,7 @@ namespace PCMonitor
                     try { Detective.Begin(); } catch { }
                     start = DateTime.Now.AddSeconds(-gameSecs);
                     try { using (Process p = Process.GetProcessById(m.GamePid)) name = p.ProcessName; } catch { name = "jogo"; }
+                    exePath = ""; try { using (Process p = Process.GetProcessById(m.GamePid)) exePath = p.MainModule.FileName; } catch { }
                     try { AutoPilot.Measure = m.FrameRange; AutoPilot.Begin(m.GamePid, m.GameName ?? ""); } catch (Exception ex) { Log.Write("Piloto: " + ex.Message); }
                     try { Shield.Begin(m, m.GamePid, m.GameName ?? ""); } catch (Exception ex) { Log.Write("Escudo: " + ex.Message); }
                 }
@@ -279,6 +280,7 @@ namespace PCMonitor
             catch (Exception ex) { Log.Write("Relatorio: " + ex.Message); }
             info.File = info.Start.ToString("yyyyMMdd_HHmmss") + ".csv";
             try { Detective.End(info.File); } catch (Exception ex) { Log.Write("Detetive: " + ex.Message); }
+            try { GfxTuner.OnMatch(name, exePath, info); } catch (Exception ex) { Log.Write("Gráficos: " + ex.Message); }
             Action<SessionInfo> h = SessionEnded; if (h != null) h(info);
         }
     }

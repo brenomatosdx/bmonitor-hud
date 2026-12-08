@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.14.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.14.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.14.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.14.1.0")]
 
 namespace PCMonitor
 {
@@ -4767,6 +4767,12 @@ namespace PCMonitor
             Button pilotSee = new GamerButton(); pilotSee.Text = Lang.T("Ver o que o piloto descobriu..."); pilotSee.SetBounds(20, y, 250, 28);
             pilotSee.Click += delegate { AutoPilot.Open(this); };
             p.Controls.Add(pilotSee); y += 42;
+
+            Section(p, Lang.T("Gráficos automáticos"), ref y);
+            Label gfxNote = Lbl(p, Lang.T("Escolha uma meta de FPS por jogo e o programa ajusta as configurações gráficas sozinho, uma por partida, com o jogo fechado. Funciona com GTA V e jogos feitos na Unreal Engine (Palworld e outros)."), 20, y, 450, 36); gfxNote.ForeColor = Theme.Dim; y += 40;
+            Button gfxSee = new GamerButton(); gfxSee.Text = Lang.T("Escolher jogos e metas..."); gfxSee.SetBounds(20, y, 250, 28);
+            gfxSee.Click += delegate { new GfxForm().Show(this); };
+            p.Controls.Add(gfxSee); y += 42;
 
             Section(p, Lang.T("Escudo pré-partida"), ref y);
             Chk(p, Lang.T("Preparar o PC sozinho quando um jogo abrir"), 20, y, 450, 24,
