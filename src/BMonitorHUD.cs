@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.13.6.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.13.6.0")]
+[assembly: System.Reflection.AssemblyVersion("2.13.7.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.13.7.0")]
 
 namespace PCMonitor
 {
@@ -4188,22 +4188,23 @@ namespace PCMonitor
             Controls.Add(search);
             nav = new NavList(); nav.SetBounds(0, 108, 190, 532); Controls.Add(nav);
             content = new Panel(); content.SetBounds(194, 72, 592, 568); content.BackColor = Theme.Panel; Controls.Add(content);
-            string[] navNames = new string[] { Lang.T("Início"), Lang.T("Aparência"), Lang.T("Exibição"), Lang.T("Modo Gamer"), Lang.T("Ferramentas"), Lang.T("Sensores"), Lang.T("Atalhos"), Lang.T("Segunda tela"), Lang.T("Geral") };
-            string[] navIcons = new string[] { "home", "sliders", "monitor", "gamepad", "wrench", "activity", "keyboard", "phone", "settings" };
+            string[] navNames = new string[] { Lang.T("Início"), Lang.T("Aparência"), Lang.T("Exibição"), Lang.T("Jogos"), Lang.T("Desempenho"), Lang.T("Windows"), Lang.T("Rede"), Lang.T("Sensores"), Lang.T("Segunda tela"), Lang.T("Geral") };
+            string[] navIcons = new string[] { "home", "sliders", "monitor", "gamepad", "chart", "windows", "wifi", "activity", "phone", "settings" };
             navTitles = navNames;
             for (int i = 0; i < navNames.Length; i++) { nav.Items.Add(navNames[i]); nav.Icons.Add(navIcons[i]); Panel pg = Page(); pages.Add(pg); content.Controls.Add(pg); }
-            BuildGeneral(pages[8]);
-            BuildPhone(pages[7]);
+            BuildGeneral(pages[9]);
+            BuildPhone(pages[8]);
 
             BuildVisual(pages[1]);
             BuildBar(pages[2]);
             BuildGame(pages[3]);
-            BuildTools(pages[4]);
-            BuildSensors(pages[5]);
-            BuildHotkeys(pages[6]);
+            BuildPerf(pages[4]);
+            BuildWin(pages[5]);
+            BuildNet(pages[6]);
+            BuildSensors(pages[7]);
             BuildHome(pages[0]);
             foreach (Panel pg in pages) MakeAccordion(pg);
-            nav.SelectedChanged += delegate { ShowPage(nav.Selected); Motion.Cascade(pages[nav.Selected]); if (nav.Selected == 7 && phoneRefresh != null) phoneRefresh(); };
+            nav.SelectedChanged += delegate { ShowPage(nav.Selected); Motion.Cascade(pages[nav.Selected]); if (nav.Selected == 8 && phoneRefresh != null) phoneRefresh(); };
             ShowPage(0);
 
             Button def = new GamerButton(); def.Text = Lang.T("Restaurar padrão"); def.SetBounds(12, 652, 140, 32);
@@ -4592,9 +4593,9 @@ namespace PCMonitor
             Chk(p, Lang.T("Travar a posi\u00E7\u00E3o do HUD (n\u00E3o pode ser arrastado nem redimensionado). A barra compacta tamb\u00E9m deixa de receber cliques; para destravar use o \u00EDcone da bandeja."), 8, y, 500, 54,
                 delegate { return AppSettings.LockPos; }, delegate(bool v) { AppSettings.LockPos = v; hud.OnLockChanged(); }, false);
             y += 60;
-            Chk(p, Lang.T("Mostrar o bot\u00E3o na barra de tarefas (desmarcado: fica s\u00F3 na bandeja, perto do rel\u00F3gio)"),
-                8, y, 500, 40, delegate { return AppSettings.ShowTaskbar; }, delegate(bool v) { AppSettings.ShowTaskbar = v; }, true);
-            y += 52;
+            Chk(p, Lang.T("Mostrar a temperatura da placa de vídeo no ícone da bandeja"), 8, y, 500, 24,
+                delegate { return Prefs.On("tray_num"); }, delegate(bool v) { Prefs.Set("tray_num", v); }, false);
+            y += 36;
 
             p.AutoScrollMinSize = new Size(0, y);
         }
@@ -4693,24 +4694,10 @@ namespace PCMonitor
             HelpMark(p, 478, y + 2, Lang.T("Para transmitir ou gravar sem mostrar endereços de rede: o IP do servidor do jogo aparece como pontinhos no HUD e nos relatórios, e o QR code e o endereço do painel no celular ficam escondidos."));
             y += 38;
 
-            Section(p, "Ping", ref y);
-            Chk(p, Lang.T("Medir o ping até o servidor do jogo (jogo da lista ou com o Modo Gamer ligado)"), 20, y, 456, 34, delegate { return AppSettings.PingGame; }, delegate(bool v) { AppSettings.PingGame = v; }, false);
-            HelpMark(p, 484, y + 2, Lang.T("O programa descobre o servidor do jogo pelo tráfego de rede do jogo em foco e mede o ping até ele. Sem jogo, mede até o endereço escolhido logo abaixo."));
-            y += 40;
-            Lbl(p, Lang.T("Sem jogo, medir o ping até (IP ou endereço)"), 20, y + 4, 258, 20);
-            TextBox pingBox = new TextBox(); pingBox.SetBounds(280, y, 170, 24); pingBox.Text = AppSettings.PingHost; pingBox.MaxLength = 64;
-            pingBox.TextChanged += delegate { string h = pingBox.Text.Trim(); AppSettings.PingHost = (h.Length == 0 || h.IndexOf(' ') >= 0) ? "1.1.1.1" : h; };
-            refreshers.Add(delegate { pingBox.Text = AppSettings.PingHost; });
-            p.Controls.Add(pingBox); y += 38;
-
             Section(p, Lang.T("Formato"), ref y);
             Chk(p, Lang.T("Temperaturas em °F"), 20, y, 230, 24, delegate { return AppSettings.Fahrenheit; }, delegate(bool v) { AppSettings.Fahrenheit = v; }, true);
             Chk(p, Lang.T("Mostrar o relógio"), 260, y, 230, 24, delegate { return AppSettings.ShowClock; }, delegate(bool v) { AppSettings.ShowClock = v; }, true);
             y += 32;
-            Chk(p, Lang.T("Ligar a média e o 1% low do FPS agora (janela de 5 minutos)"), 20, y, 450, 24, delegate { return AppSettings.ShowFpsStats; }, delegate(bool v) { hud.SetFpsStats(v); }, false);
-            HelpMark(p, 478, y + 2, Lang.T("Sempre começa desligada quando o programa abre. Liga aqui, na bandeja ou pelo atalho (aba Atalhos) e conta os quadros dos últimos 5 minutos a partir do momento em que liga."));
-            y += 40;
-
             p.AutoScrollMinSize = new Size(0, y);
         }
 
@@ -4823,6 +4810,26 @@ namespace PCMonitor
             Section(p, Lang.T("Avisos"), ref y);
             Chk(p, Lang.T("Mostrar aviso na tela ao ligar/desligar o Modo Gamer"), 20, y, 480, 24,
                 delegate { return AppSettings.GmOsd; }, delegate(bool v) { AppSettings.GmOsd = v; }, false); y += 36;
+
+            Section(p, Lang.T("Ajustes por jogo"), ref y);
+            ToolRow(p, ref y, Lang.T("Perfis por jogo..."), Lang.T("Barra compacta, Modo Gamer e alertas diferentes para cada jogo."), delegate { new ProfilesForm().Show(); });
+            ToolRow(p, ref y, Lang.T("Prioridade por jogo..."), Lang.T("Define prioridade do processo e núcleos da CPU para cada jogo, aplicada ao abrir."), delegate { new GamePrioForm().Show(); });
+            ToolRow(p, ref y, Lang.T("Modo Foco e perfis..."), Lang.T("Fecha apps pesados, liga o plano de alta performance e muda tudo de uma vez: Economia, Equilibrado ou Máximo."), delegate { new FocusForm(hud.Mon).Show(); });
+            y += 6;
+            Section(p, Lang.T("Alertas durante o jogo"), ref y);
+            Chk(p, Lang.T("Mostrar um aviso discreto na tela quando algo der problema"), 20, y, 480, 24,
+                delegate { return AppSettings.AlertsOn; }, delegate(bool v) { AppSettings.AlertsOn = v; }, false); y += 28;
+            string[] alN = { Lang.T("Temperatura alta"), Lang.T("Memória cheia (RAM ou vídeo)"), Lang.T("Ping alto"), Lang.T("Queda forte de FPS"), Lang.T("Travadas frequentes") };
+            for (int ai = 0; ai < 5; ai++)
+            {
+                int bit = 1 << ai;
+                Chk(p, alN[ai], 44, y, 400, 24,
+                    delegate { return (AppSettings.AlertMask & bit) != 0; },
+                    delegate(bool v) { if (v) AppSettings.AlertMask |= bit; else AppSettings.AlertMask &= ~bit; }, false);
+                y += 26;
+            }
+            Chk(p, Lang.T("Notebook na bateria"), 44, y, 400, 24, delegate { return AppSettings.BatteryAlert; }, delegate(bool v) { AppSettings.BatteryAlert = v; }, false); y += 26;
+            y += 10;
             p.AutoScrollMinSize = new Size(0, y);
         }
 
@@ -5013,7 +5020,7 @@ namespace PCMonitor
             foreach (Control c in p.Controls) { yield return c; foreach (Control d in AllIn(c)) yield return d; }
         }
 
-        // ── Aba: Ferramentas (analisar, testar e melhorar) ──
+        // Linha de ferramenta: titulo e explicacao; abre a janela ao clicar
         void ToolRow(Panel p, ref int y, string text, string caption, Action act)
         {
             ToolItem t = new ToolItem(); t.Title = text; t.Caption = caption; t.Act = act; t.Text = text;
@@ -5023,60 +5030,76 @@ namespace PCMonitor
             y += th;
         }
 
-        void BuildTools(Panel p)
+        void TabStart(Panel p) { p.AutoScroll = true; p.MouseEnter += delegate { p.Focus(); }; }   // a rodinha do mouse rola a aba
+
+        // ── Aba: Desempenho (medir, comparar e testar) ──
+        void BuildPerf(Panel p)
         {
-            p.AutoScroll = true;
-            p.MouseEnter += delegate { p.Focus(); };   // a rodinha do mouse rola a aba
+            TabStart(p);
             int y = 6;
-            Section(p, Lang.T("Diagnosticar"), ref y);
+            Section(p, Lang.T("Partidas"), ref y);
             ToolRow(p, ref y, Lang.T("Relatórios das partidas..."), Lang.T("Todas as partidas gravadas: gráfico de FPS, o que limitou, comparação e recomendações."), delegate { hud.OpenReports(); });
             ToolRow(p, ref y, Lang.T("Resumo do período..."), Lang.T("Quanto você jogou na semana ou no mês e o que mais limitou o desempenho."), delegate { hud.OpenWeekly(); });
             ToolRow(p, ref y, Lang.T("Tendência por jogo..."), Lang.T("Recordes e o FPS de cada jogo ao longo das semanas."), delegate { hud.OpenTrend(); });
-            ToolRow(p, ref y, Lang.T("Ficha do PC (imagem)..."), Lang.T("Gera uma imagem com as peças, a nota de saúde e os recordes de FPS, para pedir ajuda ou mostrar o PC."), delegate { ShareCards.Share(this, ShareCards.PcCard(), "ficha-do-pc"); });
-            ToolRow(p, ref y, Lang.T("Antes e depois..."), Lang.T("Compara o FPS e o ping de cada jogo antes e depois das otimizações feitas pelo programa."), delegate { new GainsForm().Show(); });
-            ToolRow(p, ref y, Lang.T("Diagnóstico de rede..."), Lang.T("Descobre se o problema está no Wi-Fi, no roteador, no provedor, no DNS ou no servidor do jogo."), delegate { hud.OpenNetDoctor(); });
-            ToolRow(p, ref y, Lang.T("Estado do programa..."), Lang.T("De onde vem cada leitura e o que está sem dados. Copia um relatório de suporte."), delegate { hud.OpenSelfCheck(); });
             y += 6;
+            Chk(p, Lang.T("Mostrar um aviso na bandeja uma vez por semana com o resumo das suas partidas"), 20, y, 480, 24,
+                delegate { return AppSettings.WeeklyNotice; }, delegate(bool v) { AppSettings.WeeklyNotice = v; }, false); y += 36;
+            Section(p, Lang.T("Medir o FPS"), ref y);
+            Chk(p, Lang.T("Ligar a média e o 1% low do FPS agora (janela de 5 minutos)"), 20, y, 450, 24, delegate { return AppSettings.ShowFpsStats; }, delegate(bool v) { hud.SetFpsStats(v); }, false);
+            HelpMark(p, 478, y + 2, Lang.T("Sempre começa desligada quando o programa abre. Liga aqui, na bandeja ou pelo atalho (aba Geral) e conta os quadros dos últimos 5 minutos a partir do momento em que liga."));
+            y += 40;
+
             Section(p, Lang.T("Testar"), ref y);
             ToolRow(p, ref y, Lang.T("Modo benchmark..."), Lang.T("Grava um trecho do jogo para comparar antes e depois de mudar algo."), delegate { hud.OpenBenchmark(); });
             ToolRow(p, ref y, Lang.T("Teste de estabilidade..."), Lang.T("Coloca a CPU em 100% e mostra se a temperatura e o clock se mantêm."), delegate { hud.OpenStability(); });
             y += 6;
-            Section(p, Lang.T("Otimizar"), ref y);
-            ToolRow(p, ref y, Lang.T("Modo Foco e perfis..."), Lang.T("Fecha apps pesados, liga o plano de alta performance e muda tudo de uma vez: Economia, Equilibrado ou Máximo."), delegate { new FocusForm(hud.Mon).Show(); });
-            ToolRow(p, ref y, Lang.T("Wi-Fi e internet..."), Lang.T("Testa o sinal, a banda e o canal, mede o ping e a velocidade e liga a internet no máximo."), delegate { new WifiForm().Show(); });
+            Section(p, Lang.T("Ficha e suporte"), ref y);
+            ToolRow(p, ref y, Lang.T("Ficha do PC (imagem)..."), Lang.T("Gera uma imagem com as peças, a nota de saúde e os recordes de FPS, para pedir ajuda ou mostrar o PC."), delegate { ShareCards.Share(this, ShareCards.PcCard(), "ficha-do-pc"); });
+            ToolRow(p, ref y, Lang.T("Estado do programa..."), Lang.T("De onde vem cada leitura e o que está sem dados. Copia um relatório de suporte."), delegate { hud.OpenSelfCheck(); });
+            y += 10;
+            p.AutoScrollMinSize = new Size(0, y);
+        }
+
+        // ── Aba: Windows (deixar leve, corrigir e cuidar) ──
+        void BuildWin(Panel p)
+        {
+            TabStart(p);
+            int y = 6;
+            Section(p, Lang.T("Deixar o Windows leve"), ref y);
+            ToolRow(p, ref y, Lang.T("Modo leve..."), Lang.T("Windows mais enxuto, parecido com o LTSC: tira propaganda, Copilot, widgets, serviços e apps que vêm instalados. Tudo pode ser desfeito."), delegate { new LightForm().Show(); });
             ToolRow(p, ref y, Lang.T("Programas pesados..."), Lang.T("Lista o que mais gasta CPU e memória agora e fecha com um clique."), delegate { new HogForm().Show(); });
-            ToolRow(p, ref y, Lang.T("Rede e DNS..."), Lang.T("Mede os DNS e usa o mais rápido; limpa o cache de DNS."), delegate { new NetForm().Show(); });
-            ToolRow(p, ref y, Lang.T("Prioridade por jogo..."), Lang.T("Define prioridade do processo e núcleos da CPU para cada jogo, aplicada ao abrir."), delegate { new GamePrioForm().Show(); });
-            ToolRow(p, ref y, Lang.T("Serviços do Windows..."), Lang.T("Desativa serviços inúteis (telemetria, mapas, fax) e restaura quando quiser."), delegate { new TuneServicesForm().Show(); });
-            ToolRow(p, ref y, Lang.T("Manutenção e drivers..."), Lang.T("Saúde dos discos, driver da placa de vídeo, otimizar discos e reparar o Windows (SFC e DISM)."), delegate { new MaintForm().Show(); });
+            ToolRow(p, ref y, Lang.T("Iniciam com o Windows..."), Lang.T("Programas que abrem sozinhos quando o PC liga. Desligue os que não precisa."), delegate { new StartupForm().Show(); });
             y += 6;
-            Section(p, Lang.T("Melhorar"), ref y);
+            Section(p, Lang.T("Corrigir e cuidar"), ref y);
             ToolRow(p, ref y, Lang.T("Correções rápidas..."), Lang.T("Ajustes simples do Windows, com um clique e botão Desfazer."), delegate { hud.OpenQuickFix(); });
             ToolRow(p, ref y, Lang.T("Checagem de saúde..."), Lang.T("Itens do Windows que influenciam os jogos e a tendência da temperatura e do disco."), delegate { hud.OpenHealth(); });
-            ToolRow(p, ref y, Lang.T("Perfis por jogo..."), Lang.T("Barra compacta, Modo Gamer e alertas diferentes para cada jogo."), delegate { new ProfilesForm().Show(); });
-            ToolRow(p, ref y, Lang.T("Assistente de configuração..."), Lang.T("Refaz as perguntas iniciais e ajusta o programa ao seu jeito de jogar."), delegate { hud.ShowWelcome(); });
+            ToolRow(p, ref y, Lang.T("Manutenção e drivers..."), Lang.T("Saúde dos discos, driver da placa de vídeo, otimizar discos e reparar o Windows (SFC e DISM)."), delegate { new MaintForm().Show(); });
             y += 6;
-            Section(p, Lang.T("Resumo da semana"), ref y);
-            Chk(p, Lang.T("Mostrar um aviso na bandeja uma vez por semana com o resumo das suas partidas"), 20, y, 480, 24,
-                delegate { return AppSettings.WeeklyNotice; }, delegate(bool v) { AppSettings.WeeklyNotice = v; }, false); y += 32;
             Chk(p, Lang.T("Limpar os arquivos temporários toda semana e avisar na bandeja"), 20, y, 480, 24,
-                delegate { return Prefs.On("manut_semanal"); }, delegate(bool v) { Prefs.Set("manut_semanal", v); }, false); y += 32;
-            Chk(p, Lang.T("Mostrar a temperatura da placa de vídeo no ícone da bandeja"), 20, y, 480, 24,
-                delegate { return Prefs.On("tray_num"); }, delegate(bool v) { Prefs.Set("tray_num", v); }, false); y += 40;
-            Section(p, Lang.T("Alertas durante o jogo"), ref y);
-            Chk(p, Lang.T("Mostrar um aviso discreto na tela quando algo der problema"), 20, y, 480, 24,
-                delegate { return AppSettings.AlertsOn; }, delegate(bool v) { AppSettings.AlertsOn = v; }, false); y += 28;
-            string[] alN = { Lang.T("Temperatura alta"), Lang.T("Memória cheia (RAM ou vídeo)"), Lang.T("Ping alto"), Lang.T("Queda forte de FPS"), Lang.T("Travadas frequentes") };
-            for (int ai = 0; ai < 5; ai++)
-            {
-                int bit = 1 << ai;
-                Chk(p, alN[ai], 44, y, 400, 24,
-                    delegate { return (AppSettings.AlertMask & bit) != 0; },
-                    delegate(bool v) { if (v) AppSettings.AlertMask |= bit; else AppSettings.AlertMask &= ~bit; }, false);
-                y += 26;
-            }
-            Chk(p, Lang.T("Notebook na bateria"), 44, y, 400, 24, delegate { return AppSettings.BatteryAlert; }, delegate(bool v) { AppSettings.BatteryAlert = v; }, false); y += 26;
-            y += 10;
+                delegate { return Prefs.On("manut_semanal"); }, delegate(bool v) { Prefs.Set("manut_semanal", v); }, false); y += 36;
+            p.AutoScrollMinSize = new Size(0, y);
+        }
+
+        // ── Aba: Rede (internet, Wi-Fi e ping) ──
+        void BuildNet(Panel p)
+        {
+            TabStart(p);
+            int y = 6;
+            Section(p, Lang.T("Internet e Wi-Fi"), ref y);
+            ToolRow(p, ref y, Lang.T("Diagnóstico de rede..."), Lang.T("Descobre se o problema está no Wi-Fi, no roteador, no provedor, no DNS ou no servidor do jogo."), delegate { hud.OpenNetDoctor(); });
+            ToolRow(p, ref y, Lang.T("Wi-Fi e internet..."), Lang.T("Testa o sinal, a banda e o canal, mede o ping e a velocidade e liga a internet no máximo."), delegate { new WifiForm().Show(); });
+            ToolRow(p, ref y, Lang.T("Rede e DNS..."), Lang.T("Mede os DNS e usa o mais rápido; limpa o cache de DNS."), delegate { new NetForm().Show(); });
+            y += 6;
+            Section(p, "Ping", ref y);
+            Chk(p, Lang.T("Medir o ping até o servidor do jogo (jogo da lista ou com o Modo Gamer ligado)"), 20, y, 456, 34, delegate { return AppSettings.PingGame; }, delegate(bool v) { AppSettings.PingGame = v; }, false);
+            HelpMark(p, 484, y + 2, Lang.T("O programa descobre o servidor do jogo pelo tráfego de rede do jogo em foco e mede o ping até ele. Sem jogo, mede até o endereço escolhido logo abaixo."));
+            y += 40;
+            Lbl(p, Lang.T("Sem jogo, medir o ping até (IP ou endereço)"), 20, y + 4, 258, 20);
+            TextBox pingBox = new TextBox(); pingBox.SetBounds(280, y, 170, 24); pingBox.Text = AppSettings.PingHost; pingBox.MaxLength = 64;
+            pingBox.TextChanged += delegate { string h = pingBox.Text.Trim(); AppSettings.PingHost = (h.Length == 0 || h.IndexOf(' ') >= 0) ? "1.1.1.1" : h; };
+            refreshers.Add(delegate { pingBox.Text = AppSettings.PingHost; });
+            p.Controls.Add(pingBox); y += 38;
+
             p.AutoScrollMinSize = new Size(0, y);
         }
 
@@ -5086,7 +5109,7 @@ namespace PCMonitor
             p.AutoScroll = true;
             p.MouseEnter += delegate { p.Focus(); };
             int y = 6;
-            Label intro = Lbl(p, Lang.T("Tudo da segunda tela fica aqui: ligar o painel, QR code, aparelhos pareados, regras de automação e OBS. A mesa de botões e os widgets como agenda e clima são ajustados no próprio celular, tocando em Editar na Mesa."), 8, y, 510, 70); intro.ForeColor = Theme.Dim; y += 76;
+            Label intro = Lbl(p, Lang.T("Tudo da segunda tela fica aqui: ligar o painel, QR code, aparelhos pareados e OBS. A mesa de botões e os widgets como agenda e clima são ajustados no próprio celular, tocando em Editar na Mesa."), 8, y, 510, 70); intro.ForeColor = Theme.Dim; y += 76;
             Section(p, Lang.T("Painel remoto (celular, tablet ou outra tela)"), ref y);
             y += 30;   // a caixa de selecao fica em y - 30; o QR code vem logo abaixo
             QrBox qr = new QrBox(); qr.Placeholder = Lang.T("O QR code aparece aqui quando o painel estiver ligado."); qr.SetBounds(38, y, 176, 176); p.Controls.Add(qr);
@@ -5131,8 +5154,6 @@ namespace PCMonitor
             GamerButton pinB = new GamerButton(); pinB.Text = RemoteControl.HasPin ? Lang.T("Alterar PIN") : Lang.T("Definir PIN"); pinB.SetBounds(38, y, 140, 30); p.Controls.Add(pinB);
             pinB.Click += delegate { if (PinForm.Ask(this)) pinB.Text = Lang.T("Alterar PIN"); };
             y += 40;
-GamerButton rulesB = new GamerButton(); rulesB.Text = Lang.T("Regras de automação..."); rulesB.SetBounds(38, y, 230, 30); p.Controls.Add(rulesB); rulesB.Click += delegate { RulesForm.Open(this); };
-            y += 36;
             string wakeMac = WakeInfo.Mac();
             if (wakeMac.Length > 0)
             {
@@ -5295,7 +5316,16 @@ GamerButton rulesB = new GamerButton(); rulesB.Text = Lang.T("Regras de automaç
                 inst2.Click += delegate { if (Installer.OfferInstall(this, true)) hud.Close(); };
                 p.Controls.Add(inst2);
             }
-            p.AutoScroll = true; p.MouseEnter += delegate { p.Focus(); }; p.AutoScrollMinSize = new Size(0, 596);
+            int gy = 600;
+            BuildHotkeys(p, ref gy);
+            Section(p, Lang.T("Mais opções"), ref gy);
+            Chk(p, Lang.T("Mostrar o botão na barra de tarefas (desmarcado: fica só na bandeja, perto do relógio)"),
+                20, gy, 480, 40, delegate { return AppSettings.ShowTaskbar; }, delegate(bool v) { AppSettings.ShowTaskbar = v; }, true);
+            gy += 48;
+            ToolRow(p, ref gy, Lang.T("Regras de automação..."), Lang.T("Quando um número passar do limite, o programa faz uma ação sozinho, como limpar a memória ou abrir um programa."), delegate { RulesForm.Open(this); });
+            ToolRow(p, ref gy, Lang.T("Assistente de configuração..."), Lang.T("Refaz as perguntas iniciais e ajusta o programa ao seu jeito de jogar."), delegate { hud.ShowWelcome(); });
+            gy += 10;
+            p.AutoScroll = true; p.MouseEnter += delegate { p.Focus(); }; p.AutoScrollMinSize = new Size(0, gy);
         }
 
         // ── Aba: Sensores ──
@@ -5379,15 +5409,15 @@ GamerButton rulesB = new GamerButton(); rulesB.Text = Lang.T("Regras de automaç
             sensorTimer.Start();
         }
 
-        // ── Aba: Atalhos ──
+        // ── Atalhos de teclado (secao da aba Geral) ──
         Label hkStatus;
 
-        void BuildHotkeys(Panel p)
+        void BuildHotkeys(Panel p, ref int oy)
         {
-            Lbl(p, Lang.T("Atalhos de teclado (funcionam com o jogo aberto)"), 8, 10, 450, 20);
-            Lbl(p, Lang.T("Clique na caixa e pressione a combina\u00E7\u00E3o (Ctrl, Alt ou Shift + uma tecla). Para apagar, use o bot\u00E3o Limpar."), 8, 32, 450, 38);
+            Section(p, Lang.T("Atalhos de teclado (funcionam com o jogo aberto)"), ref oy);
+            Lbl(p, Lang.T("Clique na caixa e pressione a combina\u00E7\u00E3o (Ctrl, Alt ou Shift + uma tecla). Para apagar, use o bot\u00E3o Limpar."), 8, oy, 450, 38);
             string[] names = new string[] { Lang.T("Ligar/desligar Modo Gamer"), Lang.T("Limpar mem\u00F3ria RAM"), Lang.T("Mostrar/ocultar o HUD"), Lang.T("Barra compacta / janela completa"), Lang.T("M\u00E9dia e 1% low do FPS (ligar/desligar)") };
-            int y = 84;
+            int y = oy + 52;
             for (int i = 0; i < names.Length; i++)
             {
                 int idx = i;
@@ -5412,6 +5442,7 @@ GamerButton rulesB = new GamerButton(); rulesB.Text = Lang.T("Regras de automaç
             hkStatus = Lbl(p, hud.HotkeyStatus, 8, y + 6, 450, 44);
             hkStatus.ForeColor = Theme.Danger;
             Lbl(p, Lang.T("Dica: evite combina\u00E7\u00F5es que o jogo j\u00E1 usa. O atalho funciona mesmo com o HUD oculto."), 8, y + 56, 450, 36);
+            oy = y + 100;
         }
     }
 

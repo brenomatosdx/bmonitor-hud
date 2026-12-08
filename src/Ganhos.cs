@@ -66,6 +66,7 @@ namespace PCMonitor
                 else if (k.StartsWith("hz:")) { string[] f = k.Split(new char[] { ':' }, 3); int hz; if (f.Length < 3 || !int.TryParse(f[2], out hz)) e = Lang.T("Sem dados para desfazer."); else e = DisplayCheck.SetHz(f[1], hz); }
                 else if (k.StartsWith("mouse:")) e = MouseCheck.Restore(k);
                 else if (k == "svc") { new TuneServicesForm().Show(); done = false; return Lang.T("Abri a janela de serviços: restaure os que quiser lá."); }
+                else if (k == "leve") { new LightForm().Show(); done = false; return Lang.T("Abri o Modo leve: desmarque o que quiser voltar e clique em Aplicar."); }
                 else if (k == "qf") { new QuickFixForm().Show(); done = false; return Lang.T("Abri as correções rápidas: use o botão Desfazer do item."); }
                 else { done = false; return Lang.T("Esta alteração não tem como ser desfeita pelo programa."); }
             }

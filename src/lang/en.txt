@@ -89,8 +89,8 @@
 88|Control
 89|Administer
 90|Pair to control
-91|This device is not paired yet, so it only shows the numbers. To control the PC, open Settings > Tools > Pair new device on the PC and scan the QR Code from there.
-92|This device pairing is no longer valid (it was removed on the PC). Pair again in Settings > Tools > Pair new device.
+91|This device is not paired yet, so it only shows the numbers. To control the PC, open Settings > Second screen on the PC and scan the QR code there.
+92|This device's pairing is no longer valid (it was removed on the PC). Pair again by scanning the QR code in Settings > Second screen.
 93|To open it like an app: tap Share, then Add to Home Screen.
 94|To open it like an app: tap the browser menu ⋮, then Add to Home screen.
 95|Not now
@@ -161,7 +161,7 @@
 160|Stop the live stream?
 161|Stop
 162|Not found in OBS
-163|No widgets on the Stream tab. Create them on the PC, in Settings > Tools.
+163|No widgets in the Stream tab. Create them on the PC, in Settings > Second screen.
 164|Focus Mode
 165|Saver
 166|Balanced
@@ -503,1382 +503,1503 @@
 526|Home
 527|Appearance
 528|Display
-529|Sensors
-530|Shortcuts
-531|Second screen
-532|General
-533|Restore defaults
-534|Cancel undoes anything not saved yet
-535|Language, start with Windows and the drivers apply right away.
-536|Save changes before closing?
-537|Search
-538|Change...
-539|Neon Green
-540|Ice
-541|Gamer Red
-542|Neon Purple
-543|Fire Orange
-544|Clean White
-545|Colorblind: blue and orange
-546|Colorblind: cyan and pink
-547|High contrast
-548|Ready-made themes
-549|The last three themes do not rely on green and red (color blindness) or use very strong colors (high contrast).
-550|Low usage
-551|Medium usage
-552|High usage (warning)
-553|Critical usage
-554|Labels (CPU, GPU, RAM...)
-555|Use a single color for the numbers
-556|Single color (all numbers)
-557|HUD background color
-558|Name at the top of the HUD
-559|Full window transparency
-560|Compact bar transparency (background)
-561|Compact bar numbers transparency
-562|Full HUD size
-563|Position and behavior
-564|Lock the HUD position (it cannot be dragged or resized). The compact bar also stops receiving clicks; to unlock, use the tray icon.
-565|Show the button on the taskbar (unchecked: tray only, near the clock)
-566|What to show
-567|Check where each item appears: on the compact bar (the thin strip at the top, good for playing) and/or on the full HUD (the window with all the details).
-568|Item
-569|Full HUD
-570|show
-571|usage
-572|temp.
-573|watts
-574|download/upload
-575|Bottleneck (what limits)
-576|always
-577|The compact bar adjusts its width by itself. CPU power (watts) needs the sensor driver (Sensors tab).
-578|Order inside each group
-579|Use the arrows to change position. Each item stays in its group (GPU or CPU).
-580|Hide the game server address and the phone QR code
-581|For streaming or recording without showing network addresses: the game server IP appears as dots in the HUD and reports, and the QR code and address of the phone panel are hidden.
-582|Measure ping to the game server (game in the list or with Gamer Mode on)
-583|The program finds the game server from the focused game's network traffic and measures the ping to it. With no game, it measures to the address chosen just below.
-584|With no game, measure ping to (IP or address)
-585|Format
-586|Temperatures in °F
-587|Turn on FPS average and 1% low now (5 minute window)
-588|It always starts off when the program opens. Turn it on here, in the tray or with the shortcut (Shortcuts tab); it counts the frames of the last 5 minutes from the moment you turn it on.
-589|What Gamer Mode does
-590|When you turn on Gamer Mode (HUD button, tray or shortcut), the app does:
-591|Temporary High Performance plan (CPU 100%, screen/PC stay awake)
-592|GPU fans at 100% (if the driver allows)
-593|Motherboard/CPU fans at 100% (needs the sensor driver)
-594|Clean the RAM
-595|Close the chosen programs (see Programs and services, below)
-596|Stop the chosen services (see Programs and services, below)
-597|Lower the priority of heavy background programs (back to normal when turned off)
-598|Motherboard fans only respond if the sensor driver is installed (Sensors tab) and your board is compatible.
-599|Otherwise they follow the BIOS curve. When you turn Gamer Mode off (or close the app), everything goes back to normal: power plan, fans and services.
-600|Turn Gamer Mode on / off now
-601|Games
-602|Turn on automatically when one of these games opens (turns off when it closes)
-603|(no game chosen)
-604|Choose installed games...
-605|Look for new games automatically and add them to the list
-606|The program looks for games in your stores (Steam, Epic, GOG, Riot, Rockstar, Xbox) and in open programs. Just tick which ones turn on Gamer Mode.
-607|Add the game in focus (in 5 s)
-608|Open the game now...
-609|This program cannot be added (it is the HUD itself or a system program). Keep the game in the foreground.
-610|Added:
-611|Raises the game's priority in Windows. It can help FPS, but games with strict anti-cheat may complain: leave it off for those.
-612|High priority for the game in the list (avoid with anti-cheat games)
-613|Clean automatically when RAM goes above
-614|Wait at least
-615|minute(s) between cleanups
-616|The cleanup never touches the program in the foreground (the game). Freeing RAM is temporary: Windows reloads what it needs.
-617|Clean RAM now
-618|Programs and services
-619|Choose programs to close...
-620|Browser, chat, launchers... Windows programs, antivirus and anti-cheat stay protected.
-621|Choose services to stop...
-622|Non-Windows services (like MSCONFIG): they are stopped in Gamer Mode and come back when it turns off.
-623|Show an on-screen notice when Gamer Mode turns on/off
-624|Now
-625|Profile
-626|Maximum turns on Focus Mode, the high performance plan and maximum internet. The others put everything back to normal.
-627|Quick actions
-628|Focus Mode...
-629|Free memory
-630|Wi-Fi and internet...
-631|Health check...
-632|Proof of gain
-633|After optimizing, play a few matches: here you see how much the FPS changed in each game.
-634|Before and after...
-635|Upgrade advice
-636|After 3 recorded matches, this shows what limited performance the most and which part is worth replacing first.
-637|Checks
-638|Checking the display and memory...
-639|{0} below its maximum refresh rate
-640|Done
-641|Memory below its rated speed
-642|All good
-643|Displays at their maximum rate and memory at its rated speed.
-644|Full health check...
-645|Go to
-646|Action
-647|Free memory now
-648|Before and after optimizations...
-649|Turn Game Mode on or off
-650|Diagnose
-651|All recorded matches: FPS chart, what limited performance, comparison and recommendations.
-652|How much you played this week or month and what limited performance the most.
-653|Records and each game's FPS over the weeks.
-654|PC card (image)...
-655|Makes an image with the parts, the health score and FPS records, to ask for help or show off the PC.
-656|Compares each game's FPS and ping before and after the optimizations made by the program.
-657|Finds out whether the problem is in the Wi-Fi, the router, the provider, the DNS or the game server.
-658|Where each reading comes from and what has no data. Copies a support report.
-659|Test
-660|Records a stretch of the game to compare before and after changing something.
-661|Puts the CPU at 100% and shows whether temperature and clock hold up.
-662|Optimize
-663|Focus Mode and profiles...
-664|Closes heavy apps, turns on the high performance plan and changes everything at once: Saver, Balanced or Maximum.
-665|Tests signal, band and channel, measures ping and speed and turns on max internet.
-666|Heavy programs...
-667|Lists what uses the most CPU and memory right now and closes it with one click.
-668|Network and DNS...
-669|Measures DNS servers and uses the fastest; clears the DNS cache.
-670|Priority per game...
-671|Sets process priority and CPU cores for each game, applied when it opens.
-672|Windows services...
-673|Turns off useless services (telemetry, maps, fax) and restores them whenever you want.
-674|Maintenance and drivers...
-675|Disk health, graphics driver, optimize disks and repair Windows (SFC and DISM).
-676|Improve
-677|Simple Windows adjustments, with one click and an Undo button.
-678|Windows items that affect games, and the trend of temperature and disk.
-679|Game profiles...
-680|Compact bar, Gamer Mode and alerts that differ for each game.
-681|Setup assistant...
-682|Redoes the initial questions and adjusts the program to the way you play.
-683|Show a tray notice once a week with a summary of your matches
-684|Clean temporary files every week and notify in the tray
-685|Show the graphics card temperature on the tray icon
-686|Alerts during the game
-687|Show a discreet on-screen notice when something goes wrong
-688|High temperature
-689|Memory full (RAM or video)
-690|High ping
-691|Sharp FPS drop
-692|Frequent stutters
-693|Laptop on battery
-694|Everything about the second screen is here: turning the panel on, QR code, paired devices, automation rules and OBS. The button desk and widgets like calendar and weather are adjusted on the phone itself, by tapping Edit on the Desk.
-695|Remote panel (phone, tablet or another screen)
-696|The QR code appears here when the dashboard is on.
-697|Point the phone camera at the code or copy the address to open it on another screen, such as a second monitor. The device must be on the same network as the PC; if the PC is on two networks, pick the right one below.
-698|Copy address
-699|Show the PC numbers in the browser of another device or screen
-700|Hidden by streamer mode.
-701|Could not start:
-702|Address copied
-703|Watch tutorial
-704|Short video showing how to connect a phone, tablet or second monitor.
-705|While the dashboard is on, the program opens port 8765 in the Windows firewall by itself, for your local network only, and removes it when turned off. The key in the address protects access: anyone with the link, on your network, can see the PC numbers.
-706|Allow these devices to control the PC (programs, volume, Desk and power)
-707|Off by default. Opened on this PC (for example, on a second monitor), the panel signs in directly as Administrator. On another device, the person chooses when opening it: Control works right away and notifies you here; Administer asks for the PIN. Shutting down, restarting, sleeping and force-closing programs always ask for the PIN. Use only on networks you trust.
-708|Change PIN
-709|Set PIN
-710|Automation rules...
-711|To turn the PC on from afar (Wake-on-LAN): enable the option in the BIOS and on the network card, and use this physical address in a Wake-on-LAN phone app, on the same network: 
-712|Copy the MAC
-713|Copied
-714|Paired devices
-715|last access 
-716|Change permission
-717|Permission of {0} changed to {1}.
-718|Remove all
-719|Remove all paired devices?
-720|OBS control (Stream tab)
-721|Turn on OBS control from the phone
-722|In OBS, turn on the WebSocket server (Tools > WebSocket Server Settings). Here you enter its address, port and password. The password stays only on this PC.
-723|Address
-724|Port
-725|Password
-726|Test connection
-727|Save and connect
-728|Edit the Stream tab widgets...
-729|Invalid port.
-730|Testing...
-731|Connected to OBS.
-732|Saved. Connecting to OBS...
-733|Saved. OBS control turned off.
-734|BMonitor HUD  –  version
-735|Start BMonitor HUD with Windows
-736|Could not change startup with Windows:\n
-737|Start with Windows
-738|Opens automatically when you sign in to Windows, without asking for administrator confirmation. If you move the program folder, turn it off and on again.
-739|Check for updates now
-740|Idioma / Language:
-741|Auto (Windows)
-742|Language changed. To apply it everywhere (tray menu and open windows), close and open BMonitor HUD again.
-743|Portable mode (keep the data next to the program)
-744|Could not change portable mode (the program folder must allow writing):\n
-745|Portable mode
-746|Portable mode on. Your current history was copied to the Dados folder next to the program. Close and reopen BMonitor HUD for it to take effect.
-747|Portable mode off. Close and reopen BMonitor HUD; the data goes back to the Windows folder (the Dados folder stays where it is).
-748|To carry the program on a USB drive: copy the whole folder. History, reports and settings go with it, leaving nothing on the computer where you use it.
-753|Back to normal
-754|Copy link to share
-755|Link copied. Thanks for sharing
-756|Could not copy
-757|Uninstall the program...
-758|Install on this computer...
-759|Processor temperature and motherboard fans
-760|Windows only provides this data through a driver. The program already includes everything (LibreHardwareMonitor component + signed PawnIO driver). Just install the driver once.
-761|Use advanced sensor reading
-762|Install sensor driver
-763|Anti-cheat compatible mode is on. Turn it off (below) to install the driver.
-764|Sensor driver
-765|Install the PawnIO driver now?\n\nIt is already inside the program. It can be uninstalled right here.
-766|Uninstall driver
-767|Uninstall the PawnIO driver? CPU temperature and motherboard fan control will stop working.
-768|Warning: some games with strict anti-cheat may not open with sensor drivers installed. If that happens, click Uninstall driver.
-769|Credits: LibreHardwareMonitor (MPL 2.0) and PawnIO. Details in the LICENCAS.txt file.
-770|Anti-cheat compatible mode
-771|For games with strict anti-cheat (FACEIT, Vanguard...): uninstalls the driver, turns off advanced reading and the game's high priority.
-772|The HUD keeps showing NVIDIA GPU, RAM, network and FPS; CPU temperature and motherboard fans have no reading.
-773|Turn off anti-cheat mode
-774|Turn on anti-cheat compatible mode
-775|enabled
-776|off
-777|Turn on anti-cheat compatible mode?\n\nThis will uninstall the sensor driver (PawnIO), turn off advanced reading and the game's high priority. You can undo it here any time.\n\nIf the game is already open, close it and open it again afterwards.
-778|Turn off anti-cheat mode?\n\nAdvanced reading comes back and the sensor driver will be installed again. Do not do this with a strict anti-cheat game open.
-779|Anti-cheat mode
-780|Keyboard shortcuts (work with the game open)
-781|Click the box and press the combination (Ctrl, Alt or Shift + a key). To erase, use the Clear button.
-782|Turn Gamer Mode on/off
-783|Clean RAM
-784|Show/hide the HUD
-785|Compact bar / full window
-786|FPS average and 1% low (on/off)
-787|Tip: avoid combinations the game already uses. The shortcut works even with the HUD hidden.
-788|Programs to close
-789|Check the programs you want to close. Open windows get a close request (save your work first).
-790|Also show background programs (no window). They will be force closed.
-791|Force close those that do not respond (may lose unsaved data)
-792|Refresh
-793|Close selected now
-794|Save selection
-795|Close window
-796|(background)
-797|(not open now)
-798|Selection saved (
-799| program(s)).\nIt will be used by Gamer Mode if the option is checked.
-800|No program checked.
-801|Close
-802| program(s) now?\nUnsaved data may be lost.
-803|BMonitor HUD found an error and must close.\n\nDetails saved in BMonitorHUD.log\n\n
-804|BMonitor HUD is open. Close it (tray icon > Exit) and try to uninstall again.
-805|Uninstall
-806|Error on startup:\n
-807|\n\nDetails in BMonitorHUD.log
-808|Display 
-809|Could not read the display.
-810|Windows refused the change (code 
-811|{0} went from {1} Hz to {2} Hz
-812|{0} is at {1} Hz but supports {2} Hz at {3}×{4}. Using the maximum rate makes games smoother and lowers latency.
-813|Memory runs at {0} MT/s but supports {1} MT/s. Turn on the XMP (Intel) or EXPO/DOCP (AMD) profile in the BIOS: it usually gives more FPS in CPU-heavy games.
-814|Memory runs at {0} MT/s, its rated speed.
-815|Could not read the memory speed.
-816|Windows refused the change.
-817|Could not read the mouse settings.
-818|Mouse pointer precision turned off
-819|No data to undo.
-820|Mouse pointer precision: on
-821|Mouse pointer precision: off
-822|This Windows feature changes how far the cursor moves depending on hand speed, and it hurts aim in games. Turning it off makes movement 1 to 1.
-823|Mouse movement is 1 to 1, ideal for games.
-824|Done. Pointer precision was turned off.
-825|Mouse
-826|Graphics card PCIe link: x{0}
-827|The card supports x{0} but is running at x{1}. This is usually a badly seated card, the wrong motherboard slot, or lanes shared with an SSD. Turn the PC off, reseat the card and check the motherboard manual.
-828|The card runs at its maximum width (x{0}).
-829|Suggested FPS limit: {0}
-830|With G-Sync or FreeSync, capping the game at {0} FPS (3 below the monitor's {1} Hz) avoids V-Sync stutter and lowers latency. Without them, use {1} FPS.
-831|Recorded matches were balanced: no part limited performance for long. An upgrade now would give little gain.
-832|Replacing the graphics card gives more than replacing the processor.
-833|A better processor gives more than a new card.
-834|More RAM (or turning on XMP/EXPO) is the cheapest upgrade.
-835|A card with more video memory fixes it; before that, lower the texture quality.
-836|Before replacing parts, improve cooling and clean the PC.
-837|Before buying parts, raise or remove the FPS limit.
-838|In {0} matches, {1} limited performance {2}% of the time. {3}
-839|Choose color
-840|HEX code
-841|Quick colors
-842|Apply
-843|Device
-844|This PC
-845|New device paired
-846|Restarting in 20 seconds
-847|Requested from the phone: 
-848|Shutting down in 20 seconds
-849|Shutdown canceled
-850|Canceled from the phone: 
-851|Phone control PIN
-852|Create a PIN of 4 to 8 digits. It is asked to pair a device as Administrator and to shut down, restart, sleep or force-close programs.
-853|New PIN:
-854|Repeat:
-855|Save PIN
-856|Use 4 to 8 digits.
-857|The two PINs differ.
-858|Current permission: 
-859|Open programs, appearance and locking the PC. It cannot shut down or restart.
-860|Also shuts down, restarts and sleeps the PC and force-closes programs, always with the PIN.
-861|Set a PIN before creating an Administrator device.
-874|Timer
-875|Minutes (e.g. 10):
-876|Pomodoro (focus and break)
-877|Focus and break minutes (e.g. 25,5):
-878|Stopwatch
-879|Clock for another time zone
-880|Time zone (e.g. America/New_York or Europe/Lisbon):
-881|Weather and forecast
-882|City (e.g. London):
-883|Counter
-884|Counter name:
-885|Quick note
-886|Note title:
-887|Ambient mode (big clock on screen)
-888|PC disks
-889|Network speed
-890|Value sent by another program (webhook)
-891|Value name (letters and numbers):
-892|Game open on Steam
-893|Play a sound (.wav file)
-894|.wav file to play:
-895|Macro (several actions in sequence)
-896|Steps separated by ; (e.g. ctrl+c;wait:300;open:notepad.exe;text:hi):
-897|Type a ready-made text
-898|Text to type:
-899|Audio mixer per app and sound output
-900|Music player (cover, progress and controls)
-901|Notice box (scripts, Home Assistant, rules)
-902|Calendar: next event
-903|Calendar .ics address (Google, Outlook or iCloud):
-904|Hourly and 7-day forecast, sun, moon and air
-905|Countdown
-906|Date and name (e.g. 2026-12-25=Christmas):
-907|Progress of the day, week and year
-908|Quote of the day
-909|Graphics card details
-910|Your own web page (dashboard, Grafana, Home Assistant)
-911|Page address (https://...):
-912|Emergency mute (sound and microphones)
-913|Type on the PC from the phone
-914|Plays or pauses the music or video playing on the PC.
-915|Goes back to the previous track in the PC's player.
-916|Skips to the next track in the PC's player.
-917|Turns the PC's sound on or off. Lights up when muted.
-918|Lowers the PC's volume. Hold to keep lowering.
-919|Raises the PC's volume. Hold to keep raising.
-920|PC volume bar: slide your finger sideways to change it.
-921|Ring with a live PC value, such as CPU, GPU, RAM, temperature, FPS or ping.
-922|Large clock with today's date.
-923|Locks the PC right away, like Windows+L.
-924|Turns the program's Gamer Mode on or off.
-925|Frees idle RAM from open programs.
-926|Shows or hides the HUD's compact bar on the PC.
-927|Opens a program, a folder or a website on the PC.
-928|Presses a keyboard shortcut on the PC, like Ctrl+C or Alt+Tab.
-929|Shows whether the OBS stream is live and for how long.
-930|Shows the OBS recording time.
-931|Switches to an OBS scene.
-932|Shows which OBS scene is live.
-933|Starts or stops the stream in OBS.
-934|Starts or stops the recording in OBS.
-935|Pauses or resumes the OBS recording.
-936|Saves the last seconds of the OBS replay buffer.
-937|Mutes or unmutes an OBS audio input.
-938|Mutes your mic in Discord with Ctrl+Alt+Shift+M (set it in Discord).
-939|Deafens in Discord with Ctrl+Alt+Shift+D (set it in Discord).
-940|Discord volume bar in Windows: slide to change only Discord's sound.
-941|Mutes only Discord's sound, without touching the rest of the PC.
-942|Lowers only Discord's volume.
-943|Raises only Discord's volume.
-944|Mutes or unmutes the microphone in Windows, for every program.
-945|Switches the Focus Mode profile: Saver, Balanced or Maximum.
-946|Shows the PC's health score. Tap to check again.
-947|Chart of the last minute of FPS, with the current value.
-948|Turns the monitor screen off; it comes back when you move the mouse.
-949|Puts the PC to sleep. Hold the button to confirm.
-950|Restarts the PC. Hold the button to confirm.
-951|Shuts down the PC. Hold the button to confirm.
-952|Shows the heaviest programs right now and lets you end them.
-953|Timer that alerts when time is up. Tap to start or pause.
-954|Alternates focus and break blocks (e.g. 25 and 5 minutes).
-955|Stopwatch: tap to start or pause; tap the left side to reset.
-956|Shows the time in another city or time zone.
-957|Current temperature and weather in the chosen city.
-958|Counter: tap to add; tap the left side to subtract.
-959|A short note saved in the widget.
-960|Turns the phone screen into a large clock, nice to leave on the desk.
-961|Phone battery and whether it is charging.
-962|Free space on the PC's drives.
-963|PC download and upload speed right now.
-964|Shows a value another program sends to BMonitor.
-965|Shows the game open on Steam.
-966|Plays a .wav sound file on the PC.
-967|Runs several actions in a row on the PC, like shortcuts and waits.
-968|Types a ready-made text on the PC, wherever the cursor is.
-969|Volume of each open program and switching the sound output.
-970|Shows the music playing on the PC, with controls.
-971|Receives alerts from scripts and rules and shows them here.
-972|Shows the next event on your calendar.
-973|Hourly and 7-day forecast, with sun, moon and air quality.
-974|Counts the days to a date, like a birthday or a release.
-975|How much of the day, week and year has passed.
-976|A different quote every day.
-977|Graphics card usage, temperature, clock and memory.
-978|Opens a web page of yours inside the panel.
-979|Silences the PC's sound and microphones at once.
-980|Opens a keyboard on the phone to type on the PC.
-981|the processor (CPU)
-982|the graphics card (GPU)
-983|the RAM
-984|the video memory (VRAM)
-985|a frame rate limit (V-Sync or in-game limiter)
-986|the temperature
-987|nothing in particular (balanced)
-988|A single CPU core is at its limit (the game uses the others poorly) and the GPU has room to spare. Reduce view distance, NPCs and shadows; more cores will not help, a CPU with more performance per core will.
-989|FPS is stuck at a fixed value (V-Sync or FPS limiter) and the CPU and GPU have room to spare. For more FPS, turn off V-Sync or raise the game's limiter; if it is fine as is, great: the PC works less and runs cooler.
-990|The CPU is at its limit and the GPU has room to spare. Reduce view distance, number of NPCs and shadows; close background programs and turn on Gamer Mode.
-991|The graphics card is at its limit (normal in heavy games). To gain FPS: lower resolution, shadows, anti-aliasing and effects, or use DLSS/FSR if the game has it.
-992|RAM is almost full. Close the browser and other programs and use Clean memory. If it always happens, more RAM fixes it.
-993|Video memory is full. Lower texture quality or resolution.
-994|Temperature at the limit: the PC is lowering performance to avoid overheating. Clean the dust and improve ventilation.
-995|No clear bottleneck: performance is balanced.
-996|Laptop on battery: performance drops when unplugged. Plug in the charger.
-997|The graphics card is lowering its clock because of heat, and FPS drops without warning. Clean the dust, improve ventilation or use a stronger fan curve.
-998|The processor is at {0} °C, near its limit, and should lower its clock. Check the cooler, thermal paste and case airflow.
-999|High temperature ({0} °C). Check the PC ventilation.
-1000|Video memory full. Lower the texture quality.
-1001|RAM almost full. Close other programs.
-1002|High ping: {0} ms. The connection may be unstable.
-1003|Packet loss of {0}%. On Wi-Fi, move closer to the router or use a cable; open Wi-Fi and internet to test.
-1004|The connection is fluctuating (jitter of {0} ms). This causes rubber-banding; a network cable usually fixes it.
-1005|Sharp FPS drop: from {0} to {1}.
-1006|Frequent stutters ({0} in the last 10 s).
-1007|Select a match in the list to see the chart
-1008|bottom strip: gray ok, orange CPU, cyan GPU, purple RAM, pink VRAM, red temp. | yellow mark on top = stutter
-1009|Match reports
-1010|Each match (1 min or more) is recorded automatically. Select one to see the diagnosis, or select TWO (e.g. without and with Gamer Mode) and click Compare.
-1011|Date
-1012|Duration
-1013|Limited by
-1014|Stutters
-1015|Click the chart to see what was happening at that second.
-1016|{0}: FPS {1} · CPU {2}% · GPU {3}% · RAM {4}% · CPU temp {5} °C, GPU {6} °C · ping {7} ms · limit: {8}{9}
-1017| · {0} stutter(s)
-1018|Compare the 2 selected
-1019|Open folder
-1020|Recommendations
-1021|Export ▾
-1022|Save as image (PNG)...
-1023|Could not save:
-1024|Copy summary (to paste in Discord or support)
-1025|Summary copied. Paste it anywhere (Ctrl+V).
-1026|yes
-1027|no
-1028|No matches recorded yet. Play for more than 1 minute with the program open and the match appears here by itself.
-1029|Select a match.
-1030|{0} – {1}, {2} min {3} s   (Gamer Mode: {4})
-1031|   ·   typical minimum FPS (1% of seconds)
-1032|%   ·   average GPU
-1033|%   ·   average RAM
-1034|Max temperature: CPU
-1035| °C, GPU
-1036|   ·   Average ping
-1037|Time per limit: CPU
-1038|%, GPU
-1039|%, RAM
-1040|%, VRAM
-1041|%, temperature
-1042|%, balanced
-1043|Stutters (very slow frames):
-1044| per minute, the worst of
-1045|some stutters
-1046|many stutters
-1047|Diagnosis: what limited the most was
-1048|better
-1049|worse
-1050|Select exactly 2 matches (hold Ctrl and click).
-1051|Compare
-1052|BEFORE:  {0}, {1}, {2} min, Gamer Mode {3}
-1053|AFTER: {0}, {1}, {2} min, Gamer Mode {3}
-1054|Warning: these are different games, the comparison is not fair.
-1055|Average FPS:
-1056|Minimum FPS:
-1057|Max CPU temp.:
-1058|Max GPU temp.:
-1059|Average ping:
-1060|Stutters per minute:
-1061|Time limited by the CPU:
-1062|Summary:
-1063|FPS practically the same (difference under 3%, may be just scene variation).
-1064|Average FPS rose
-1065|Average FPS dropped
-1067|Background: no heavy program found
-1068|Background: priority lowered for
-1069| program(s) (
-1070|Startup folder
-1071|Startup folder (all users)
-1072|Programs that start with Windows
-1073|Checked = starts with Windows. Uncheck what you don't need as soon as the PC turns on (fewer programs = faster boot and more free memory). Nothing is deleted: you can check again any time. System items and drivers are grayed out.
-1074|Maker
-1075|Source
-1076| item(s) changed.
-1077| could not be changed.
-1078|\nThe effect applies from the next Windows startup.
-1079|Startup
-1080|Still collecting: the program records idle temperature and disk space once a day. In about 2 weeks trends appear here.
-1081|Idle temperature (recent average): CPU
-1082|Idle temperature (recent average):
-1083|History of
-1084| day(s) with data; trends appear after 2 weeks or more.
-1085| days.
-1086|CPU idle temperature rose from {0} to {1} °C in {2} days. It may be dust or dried thermal paste: clean the PC and check the coolers.
-1087|GPU idle temperature rose from {0} to {1} °C in {2} days. Clean the dust from the graphics card and check the fans.
-1088|The system disk lost
-1089| GB free in
-1090| days and has
-1091|%) left. Free up space before it runs out.
-1092|No worsening detected.
-1093|The system disk has less than 10% free (
-1094| GB). Free up space.
-1095|In {0} of the last {1} matches, what limited the most was {2}. {3}
-1096|Frequent stutters (
-1097| per minute on average). If the game is on a regular hard drive, installing it on an SSD, updating the graphics driver and clearing the shader cache usually help.
-1098| Average RAM is high (
-1099|%): close other programs.
-1100|High temperatures in matches (CPU up to
-1101| °C). Clean the dust, improve airflow and avoid playing with the PC in an enclosed space.
-1102|High average ping (
-1103| ms). Prefer a network cable over Wi-Fi, close downloads and speed tests, and choose the server closest to the game.
-1104|With Gamer Mode the average FPS is
-1105|% higher (
-1106|). It is worth always turning it on in this game (enable automatic in the Gamer tab).
-1107|With Gamer Mode the average FPS was
-1108|% lower (
-1109|). In this game it is better to leave it off (in Game profiles).
-1110|Gamer Mode did not change FPS in this game (difference under 5%).
-1111| matches analyzed, average FPS
-1112|   Nothing to fix: balanced performance and no frequent stutters.
-1113|GRAPHICS DRIVER
-1114|Not enough data yet. Recommendations appear when the same game has 2 or more recorded matches (each longer than 1 minute).
-1115|GPU usage
-1116|GPU temperature
-1117|GPU power (W)
-1118|CPU usage
-1119|CPU temperature
-1120|CPU power (W)
-1121|Bottleneck (LIMIT)
-1122|Game profiles
-1123|Choose a game and set what changes while it is open. When you leave the game, everything goes back to normal. Games appear here if they are in your list (Gamer tab) or already have recorded matches.
-1124|Use its own compact bar in this game
-1125|Turn on Gamer Mode automatically in this game
-1126|Show alerts during this game
-1127|Performance profile while this game is open
-1128|Do not change
-1129|Save profile
-1130|Remove profile
-1131|No games yet. Add games in the Gamer tab (Choose games...) or play a match longer than 1 minute.
-1132|This game has no profile yet: it uses the normal settings.
-1133|Profile saved: it only applies while this game is in focus.
-1134|Profile saved.
-1135|Profile removed.
-1136|great
-1137|good, but could be better
-1138|needs attention
-1139|Game health check
-1140|Windows items that affect game performance. The Fix buttons only change simple settings, which you can undo in Windows Settings.
-1141|Check again
-1142|Windows Game Mode
-1143|On: Windows prioritizes the game and avoids updates during the match.
-1144|Off: turn on so Windows prioritizes the game.
-1145|Background screen recording (Xbox Game Bar)
-1146|On: records the game all the time and can cost FPS. Turn off if you don't use it.
-1147|Off: no performance cost.
-1148|not identified
-1149|Power plan:
-1150|High performance is on: processor at maximum, active cooling and no power saving. On a laptop it uses more battery and runs hotter. Turn it off to go back to your previous plan.
-1151|Power saving reduces performance. Turn on high performance so the program creates and uses its own plan, without touching your plans.
-1152|Turns on a high performance plan created by the program (CPU at maximum, active cooling). Your own plans are not changed and you can turn it off whenever you want.
-1153|Turn on high performance
-1154|Normal power plan
-1155|High performance power plan
-1156|Power plan
-1157|Hardware-accelerated GPU scheduling:
-1158|not available
-1159|This PC or the graphics driver does not offer this feature.
-1160|It can help or hurt depending on the card and the game; try both and compare in the Reports. The change only takes effect after restarting the PC.
-1161|Turn on
-1162|Could not change this setting.
-1163|GPU scheduling
-1164|GPU scheduling on
-1165|GPU scheduling off
-1166|Done. The change only takes effect after restarting the PC.\n\nRestart now? Save what you have open first.
-1167| program(s) start with Windows
-1168|Many startup programs use memory and CPU all the time. Disable the ones you don't need.
-1169|Reasonable amount.
-1170|Manage...
-1171|Free space on the system disk:
-1172|Low space makes Windows and games slower. Free up space (games you don't use, temporary files).
-1173|Enough space.
-1174|Old temporary files:
-1175|Old files in the Temp folder (more than 1 day). Deleting them is safe; files in use are skipped. The full cleanup also covers the recycle bin, the Windows Update cache and error reports.
-1176|Disk cleanup...
-1177|Heavy programs in the background
-1178|Shows what uses the most memory and CPU right now. Select and close what you don't need before playing; memory is freed immediately.
-1179|Close apps...
-1180|Windows visual effects: 
-1181|reduced
-1182|default
-1183|Transparency and animations are off to free up GPU and memory. Restore whenever you want: the program saved how it was before.
-1184|Turns off Windows transparency and animations, which use GPU and memory. Helps weaker PCs and can be undone.
-1185|Restore effects
-1186|Reduce effects
-1187|Visual effects
-1188|Network and DNS
-1189|: changed by the program
-1190|Clears the DNS cache, measures the response of 4 servers and switches to the fastest with one click (you can go back to the previous one).
-1191|Installed RAM:
-1192|With 8 GB or less, close the browser and other programs while playing and use Clean memory. More RAM is the cheapest upgrade.
-1193|Good amount for current games.
-1194|Warning: getting worse over time
-1195|Trend over time
-1196|Checking the hardware...
-1197|Monitor, memory, driver, disks and battery.
-1198|Possible regression after changing the driver
-1199|Could not read the current power plan.
-1200|Could not create the high performance plan on this PC.
-1201|Windows did not accept switching the power plan.
-1202|BMonitor HUD – {0} ({1}, {2} min)
-1203|Average FPS {0} | Minimum FPS {1} | stutters {2} ({3}/min)
-1204|% | GPU
-1205|% | RAM
-1206|% | max CPU temp
-1207| | ping
-1208|Limited by:
-1209| | Gamer Mode:
-1210|{0}  ·  {1} min {2} s  ·  Gamer Mode {3}
-1211|AVERAGE FPS
-1212|MINIMUM FPS
-1213|STUTTERS / MIN
-1214|LIMITED BY
-1215|CPU average
-1216|%   ·   Max CPU temp
-1217| °C / GPU
-1218|   ·   Ping
-1219|Generated by BMonitor HUD
-1220|red = CPU temperature, cyan = clock (100% = start of the test)
-1221|Stability test
-1222|Puts the CPU at 100% for a few minutes and shows whether temperature and clock hold up. Useful if you overclocked, changed the cooler or suspect the PC gets hot and loses performance.
-1223|Warning: the PC gets heavy during the test. Close games and save your work. The test stops by itself if the CPU goes above 98 °C.
-1224|Duration:
-1225|30 seconds
-1226|1 minute
-1227|2 minutes
-1228|5 minutes
-1229|Start test
-1230|Ready to start.
-1231|A game is running. Close the game before running the test.
-1232|Time
-1233| s   ·   CPU
-1234|%   ·   Temperature
-1235|   ·   Clock
-1236|Test stopped by you. For a reliable result, let it finish.
-1237|STOPPED FOR SAFETY: the CPU went above 98 °C. Stop, clean the PC and check the cooler and thermal paste before repeating.
-1238|NO TEMPERATURE READING: cannot judge the heat. Open the program as administrator and enable the sensor driver (Settings > General).
-1239|TOO HOT: the CPU reached
-1240| °C. Improve cooling (cleaning, airflow, cooler or thermal paste).
-1241|THERMAL THROTTLING: the clock dropped
-1242|% with the CPU at
-1243| °C. The PC lowers performance to avoid overheating.
-1244|CLOCK DROPPED
-1245|% without excessive heat: probably power limit/BIOS or power plan. Check the plan is on High performance.
-1246|STILL HEATING UP: the temperature was still rising at the end. Repeat with 5 minutes to be sure.
-1247|STABLE: temperature and clock held up during the full load.
-1248|RESULT:
-1249|Duration:
-1250|   ·   Temperature: start
-1251| °C, peak
-1252| °C, end
-1253|Average clock: first 10 s
-1254| MHz, last 10 s
-1255| MHz (
-1256|Max GPU temperature during the test:
-1257| °C (the GPU gets no load in this test)
-1258|This test uses only the CPU. To test the graphics card, play or run a benchmark and check the match report.
-1259|Welcome to BMonitor HUD
-1260|What do you want to see on the compact bar?
-1261|The bar stays at the top of the screen showing PC performance. You can change everything later in Settings.
-1262|Complete for games: FPS, GPU, CPU, RAM, temperatures, ping and bottleneck notice
-1263|Basic: FPS, GPU, CPU and RAM usage
-1264|Minimal: just FPS and GPU usage
-1265|How do you play?
-1266|This adjusts the notices that appear during the game.
-1267|Competitive (shooter, MOBA, online racing): ping always visible and all notices
-1268|Heavy games (high graphics): temperatures and bottleneck notice, no ping notices
-1269|Casual: only important notices (heat and full memory)
-1270|Final touches
-1271|All of this can be changed later.
-1272|Open BMonitor HUD together with Windows
-1273|Turn on Gamer Mode automatically when I open a game
-1274|Choose my games...
-1275|Automatic Gamer Mode only works for the chosen games. If you skip, you can choose later in the Gamer tab.
-1276|Your PC
-1277|The program looked at your PC. If something is limiting performance, you can fix it now.
-1278|Checking...
-1279|Back
-1280|Next
-1281|Step {0} of 4
-1282|It is at {0} Hz and supports {1} Hz.
-1283|Turn on XMP/EXPO in the BIOS.
-1284|Mouse pointer precision on
-1285|It hurts aim in games.
-1286|Display, memory and mouse are already well set up.
-1287|Turn on Windows Game Mode
-1288|Off: Windows does not prioritize the game or avoid updates during the match.
-1289|Game Mode turned on.
-1290|Game Mode went back to what it was.
-1291|Turn off background screen recording
-1292|On: the Xbox Game Bar records the game all the time and can cost FPS.
-1293|Background recording turned off.
-1294|Background recording went back to what it was.
-1295|Leave the Power saver plan
-1296|Use Balanced
-1297|The Power saver plan lowers performance. Balanced is enough; Gamer Mode uses High performance only while you play.
-1298|Power plan switched to Balanced.
-1299|Previous power plan restored.
-1300|Lower the priority of heavy programs when Gamer Mode turns on
-1301|Off: background programs keep competing with the game for the CPU.
-1302|Option turned on.
-1303|Option turned off.
-1304|Turn on alerts during the game
-1305|Off: you are not warned about heat, full memory, high ping or stutters.
-1306|Alerts turned on.
-1307|Alerts turned off.
-1308|Clean temporary files ({0} MB)
-1309|Old files in the Temp folder. Deleting is safe, but it cannot be undone.
-1310|Freed about {0} MB.
-1311|Choose...
-1312|{0} programs start with Windows
-1313|Many startup programs use memory and CPU all the time. You choose which ones to disable.
-1314|Turn on automatically
-1315|Turn on Gamer Mode automatically in {0}
-1316|In your matches, average FPS is {0}% higher with Gamer Mode. Today it does not turn on by itself in this game.
-1317|Gamer Mode will turn on by itself in {0}.
-1318|Undone.
-1319|Quick fixes
-1320|Simple adjustments that usually help in games. Each one changes only one setting and almost all have an Undo button. Nothing is applied without your click.
-1321|Apply all suggested
-1322|Nothing to apply.
-1323|{0} fix(es) applied. To clean temporary files, use the button on its own row.
-1324|Applied.
-1325|Undo
-1326|Fix: 
-1327|No fixes needed right now: the settings that affect games are already good.
-1328|Problem on the local network, between the PC and the router (loss {0}%, variation {1} ms).
-1329|The Wi-Fi signal is weak ({0}%). Move closer to the router or use a network cable.
-1330|You are on Wi-Fi: with a network cable the connection is usually much more stable.
-1331|Check the network cable and the router port, and restart the router.
-1332|The local network is fine, but the internet has a problem (loss {0}%, ping {1} ms, variation {2} ms). The problem is beyond your router: provider or peak hours.
-1333|Restart the modem and the router. If it continues, contact the provider.
-1334|DNS is slow ({0} ms). Change the Windows DNS to 1.1.1.1 or 8.8.8.8 (Settings > Network > connection properties > DNS server).
-1335|The game server ({0}) has packet loss or high variation (loss {1}%, variation {2} ms).
-1336|The game server is much farther than the internet in general ({0} ms versus {1} ms). Choose a closer server or region in the game.
-1337|Good network: no packet loss and low ping and variation.
-1338|Network diagnosis
-1339|Measures the router, the internet, DNS and the game server (if a game is open) and tells where the problem comes from. Takes about 40 seconds.
-1340|Start diagnosis
-1341|Also measure upload speed
-1342|Sends a few MB of random data to Cloudflare's public speed test (no account; nothing of yours is sent) and uses a little of your internet. Useful if you stream.
-1343|{0}: average ping {1} ms, variation {2} ms, loss {3}% ({4} of {5})
-1344|Connection: no router detected (no network?)
-1345|Connection: {0} ({1}){2}
-1346|cable
-1347|, signal {0}%
-1348|Testing the router...
-1349|Router
-1350|Testing the internet...
-1351|Internet (1.1.1.1)
-1352|Testing DNS...
-1353|DNS: {0} ms per lookup
-1354|Testing the game server...
-1355|Game server
-1356|Game server: no game detected right now (open the game and repeat to test its server).
-1357|Testing upload speed...
-1358|Upload speed: {0} Mbps
-1359|Upload speed: could not be measured (no access to the test).
-1360|Analyzing the Wi-Fi...
-1361|WI-FI:
-1362|DIAGNOSIS:
-1363|Upload is slow ({0} Mbps). To stream or upload videos you want at least 5 to 10 Mbps; close programs that are uploading files (cloud, backup) and check your ISP plan.
-1364|Done.
-1365|Diagnosis error:
-1366|Benchmark: {0}{1} – {2}, {3} s
-1367|Average FPS {0}  ·  1% low {1}  ·  minimum {2}
-1368|Average CPU {0}%  ·  average GPU {1}%  ·  max CPU temp {2} °C, GPU {3} °C
-1369|Stutters: {0} ({1} per minute)  ·  limited by: {2}
-1370|BEFORE:  {0} {1}, {2}
-1371|AFTER: {0} {1}, {2}
-1372|Average FPS:
-1373|1% low:
-1374|Minimum FPS:
-1375|Stutters/min:
-1376|CPU temp:
-1377|GPU temp:
-1378|Average FPS rose {0}%.
-1379|Average FPS dropped {0}%.
-1380|Benchmark mode
-1381|Records a fixed stretch of the game (average FPS, 1% low, stutters and temperatures) so you can compare before and after changing something. Click Start, go back to the game and always play the same stretch: the test starts after 5 seconds.
-1382|Test name (optional):
-1383|3 minutes
-1384|Start benchmark
-1385|No tests yet. Click Start benchmark, go back to the game and play the stretch you want to measure.
-1386|Select a test to see the details, or two to compare.
-1387|Select exactly 2 tests (hold Ctrl and click).
-1388|Benchmark starts in {0} s: go back to the game.
-1389|Recording {0} s...
-1390|Benchmark canceled: the game was not visible for more than 10 seconds (minimized or closed). Keep the game in the foreground during the test.
-1391|Benchmark finished: {0} FPS on average.
-1392|Reading status
-1393|Log (last lines)
-1394|Program status
-1395|Where each reading comes from and what has no data. If something does not work on your PC, copy the support report and send it to whoever is helping: network addresses and your user name are hidden.
-1396|Copy support report
-1397|Report copied. Paste it (Ctrl+V) anywhere.
-1398|No matches recorded in this period. Play for more than 1 minute with the program open and the summary appears here.
-1399|You played {0} in {1} match(es), with an average FPS of {2}.
-1400|The most played game was {0}, with {1} ({2}% of the time).
-1401|What limited performance the most was {0}, {1}% of the time. {2}
-1402|No dominant limit: performance was balanced most of the time.
-1403|Many stutters: {0} per minute on average. See the recommendations in the match report.
-1404|High temperatures: CPU up to {0} °C and GPU up to {1} °C. It is worth cleaning the dust and improving airflow.
-1405|High average ping: {0} ms. Run the network diagnosis.
-1406|Summary of the last {0} days (BMonitor HUD)
-1407|hours played per day
-1408|Summary of the last {0} days
-1409|TIME PLAYED
-1410|MATCHES
-1411|Period summary
-1412|Period:
-1413|Last 7 days
-1414|Last 30 days
-1415|Time
-1416|Matches
-1417|Copy summary
-1418|Export image...
-1419|High
-1420|Above normal
-1421|Normal
-1422|Physical cores only
-1423|Avoid core 0
-1424|All cores
-1425|Focus Mode on:
-1426| program(s) closed, high performance, reduced effects and memory cleaned.
-1427|Saver profile: power saving plan on, everything else back to normal.
-1428|This PC has no power saving plan; everything else went back to normal.
-1429|Balanced profile: balanced power plan, everything else back to normal.
-1430|Maximum profile
-1431|Saver profile
-1432|Balanced profile
-1433|Focus Mode off: everything back to normal.
-1434|Memory almost full: I cleaned the RAM for you.
-1435|CPU bottleneck: I turned on Focus Mode (closes background apps and uses high performance).
-1436|CPU at the limit: lower the view distance or simulation in the game.
-1437|GPU at the limit: lower the resolution or shadows to gain FPS.
-1438|Video memory full: lower the texture quality.
-1439|Weak Wi-Fi signal (
-1440|%): move closer to the router or use the 5 GHz band.
-1441|Focus Mode and profiles
-1442|Focus Mode gets the PC ready to play with one click: it closes the programs you pick, turns on high performance, reduces Windows effects and cleans memory. When you turn it off, everything goes back as it was.
-1443|Clear list
-1444|Turn on by itself when a game opens and off when it closes
-1445|Fix bottlenecks by itself during the game (cleans RAM; if the CPU is the limit, turns on Focus Mode)
-1446|Performance profiles
-1447|Saver: power saving plan, for a laptop on battery. Balanced: the Windows default. Maximum: Focus Mode + max internet, for gaming.
-1448|Focus Mode: on
-1449|Focus Mode: off
-1450|Turn off Focus Mode
-1451|Turn on Focus Mode
-1452|No program chosen to close. Only high performance, effects and memory will be adjusted.
-1453|Will be closed:
-1454|Focus Mode on
-1455|Priority per game
-1456|Pick a program and how Windows should treat it. Priority and cores are applied automatically every time it opens (while BMonitor HUD is running). High priority gives the game more CPU time; avoiding core 0 moves the game away from the core the system uses most.
-1457|Priority
-1458|Cores
-1459|Program (process name, without .exe)
-1460|Add / update
-1461|Apply now to the ones that are open
-1462|Type or pick the program name.
-1463|Saved. Applies every time the program opens.
-1464| process(es) adjusted.
-1469|Open now
-1470|Choose games
-1471|Check the games that should turn on Gamer Mode when they open (and turn off when they close). The list comes from your installed stores (Steam, Epic, GOG, Riot) and from programs open right now.
-1472|Refresh list
-1473|Looking for installed games...
-1474|Manual
-1475|No games found. Use "Browse .exe..." to choose the game's program.
-1476| game(s) checked. "Open now" shows programs with an open window; check only the games.
-1477|Programs (*.exe)|*.exe
-1478|Choose the game's program
-1479|This program belongs to the system or to the HUD itself and cannot be used.
-1480|Undone. The change only takes effect after restarting the PC.
-1481|I opened the services window: restore the ones you want there.
-1482|I opened the quick fixes: use the item's Undo button.
-1483|The program cannot undo this change.
-1484|Windows took too long to create the restore point.
-1485|Could not create the restore point. Check that System Protection is on for drive C: (and remember Windows only allows one per day).
-1486|{0}: average FPS {1} → {2} ({3}) after: {4}
-1487|Before and after
-1488|Compares each game's matches before and after the program's latest optimization (up to 5 matches on each side, only matches of 2 minutes or more). Play a few matches after optimizing to see the result.
-1489|1% low
-1490|Ping
-1491|After
-1492|Recorded optimizations
-1493|When
-1494|What changed
-1495|Undo the selected one
-1496|Create restore point
-1497|Export image
-1498|There is no comparison to export yet.
-1499|Pick a change in the list.
-1500|This change was already undone.
-1501|Undo this change?
-1502|Create a Windows restore point now? It can take a few seconds. Windows only allows one per day.
-1503|Restore point
-1504|Creating...
-1505|Restore point created.
-1506| (undone)
-1507|No optimization recorded yet. They show up here when you use Focus Mode, profiles, DNS, Wi-Fi and fixes.
-1508|There are no matches before and after the same optimization to compare yet.
-1509|{0} game(s) compared.
-1510|Enter opens  ·  ↑↓ picks  ·  Esc closes
-1511|Nothing found
-1512|The program copy was not completed.
-1513|BMonitor HUD - performance monitor with game overlay
-1514|Breno Matos
-1525|Install BMonitor HUD on this computer?\n\n
-1526|• The files will be moved to:\n
-1527|• A shortcut will be created on the Desktop and in the Start Menu.\n
-1528|• Your settings are kept.\n
-1529|• The program closes and opens again, already installed.\n\n
-1530|If you choose "No", the program keeps working from this folder and we will not ask again (you can install later in Settings > General).
-1531|Install BMonitor HUD
-1532|start with Windows
-1533|Could not install:\n
-1534|\n\nThe program keeps working from this folder.
-1535|Uninstall BMonitor HUD?\n\nThe program, shortcuts and startup with Windows will be removed from
-1536|Also remove the sensor driver (PawnIO)?
-1538|Could not uninstall:\n
-1539|The old version (PC Monitor HUD) is still open and would use the same keyboard shortcuts.\n\nClose the old version now?
-1540|Temporary files
-1541|Leftovers from installers and programs (only those older than 1 day)
-1542|Recycle bin
-1543|Everything in the recycle bin on all drives
-1544|Windows Update cache
-1545|Updates already installed that were left on the disk
-1546|Error reports and memory dumps
-1547|Old crash files, only useful for tech support
-1548|Explorer thumbnails
-1549|Preview images are rebuilt when you open the folder
-1550|Shader cache (NVIDIA, AMD, DirectX)
-1551|Games rebuild it on the next launch, which may stutter once. Only clear it if you have graphical problems
-1552|Deletes only files that Windows and games recreate by themselves: no documents, programs or settings. Check what you want to clean. Files in use are skipped.
-1553|What to clean
-1554|Details
-1555|Clean selected
-1556|Checking what can be cleaned...
-1557|About to free
-1558|Cleaning...
-1559|Freed about
-1560|Windows telemetry
-1561|Sends usage data to Microsoft in the background.
-1562|WAP push messages
-1563|Almost never used; keeps running for nothing.
-1564|Downloaded maps
-1565|Only useful if you use offline maps in Windows.
-1566|Location
-1567|Gives the PC position to apps. Turn off if you don't use it.
-1568|Windows error reporting
-1569|Creates and sends reports when a program crashes.
-1570|Store demo mode
-1571|Only used on store display units.
-1572|Media Player sharing
-1573|Shares media on the network; rarely used.
-1574|Fax
-1575|Fax service; almost nobody uses it.
-1576|Phone service
-1577|Phone integration; rarely used.
-1578|Windows Insider
-1579|Only for people who get Windows test builds.
-1580|Xbox: authentication
-1581|Don't turn off if you play through the Microsoft Store or Game Pass.
-1582|Xbox: saved games
-1583|Xbox: network
-1584|Windows services
-1585|Services that run all the time and almost nobody uses. Checked = turned off: they stop right away and don't come back when the PC starts. Uncheck and click Apply to restore them as they were. Only services in this list are touched, and nothing is deleted.
-1586|Service
-1587|What it is for
-1588|Status
-1589|Disabled
-1590|Active
-1591| Windows service(s) changed
-1592| service(s) changed.
-1593|Maintenance and drivers
-1594|Disk health
-1595|Disk
-1596|Type
-1597|Health
-1598|Temp.
-1599|Wear
-1600|Power-on hours
-1601|Graphics card driver
-1602|Open the driver page
-1603|Windows Update
-1604|Optimize and repair
-1605|Optimize disks
-1606|Repair files (SFC)
-1607|Repair image (DISM)
-1608|Optimize disks: runs TRIM on the SSD and defragments the HDD. Repair files (SFC) checks and fixes Windows files (takes about 10 minutes). If SFC says it couldn't fix something, run DISM and then SFC again.
-1609|Reading...
-1610|Healthy
-1611|Warning
-1612|Failing
-1613|Unknown
-1614|driver
-1615| months)
-1616|The driver is over 6 months old: updating often gives more FPS and fixes crashes in new games.
-1617|Recent driver.
-1618|Could not read the disks on this PC.
-1619|Graphics card not identified.
-1620|Windows tool not found:
-1621|Running... this may take several minutes. Do not turn off the PC.
-1622|Completed without errors.
-1623|Ended with code
-1624| (see the result above).
-1625|Play / pause music
-1626|Previous track
-1627|Next track
-1628|Mute the sound
-1629|Volume -
-1630|Volume +
-1631|Animated volume bar
-1632|Live indicator (CPU, GPU, RAM...)
-1633|Clock
-1634|Lock the PC
-1635|Clean the RAM
-1636|Open a program, folder or website
-1637|Keyboard shortcut
-1638|OBS: LIVE indicator
-1639|OBS: recording time
-1640|OBS: switch scene
-1641|OBS: current scene
-1642|OBS: start or stop the stream
-1643|OBS: start or stop recording
-1644|OBS: pause recording
-1645|OBS: save the replay
-1646|OBS: mute an audio input
-1647|Discord: mute microphone (shortcut)
-1648|Discord: deafen (shortcut)
-1649|Discord: volume bar
-1650|Discord: mute sound
-1651|Discord: volume -
-1652|Discord: volume +
-1653|Windows microphone: mute
-1654|Focus Mode: pick the profile
-1655|PC health score
-1656|FPS chart (60 s)
-1657|Turn off the monitor screen
-1658|Sleep the PC (hold to confirm)
-1659|Restart the PC (hold to confirm)
-1660|Shut down the PC (hold to confirm)
-1661|Heavy processes (view and end)
-1662|Key combination (e.g. ctrl+shift+s):
-1663|Same shortcut set in Discord (Settings > Keybinds):
-1664|Scene name in OBS:
-1665|Audio input name in OBS:
-1666|Indicator (cpu, gpu, ram, vram, cpuT, gpuT, fps, ping):
-1667|Program, folder or address to open:
-1668|Stream tab widgets
-1669|Phone button desk
-1670|These are the widgets on the phone's Stream tab. Status ones only show information; the others send the command to OBS.
-1671|These are the buttons shown in the Desk tab on the phone. What each one does is set here, on the PC.
-1672|Add ready-made...
-1673|Ready-made profiles...
-1674|Move up
-1675|Move down
-1676|Yes = replace the current buttons with this profile. No = add to what is already there.
-1677|Go back to the default buttons? Your buttons will be lost.
-1678|Connect to OBS to list scenes and audio inputs. For now only the fixed widgets appear.
-1679|New button
-1680|Edit button
-1681|Button name:
-1682|What it does:
-1683|Browse...
-1684|All files
-1685|Button color:
-1686|Give the button a name.
-1687|Type the key combination, for example ctrl+shift+s.
-1688|Choose the program, folder or address to open.
-1689|Pick the indicator from the list.
-1690|Type the name used in OBS.
-1691|Invalid key combination. Use names like ctrl, shift, alt, win, letters, numbers and F1 to F12, separated by +.
-1692|Ready-made buttons
-1693|Check the buttons you want to add. You can edit name, color and order afterwards.
-1694|At most 24 buttons fit. Uncheck some or remove buttons from the list.
-1695|Couldn't find OBS at that address and port.
-1696|OBS didn't respond as expected.
-1697|OBS asks for a password, but none was entered.
-1698|Wrong OBS password.
-1699|OBS refused the connection.
-1700|Power plan, fans and services are back to normal
-1701|CPU at maximum performance
-1702|Fans at 100%
-1703|RAM freed
-1704|Programs closed
-1705|Services paused
-1706|Ready to play
-1707|Gamer Mode on
-1708|Programs of your user that use the most memory and CPU right now. Select the ones you don't need and click Close: they are closed immediately and the memory is freed. Save your work first. Windows items, antivirus and this program are not listed.
-1709|Use in Focus Mode
-1710|Close selected
-1711|Measuring program usage...
-1712|Nothing heavy in the background right now.
-1713| program(s), 
-1714| MB in total.
-1715|Select at least one program.
-1716|Close 
-1717| program(s)? Unsaved work in them will be lost.
-1718|Close programs
-1719| closed, about 
-1720| MB freed.
-1721| could not be closed.
-1722|Could not change the visual effects.
-1723|No active network connection found.
-1724|DNS changed to 
-1725|Windows did not accept changing the DNS.
-1726|Some adapter could not be restored.
-1727|Could not restore the DNS.
-1728|DNS turns the address of sites and games into an IP; a slow DNS delays every connection. Test the servers (real response time) and use the fastest with one click. The change applies immediately and you can go back to your previous DNS whenever you want.
-1729|Server
-1730|Response (ms)
-1731|Clear DNS cache
-1732|DNS cache cleared.
-1733|Could not clear the DNS cache.
-1734|Test servers
-1735|Use the fastest
-1736|Back to previous DNS
-1737|Previous DNS restored.
-1738|DNS in use: 
-1739|  (changed by the program)
-1740|Testing the servers...
-1741|Current
-1742|no response
-1743|No server responded. Check your connection.
-1744|Fastest: 
-1745|Done: now using 
-1746|Media and volume
-1747|Windows and system
-1748|Keyboard shortcuts
-1749|Open
-1750|Live indicators
-1751|Time and productivity
-1752|Weather and ambient
-1753|Automation and home
-1754|Play / pause
-1755|Previous
-1756|Next
-1757|Volume bar
-1758|Desktop
-1759|Screenshot
-1760|Task Manager
-1761|Calculator
-1762|Switch window
-1763|Copy
-1764|Paste
-1765|Full screen
-1766|Record screen (Xbox)
-1767|File Explorer
-1768|Notepad
-1769|Mute mic
-1770|Deafen
-1771|Discord volume
-1772|Mute Discord
-1773|Discord -
-1774|Discord +
-1775|Windows mic
-1776|Performance
-1777|FPS (60 s)
-1778|Power and processes
-1779|Screen off
-1780|GPU temp.
-1781|CPU temp.
-1782|Everyday
-1783|Media, volume and the Windows essentials.
-1784|Work
-1785|Editing shortcuts, windows and office programs.
-1786|Gamer Mode, screen recording and quick control during a match.
-1787|Multimedia
-1788|Control for movies, music and videos.
-1789|Study and focus
-1790|Pomodoro, timer, stopwatch, quick note, weather and clock.
-1791|Live and stream
-1792|Mixer, microphone, sounds, ready texts and the PC under control.
-1793|Bedside
-1794|Phone resting on the desk: clock, weather, time zones, battery and PC status.
-1795|The most used ready-made buttons, up to the limit of 24.
-1796|Streaming and recording
-1797|Audio
-1798|Scenes
-1799|Live
-1800|Recording time
-1801|Current scene
-1802|Stream
-1803|Record
-1804|Pause recording
-1805|Save replay
-1806|Could not apply the network tweaks.
-1807|Could not undo the network tweaks.
-1808|Wi-Fi and network
-1809|Analyzes your Wi-Fi or cable: signal, band, neighbor channels, latency and speed. Then fixes what can be fixed from here and shows what to change on the router.
-1810|Connection score
-1811|Analyze again
-1812|Faster DNS...
-1813|Open the router
-1814|Connect to the 5 GHz network
-1815|Turn off max internet
-1816|Max internet
-1817|For the network card power saving to stop applying now, the program can restart the connection (it drops for a few seconds). Restart now?\n\nIf you answer No, the change applies after restarting the PC.
-1818|Maximum internet on
-1819|Connecting to the 5 GHz network... analyze again in a few seconds.
-1820|Could not connect to that network.
-1821|The analysis failed. Try again.
-1822|Searching for Wi-Fi networks...
-1823|Connected to {0}: {1} band, channel {2}, {3}, {4} Mbps link speed.
-1824|Strong signal ({0}%).
-1825|Medium signal ({0}%): move the PC closer to the router or remove obstacles (walls, mirrors, microwaves).
-1826|Weak signal ({0}%): this is the main cause of slowness and high ping. Move closer to the router, use a repeater or mesh, or plug in a cable.
-1827|A 5 GHz network is saved on this PC ({0}, signal {1}%). The 5 GHz band is much faster and has less interference: use the Connect to the 5 GHz network button.
-1828|Your router also broadcasts on 5 GHz (signal {0}%), but with the same name. Give the bands different names on the router (for example Home and Home_5G) and connect to the 5 GHz one, which is faster.
-1829|You are on the 2.4 GHz band, slower and more crowded, and no 5 GHz network showed up: turn on the 5 GHz band on the router or move closer to it.
-1830|You are on the {0} band, the fastest.
-1831|Channel {0} is crowded ({1} neighbor network(s) interfering). Change the router channel to {2}: it usually reduces drops and ping (Open the router button).
-1832|Channel {0} has little competition ({1} neighbor network(s)).
-1833|The connection uses an old Wi-Fi standard (802.11 a/b/g): a newer router or adapter can be much faster.
-1834|The connection uses Wi-Fi 4 (802.11n): a Wi-Fi 5 or 6 router or adapter can be much faster.
-1835|Low link speed ({0} Mbps) despite a good signal: on the router, use an 80 MHz channel width on 5 GHz (or 40 MHz on 2.4 GHz).
-1836|The network cable is at {0} Mbps: replace the cable (Cat5e or better) or the router port to reach 1 Gbps.
-1837|Network cable at {0} Mbps.
-1838|Max internet: on (no Windows limits and no power saving on the card).
-1839|Max internet is off: it removes Windows limits for games and the network card power saving. Use the Max internet button.
-1840|Measuring latency to the router...
-1841|Latency to the router: {0} ms (jitter {1} ms, loss {2}%).
-1842|This points to a problem in the Wi-Fi or the cable between the PC and the router.
-1843|Measuring latency to the internet...
-1844|Latency to the internet: {0} ms (jitter {1} ms, loss {2}%).
-1845|Since the router responds well, the problem is outside your home (provider).
-1846|Measuring download speed...
-1847|Could not measure the speed (no internet?).
-1848|Download speed: {0} Mbps.
-1849|CPU usage (%)
-1850|GPU usage (%)
-1851|RAM usage (%)
-1852|CPU temperature (°C)
-1853|GPU temperature (°C)
-1854|Ping (ms)
-1855|FPS
-1856|Game open (1 = yes, 0 = no)
-1857|Program running (name below; 1 = yes)
-1858|Program in the foreground (name below; 1 = yes)
-1859|Minutes without touching the PC
-1860|Within the time window (below, e.g. 22:00-07:00; 1 = yes)
-1861|Microphone in use (1 = yes)
-1862|Camera in use (1 = yes)
-1863|On air: microphone or camera in use (1 = yes)
-1864|Notify on phone and tray
-1865|Call an http address (Home Assistant, IFTTT, webhook)
-1866|Open program, folder or address
-1867|Press a keyboard shortcut
-1868|Run a macro
-1869|Play a sound (.wav)
-1870|Turn on Gamer Mode
-1871|Turn off the screen
-1872|Change the phone page (1, 2, 3, mesa or stream)
-1873|Turn off the emergency mute
-1874|Automation rule triggered
-1875|Automation rules
-1876|When an indicator passes the value for a few seconds, the program does the chosen action (at most once every 30 s per rule). In "Name or time" put the program name or the time window.
-1877|Name:
-1878|When:
-1879|Name or time:
-1880|Condition:
-1881|above
-1882|below
-1883|for
-1884|seconds
-1885|Do:
-1886|Text or target:
-1887|Rule on
-1888|Save rule
-1889|New rule
-1890|PC card
-1891|checked on 
-1892|Best average FPS
-1893|No recorded matches yet.
-1894|FPS of each game before and after optimizations
-1895|Save image
-1896|The stream is dropping frames in OBS ({0}% recently). Lower the resolution or bitrate, or close heavy programs.
-1897|Weekly maintenance: {0} MB of temporary files cleaned.
-1898|BMonitor HUD closed because of an error last time. Do you want to copy the report and open the issues page to let the developer know? Nothing is sent automatically; the report has no personal data besides the error.
-1899|Error report
-1901|Running
-1902|Unknown
-1903|Services:
-1904| stopped
-1905| could not stop
-1906| restarted
-1907| failed
-1908|Services to stop
-1909|Non-Windows services (like MSCONFIG). The checked ones are stopped when Gamer Mode turns on and started again when it turns off.
-1910|Stop only what you know (launchers, updaters, sync). Audio, anti-cheat, video and antivirus services are protected and shown in gray. Stopping a service can turn off the program that depends on it until Gamer Mode ends.
-1911|(not found)
-1912| service(s)).\nIt will be used by Gamer Mode if the option is checked.
-1913|Services
-1914|About the project
-1915|Thanks for using BMonitor HUD
-1916|Made for those who take gaming seriously: more FPS, less distraction and your PC under control. 
-1917|Everyone who uses and recommends it helps this project grow and get even better.
-1918|Created by
-1919|Could not open the video. The file is at: 
-1920|General improvements and fixes.
-1921|Update now
-1922|The program closes and reopens by itself.
-1923|Let's play!
-1924|You are on version
-1925|. Version
-1926| brings these new features:
-1927|What's new in this version
-1928|Thanks for updating. Here's what changed:
-862|Ambient mode
-863|Value from another program
-864|Play a sound
-865|Macro
-866|Music player
-867|Notice box
-868|Next appointment
-869|Weather forecast
-870|Day progress
-871|Graphics card
-872|Web page
-873|Emergency silence
+529|Games
+530|Performance
+532|Sensors
+533|Second screen
+534|General
+535|Restore defaults
+536|Cancel undoes anything not saved yet
+537|Language, start with Windows and the drivers apply right away.
+538|Save changes before closing?
+539|Search
+540|Change...
+541|Neon Green
+542|Ice
+543|Gamer Red
+544|Neon Purple
+545|Fire Orange
+546|Clean White
+547|Colorblind: blue and orange
+548|Colorblind: cyan and pink
+549|High contrast
+550|Ready-made themes
+551|The last three themes do not rely on green and red (color blindness) or use very strong colors (high contrast).
+552|Low usage
+553|Medium usage
+554|High usage (warning)
+555|Critical usage
+556|Labels (CPU, GPU, RAM...)
+557|Use a single color for the numbers
+558|Single color (all numbers)
+559|HUD background color
+560|Name at the top of the HUD
+561|Full window transparency
+562|Compact bar transparency (background)
+563|Compact bar numbers transparency
+564|Full HUD size
+565|Position and behavior
+566|Lock the HUD position (it cannot be dragged or resized). The compact bar also stops receiving clicks; to unlock, use the tray icon.
+567|Show the graphics card temperature on the tray icon
+568|What to show
+569|Check where each item appears: on the compact bar (the thin strip at the top, good for playing) and/or on the full HUD (the window with all the details).
+570|Item
+571|Full HUD
+572|show
+573|usage
+574|temp.
+575|watts
+576|download/upload
+577|Bottleneck (what limits)
+578|always
+579|The compact bar adjusts its width by itself. CPU power (watts) needs the sensor driver (Sensors tab).
+580|Order inside each group
+581|Use the arrows to change position. Each item stays in its group (GPU or CPU).
+582|Hide the game server address and the phone QR code
+583|For streaming or recording without showing network addresses: the game server IP appears as dots in the HUD and reports, and the QR code and address of the phone panel are hidden.
+584|Format
+585|Temperatures in °F
+586|What Gamer Mode does
+587|When you turn on Gamer Mode (HUD button, tray or shortcut), the app does:
+588|Temporary High Performance plan (CPU 100%, screen/PC stay awake)
+589|GPU fans at 100% (if the driver allows)
+590|Motherboard/CPU fans at 100% (needs the sensor driver)
+591|Clean the RAM
+592|Close the chosen programs (see Programs and services, below)
+593|Stop the chosen services (see Programs and services, below)
+594|Lower the priority of heavy background programs (back to normal when turned off)
+595|Motherboard fans only respond if the sensor driver is installed (Sensors tab) and your board is compatible.
+596|Otherwise they follow the BIOS curve. When you turn Gamer Mode off (or close the app), everything goes back to normal: power plan, fans and services.
+597|Turn Gamer Mode on / off now
+598|Turn on automatically when one of these games opens (turns off when it closes)
+599|(no game chosen)
+600|Choose installed games...
+601|Look for new games automatically and add them to the list
+602|The program looks for games in your stores (Steam, Epic, GOG, Riot, Rockstar, Xbox) and in open programs. Just tick which ones turn on Gamer Mode.
+603|Add the game in focus (in 5 s)
+604|Open the game now...
+605|This program cannot be added (it is the HUD itself or a system program). Keep the game in the foreground.
+606|Added:
+607|Raises the game's priority in Windows. It can help FPS, but games with strict anti-cheat may complain: leave it off for those.
+608|High priority for the game in the list (avoid with anti-cheat games)
+609|Clean automatically when RAM goes above
+610|Wait at least
+611|minute(s) between cleanups
+612|The cleanup never touches the program in the foreground (the game). Freeing RAM is temporary: Windows reloads what it needs.
+613|Clean RAM now
+614|Programs and services
+615|Choose programs to close...
+616|Browser, chat, launchers... Windows programs, antivirus and anti-cheat stay protected.
+617|Choose services to stop...
+618|Non-Windows services (like MSCONFIG): they are stopped in Gamer Mode and come back when it turns off.
+619|Show an on-screen notice when Gamer Mode turns on/off
+620|Per-game settings
+621|Game profiles...
+622|Compact bar, Gamer Mode and alerts that differ for each game.
+623|Priority per game...
+624|Sets process priority and CPU cores for each game, applied when it opens.
+625|Focus Mode and profiles...
+626|Closes heavy apps, turns on the high performance plan and changes everything at once: Saver, Balanced or Maximum.
+627|Alerts during the game
+628|Show a discreet on-screen notice when something goes wrong
+629|High temperature
+630|Memory full (RAM or video)
+631|High ping
+632|Sharp FPS drop
+633|Frequent stutters
+634|Laptop on battery
+635|Now
+636|Profile
+637|Maximum turns on Focus Mode, the high performance plan and maximum internet. The others put everything back to normal.
+638|Quick actions
+639|Focus Mode...
+640|Free memory
+641|Wi-Fi and internet...
+642|Health check...
+643|Proof of gain
+644|After optimizing, play a few matches: here you see how much the FPS changed in each game.
+645|Before and after...
+646|Upgrade advice
+647|After 3 recorded matches, this shows what limited performance the most and which part is worth replacing first.
+648|Checks
+649|Checking the display and memory...
+650|{0} below its maximum refresh rate
+651|Done
+652|Memory below its rated speed
+653|All good
+654|Displays at their maximum rate and memory at its rated speed.
+655|Full health check...
+656|Go to
+657|Action
+658|Free memory now
+659|Before and after optimizations...
+660|Turn Game Mode on or off
+661|Matches
+662|All recorded matches: FPS chart, what limited performance, comparison and recommendations.
+663|How much you played this week or month and what limited performance the most.
+664|Records and each game's FPS over the weeks.
+665|Show a tray notice once a week with a summary of your matches
+666|FPS measurement
+667|Turn on FPS average and 1% low now (5 minute window)
+668|Always starts off when the program opens. Turn it on here, in the tray or with the shortcut (General tab); it counts the frames of the last 5 minutes from the moment it is turned on.
+669|Test
+670|Records a stretch of the game to compare before and after changing something.
+671|Puts the CPU at 100% and shows whether temperature and clock hold up.
+672|PC sheet and support
+673|PC card (image)...
+674|Makes an image with the parts, the health score and FPS records, to ask for help or show off the PC.
+675|Where each reading comes from and what has no data. Copies a support report.
+676|Make Windows lighter
+677|Light mode...
+678|A leaner Windows, close to LTSC: removes ads, Copilot, widgets, services and preinstalled apps. Everything can be undone.
+679|Heavy programs...
+680|Lists what uses the most CPU and memory right now and closes it with one click.
+681|Start with Windows...
+682|Programs that open by themselves when the PC starts. Turn off the ones you don't need.
+683|Fix and maintain
+684|Simple Windows adjustments, with one click and an Undo button.
+685|Windows items that affect games, and the trend of temperature and disk.
+686|Maintenance and drivers...
+687|Disk health, graphics driver, optimize disks and repair Windows (SFC and DISM).
+688|Clean temporary files every week and notify in the tray
+689|Internet and Wi-Fi
+690|Finds out whether the problem is in the Wi-Fi, the router, the provider, the DNS or the game server.
+691|Tests signal, band and channel, measures ping and speed and turns on max internet.
+692|Network and DNS...
+693|Measures DNS servers and uses the fastest; clears the DNS cache.
+694|Measure ping to the game server (game in the list or with Gamer Mode on)
+695|The program finds the game server from the focused game's network traffic and measures the ping to it. With no game, it measures to the address chosen just below.
+696|With no game, measure ping to (IP or address)
+697|Everything about the second screen is here: turning the panel on, QR code, paired devices and OBS. The button deck and widgets such as calendar and weather are set up on the phone itself, by tapping Edit on the Deck.
+698|Remote panel (phone, tablet or another screen)
+699|The QR code appears here when the dashboard is on.
+700|Point the phone camera at the code or copy the address to open it on another screen, such as a second monitor. The device must be on the same network as the PC; if the PC is on two networks, pick the right one below.
+701|Copy address
+702|Show the PC numbers in the browser of another device or screen
+703|Hidden by streamer mode.
+704|Could not start:
+705|Address copied
+706|Watch tutorial
+707|Short video showing how to connect a phone, tablet or second monitor.
+708|While the dashboard is on, the program opens port 8765 in the Windows firewall by itself, for your local network only, and removes it when turned off. The key in the address protects access: anyone with the link, on your network, can see the PC numbers.
+709|Allow these devices to control the PC (programs, volume, Desk and power)
+710|Off by default. Opened on this PC (for example, on a second monitor), the panel signs in directly as Administrator. On another device, the person chooses when opening it: Control works right away and notifies you here; Administer asks for the PIN. Shutting down, restarting, sleeping and force-closing programs always ask for the PIN. Use only on networks you trust.
+711|Change PIN
+712|Set PIN
+713|To turn the PC on from afar (Wake-on-LAN): enable the option in the BIOS and on the network card, and use this physical address in a Wake-on-LAN phone app, on the same network: 
+714|Copy the MAC
+715|Copied
+716|Paired devices
+717|last access 
+718|Change permission
+719|Permission of {0} changed to {1}.
+720|Remove all
+721|Remove all paired devices?
+722|OBS control (Stream tab)
+723|Turn on OBS control from the phone
+724|In OBS, turn on the WebSocket server (Tools > WebSocket Server Settings). Here you enter its address, port and password. The password stays only on this PC.
+725|Address
+726|Port
+727|Password
+728|Test connection
+729|Save and connect
+730|Edit the Stream tab widgets...
+731|Invalid port.
+732|Testing...
+733|Connected to OBS.
+734|Saved. Connecting to OBS...
+735|Saved. OBS control turned off.
+736|BMonitor HUD  –  version
+737|Start BMonitor HUD with Windows
+738|Could not change startup with Windows:\n
+739|Start with Windows
+740|Opens automatically when you sign in to Windows, without asking for administrator confirmation. If you move the program folder, turn it off and on again.
+741|Check for updates now
+742|Idioma / Language:
+743|Auto (Windows)
+744|Language changed. To apply it everywhere (tray menu and open windows), close and open BMonitor HUD again.
+745|Portable mode (keep the data next to the program)
+746|Could not change portable mode (the program folder must allow writing):\n
+747|Portable mode
+748|Portable mode on. Your current history was copied to the Dados folder next to the program. Close and reopen BMonitor HUD for it to take effect.
+749|Portable mode off. Close and reopen BMonitor HUD; the data goes back to the Windows folder (the Dados folder stays where it is).
+750|To carry the program on a USB drive: copy the whole folder. History, reports and settings go with it, leaving nothing on the computer where you use it.
+755|Back to normal
+756|Copy link to share
+757|Link copied. Thanks for sharing
+758|Could not copy
+759|Uninstall the program...
+760|Install on this computer...
+761|More options
+762|Show the button on the taskbar (unchecked: tray only, near the clock)
+763|Automation rules...
+764|When a number goes past the limit, the program takes an action by itself, such as cleaning memory or opening a program.
+765|Setup assistant...
+766|Redoes the initial questions and adjusts the program to the way you play.
+767|Processor temperature and motherboard fans
+768|Windows only provides this data through a driver. The program already includes everything (LibreHardwareMonitor component + signed PawnIO driver). Just install the driver once.
+769|Use advanced sensor reading
+770|Install sensor driver
+771|Anti-cheat compatible mode is on. Turn it off (below) to install the driver.
+772|Sensor driver
+773|Install the PawnIO driver now?\n\nIt is already inside the program. It can be uninstalled right here.
+774|Uninstall driver
+775|Uninstall the PawnIO driver? CPU temperature and motherboard fan control will stop working.
+776|Warning: some games with strict anti-cheat may not open with sensor drivers installed. If that happens, click Uninstall driver.
+777|Credits: LibreHardwareMonitor (MPL 2.0) and PawnIO. Details in the LICENCAS.txt file.
+778|Anti-cheat compatible mode
+779|For games with strict anti-cheat (FACEIT, Vanguard...): uninstalls the driver, turns off advanced reading and the game's high priority.
+780|The HUD keeps showing NVIDIA GPU, RAM, network and FPS; CPU temperature and motherboard fans have no reading.
+781|Turn off anti-cheat mode
+782|Turn on anti-cheat compatible mode
+783|enabled
+784|off
+785|Turn on anti-cheat compatible mode?\n\nThis will uninstall the sensor driver (PawnIO), turn off advanced reading and the game's high priority. You can undo it here any time.\n\nIf the game is already open, close it and open it again afterwards.
+786|Turn off anti-cheat mode?\n\nAdvanced reading comes back and the sensor driver will be installed again. Do not do this with a strict anti-cheat game open.
+787|Anti-cheat mode
+788|Keyboard shortcuts (work with the game open)
+789|Click the box and press the combination (Ctrl, Alt or Shift + a key). To erase, use the Clear button.
+790|Turn Gamer Mode on/off
+791|Clean RAM
+792|Show/hide the HUD
+793|Compact bar / full window
+794|FPS average and 1% low (on/off)
+795|Tip: avoid combinations the game already uses. The shortcut works even with the HUD hidden.
+796|Programs to close
+797|Check the programs you want to close. Open windows get a close request (save your work first).
+798|Also show background programs (no window). They will be force closed.
+799|Force close those that do not respond (may lose unsaved data)
+800|Refresh
+801|Close selected now
+802|Save selection
+803|Close window
+804|(background)
+805|(not open now)
+806|Selection saved (
+807| program(s)).\nIt will be used by Gamer Mode if the option is checked.
+808|No program checked.
+809|Close
+810| program(s) now?\nUnsaved data may be lost.
+811|BMonitor HUD found an error and must close.\n\nDetails saved in BMonitorHUD.log\n\n
+812|BMonitor HUD is open. Close it (tray icon > Exit) and try to uninstall again.
+813|Uninstall
+814|Error on startup:\n
+815|\n\nDetails in BMonitorHUD.log
+816|Display 
+817|Could not read the display.
+818|Windows refused the change (code 
+819|{0} went from {1} Hz to {2} Hz
+820|{0} is at {1} Hz but supports {2} Hz at {3}×{4}. Using the maximum rate makes games smoother and lowers latency.
+821|Memory runs at {0} MT/s but supports {1} MT/s. Turn on the XMP (Intel) or EXPO/DOCP (AMD) profile in the BIOS: it usually gives more FPS in CPU-heavy games.
+822|Memory runs at {0} MT/s, its rated speed.
+823|Could not read the memory speed.
+824|Windows refused the change.
+825|Could not read the mouse settings.
+826|Mouse pointer precision turned off
+827|No data to undo.
+828|Mouse pointer precision: on
+829|Mouse pointer precision: off
+830|This Windows feature changes how far the cursor moves depending on hand speed, and it hurts aim in games. Turning it off makes movement 1 to 1.
+831|Mouse movement is 1 to 1, ideal for games.
+832|Done. Pointer precision was turned off.
+833|Mouse
+834|Graphics card PCIe link: x{0}
+835|The card supports x{0} but is running at x{1}. This is usually a badly seated card, the wrong motherboard slot, or lanes shared with an SSD. Turn the PC off, reseat the card and check the motherboard manual.
+836|The card runs at its maximum width (x{0}).
+837|Suggested FPS limit: {0}
+838|With G-Sync or FreeSync, capping the game at {0} FPS (3 below the monitor's {1} Hz) avoids V-Sync stutter and lowers latency. Without them, use {1} FPS.
+839|Recorded matches were balanced: no part limited performance for long. An upgrade now would give little gain.
+840|Replacing the graphics card gives more than replacing the processor.
+841|A better processor gives more than a new card.
+842|More RAM (or turning on XMP/EXPO) is the cheapest upgrade.
+843|A card with more video memory fixes it; before that, lower the texture quality.
+844|Before replacing parts, improve cooling and clean the PC.
+845|Before buying parts, raise or remove the FPS limit.
+846|In {0} matches, {1} limited performance {2}% of the time. {3}
+847|Choose color
+848|HEX code
+849|Quick colors
+850|Apply
+851|Device
+852|This PC
+853|New device paired
+854|Restarting in 20 seconds
+855|Requested from the phone: 
+856|Shutting down in 20 seconds
+857|Shutdown canceled
+858|Canceled from the phone: 
+859|Phone control PIN
+860|Create a PIN of 4 to 8 digits. It is asked to pair a device as Administrator and to shut down, restart, sleep or force-close programs.
+861|New PIN:
+862|Repeat:
+863|Save PIN
+864|Use 4 to 8 digits.
+865|The two PINs differ.
+866|Current permission: 
+867|Open programs, appearance and locking the PC. It cannot shut down or restart.
+868|Also shuts down, restarts and sleeps the PC and force-closes programs, always with the PIN.
+869|Set a PIN before creating an Administrator device.
+870|Ambient mode
+871|Value from another program
+872|Play a sound
+873|Macro
+874|Music player
+875|Notice box
+876|Next appointment
+877|Weather forecast
+878|Day progress
+879|Graphics card
+880|Web page
+881|Emergency silence
+882|Timer
+883|Minutes (e.g. 10):
+884|Pomodoro (focus and break)
+885|Focus and break minutes (e.g. 25,5):
+886|Stopwatch
+887|Clock for another time zone
+888|Time zone (e.g. America/New_York or Europe/Lisbon):
+889|Weather and forecast
+890|City (e.g. London):
+891|Counter
+892|Counter name:
+893|Quick note
+894|Note title:
+895|Ambient mode (big clock on screen)
+896|PC disks
+897|Network speed
+898|Value sent by another program (webhook)
+899|Value name (letters and numbers):
+900|Game open on Steam
+901|Play a sound (.wav file)
+902|.wav file to play:
+903|Macro (several actions in sequence)
+904|Steps separated by ; (e.g. ctrl+c;wait:300;open:notepad.exe;text:hi):
+905|Type a ready-made text
+906|Text to type:
+907|Audio mixer per app and sound output
+908|Music player (cover, progress and controls)
+909|Notice box (scripts, Home Assistant, rules)
+910|Calendar: next event
+911|Calendar .ics address (Google, Outlook or iCloud):
+912|Hourly and 7-day forecast, sun, moon and air
+913|Countdown
+914|Date and name (e.g. 2026-12-25=Christmas):
+915|Progress of the day, week and year
+916|Quote of the day
+917|Graphics card details
+918|Your own web page (dashboard, Grafana, Home Assistant)
+919|Page address (https://...):
+920|Emergency mute (sound and microphones)
+921|Type on the PC from the phone
+922|Plays or pauses the music or video playing on the PC.
+923|Goes back to the previous track in the PC's player.
+924|Skips to the next track in the PC's player.
+925|Turns the PC's sound on or off. Lights up when muted.
+926|Lowers the PC's volume. Hold to keep lowering.
+927|Raises the PC's volume. Hold to keep raising.
+928|PC volume bar: slide your finger sideways to change it.
+929|Ring with a live PC value, such as CPU, GPU, RAM, temperature, FPS or ping.
+930|Large clock with today's date.
+931|Locks the PC right away, like Windows+L.
+932|Turns the program's Gamer Mode on or off.
+933|Frees idle RAM from open programs.
+934|Shows or hides the HUD's compact bar on the PC.
+935|Opens a program, a folder or a website on the PC.
+936|Presses a keyboard shortcut on the PC, like Ctrl+C or Alt+Tab.
+937|Shows whether the OBS stream is live and for how long.
+938|Shows the OBS recording time.
+939|Switches to an OBS scene.
+940|Shows which OBS scene is live.
+941|Starts or stops the stream in OBS.
+942|Starts or stops the recording in OBS.
+943|Pauses or resumes the OBS recording.
+944|Saves the last seconds of the OBS replay buffer.
+945|Mutes or unmutes an OBS audio input.
+946|Mutes your mic in Discord with Ctrl+Alt+Shift+M (set it in Discord).
+947|Deafens in Discord with Ctrl+Alt+Shift+D (set it in Discord).
+948|Discord volume bar in Windows: slide to change only Discord's sound.
+949|Mutes only Discord's sound, without touching the rest of the PC.
+950|Lowers only Discord's volume.
+951|Raises only Discord's volume.
+952|Mutes or unmutes the microphone in Windows, for every program.
+953|Switches the Focus Mode profile: Saver, Balanced or Maximum.
+954|Shows the PC's health score. Tap to check again.
+955|Chart of the last minute of FPS, with the current value.
+956|Turns the monitor screen off; it comes back when you move the mouse.
+957|Puts the PC to sleep. Hold the button to confirm.
+958|Restarts the PC. Hold the button to confirm.
+959|Shuts down the PC. Hold the button to confirm.
+960|Shows the heaviest programs right now and lets you end them.
+961|Timer that alerts when time is up. Tap to start or pause.
+962|Alternates focus and break blocks (e.g. 25 and 5 minutes).
+963|Stopwatch: tap to start or pause; tap the left side to reset.
+964|Shows the time in another city or time zone.
+965|Current temperature and weather in the chosen city.
+966|Counter: tap to add; tap the left side to subtract.
+967|A short note saved in the widget.
+968|Turns the phone screen into a large clock, nice to leave on the desk.
+969|Phone battery and whether it is charging.
+970|Free space on the PC's drives.
+971|PC download and upload speed right now.
+972|Shows a value another program sends to BMonitor.
+973|Shows the game open on Steam.
+974|Plays a .wav sound file on the PC.
+975|Runs several actions in a row on the PC, like shortcuts and waits.
+976|Types a ready-made text on the PC, wherever the cursor is.
+977|Volume of each open program and switching the sound output.
+978|Shows the music playing on the PC, with controls.
+979|Receives alerts from scripts and rules and shows them here.
+980|Shows the next event on your calendar.
+981|Hourly and 7-day forecast, with sun, moon and air quality.
+982|Counts the days to a date, like a birthday or a release.
+983|How much of the day, week and year has passed.
+984|A different quote every day.
+985|Graphics card usage, temperature, clock and memory.
+986|Opens a web page of yours inside the panel.
+987|Silences the PC's sound and microphones at once.
+988|Opens a keyboard on the phone to type on the PC.
+989|the processor (CPU)
+990|the graphics card (GPU)
+991|the RAM
+992|the video memory (VRAM)
+993|a frame rate limit (V-Sync or in-game limiter)
+994|the temperature
+995|nothing in particular (balanced)
+996|A single CPU core is at its limit (the game uses the others poorly) and the GPU has room to spare. Reduce view distance, NPCs and shadows; more cores will not help, a CPU with more performance per core will.
+997|FPS is stuck at a fixed value (V-Sync or FPS limiter) and the CPU and GPU have room to spare. For more FPS, turn off V-Sync or raise the game's limiter; if it is fine as is, great: the PC works less and runs cooler.
+998|The CPU is at its limit and the GPU has room to spare. Reduce view distance, number of NPCs and shadows; close background programs and turn on Gamer Mode.
+999|The graphics card is at its limit (normal in heavy games). To gain FPS: lower resolution, shadows, anti-aliasing and effects, or use DLSS/FSR if the game has it.
+1000|RAM is almost full. Close the browser and other programs and use Clean memory. If it always happens, more RAM fixes it.
+1001|Video memory is full. Lower texture quality or resolution.
+1002|Temperature at the limit: the PC is lowering performance to avoid overheating. Clean the dust and improve ventilation.
+1003|No clear bottleneck: performance is balanced.
+1004|Laptop on battery: performance drops when unplugged. Plug in the charger.
+1005|The graphics card is lowering its clock because of heat, and FPS drops without warning. Clean the dust, improve ventilation or use a stronger fan curve.
+1006|The processor is at {0} °C, near its limit, and should lower its clock. Check the cooler, thermal paste and case airflow.
+1007|High temperature ({0} °C). Check the PC ventilation.
+1008|Video memory full. Lower the texture quality.
+1009|RAM almost full. Close other programs.
+1010|High ping: {0} ms. The connection may be unstable.
+1011|Packet loss of {0}%. On Wi-Fi, move closer to the router or use a cable; open Wi-Fi and internet to test.
+1012|The connection is fluctuating (jitter of {0} ms). This causes rubber-banding; a network cable usually fixes it.
+1013|Sharp FPS drop: from {0} to {1}.
+1014|Frequent stutters ({0} in the last 10 s).
+1015|Select a match in the list to see the chart
+1016|bottom strip: gray ok, orange CPU, cyan GPU, purple RAM, pink VRAM, red temp. | yellow mark on top = stutter
+1017|Match reports
+1018|Each match (1 min or more) is recorded automatically. Select one to see the diagnosis, or select TWO (e.g. without and with Gamer Mode) and click Compare.
+1019|Date
+1020|Duration
+1021|Limited by
+1022|Stutters
+1023|Click the chart to see what was happening at that second.
+1024|{0}: FPS {1} · CPU {2}% · GPU {3}% · RAM {4}% · CPU temp {5} °C, GPU {6} °C · ping {7} ms · limit: {8}{9}
+1025| · {0} stutter(s)
+1026|Compare the 2 selected
+1027|Open folder
+1028|Recommendations
+1029|Export ▾
+1030|Save as image (PNG)...
+1031|Could not save:
+1032|Copy summary (to paste in Discord or support)
+1033|Summary copied. Paste it anywhere (Ctrl+V).
+1034|yes
+1035|no
+1036|No matches recorded yet. Play for more than 1 minute with the program open and the match appears here by itself.
+1037|Select a match.
+1038|{0} – {1}, {2} min {3} s   (Gamer Mode: {4})
+1039|   ·   typical minimum FPS (1% of seconds)
+1040|%   ·   average GPU
+1041|%   ·   average RAM
+1042|Max temperature: CPU
+1043| °C, GPU
+1044|   ·   Average ping
+1045|Time per limit: CPU
+1046|%, GPU
+1047|%, RAM
+1048|%, VRAM
+1049|%, temperature
+1050|%, balanced
+1051|Stutters (very slow frames):
+1052| per minute, the worst of
+1053|some stutters
+1054|many stutters
+1055|Diagnosis: what limited the most was
+1056|better
+1057|worse
+1058|Select exactly 2 matches (hold Ctrl and click).
+1059|Compare
+1060|BEFORE:  {0}, {1}, {2} min, Gamer Mode {3}
+1061|AFTER: {0}, {1}, {2} min, Gamer Mode {3}
+1062|Warning: these are different games, the comparison is not fair.
+1063|Average FPS:
+1064|Minimum FPS:
+1065|Max CPU temp.:
+1066|Max GPU temp.:
+1067|Average ping:
+1068|Stutters per minute:
+1069|Time limited by the CPU:
+1070|Summary:
+1071|FPS practically the same (difference under 3%, may be just scene variation).
+1072|Average FPS rose
+1073|Average FPS dropped
+1075|Background: no heavy program found
+1076|Background: priority lowered for
+1077| program(s) (
+1078|Startup folder
+1079|Startup folder (all users)
+1080|Programs that start with Windows
+1081|Checked = starts with Windows. Uncheck what you don't need as soon as the PC turns on (fewer programs = faster boot and more free memory). Nothing is deleted: you can check again any time. System items and drivers are grayed out.
+1082|Maker
+1083|Source
+1084| item(s) changed.
+1085| could not be changed.
+1086|\nThe effect applies from the next Windows startup.
+1087|Startup
+1088|Still collecting: the program records idle temperature and disk space once a day. In about 2 weeks trends appear here.
+1089|Idle temperature (recent average): CPU
+1090|Idle temperature (recent average):
+1091|History of
+1092| day(s) with data; trends appear after 2 weeks or more.
+1093| days.
+1094|CPU idle temperature rose from {0} to {1} °C in {2} days. It may be dust or dried thermal paste: clean the PC and check the coolers.
+1095|GPU idle temperature rose from {0} to {1} °C in {2} days. Clean the dust from the graphics card and check the fans.
+1096|The system disk lost
+1097| GB free in
+1098| days and has
+1099|%) left. Free up space before it runs out.
+1100|No worsening detected.
+1101|The system disk has less than 10% free (
+1102| GB). Free up space.
+1103|In {0} of the last {1} matches, what limited the most was {2}. {3}
+1104|Frequent stutters (
+1105| per minute on average). If the game is on a regular hard drive, installing it on an SSD, updating the graphics driver and clearing the shader cache usually help.
+1106| Average RAM is high (
+1107|%): close other programs.
+1108|High temperatures in matches (CPU up to
+1109| °C). Clean the dust, improve airflow and avoid playing with the PC in an enclosed space.
+1110|High average ping (
+1111| ms). Prefer a network cable over Wi-Fi, close downloads and speed tests, and choose the server closest to the game.
+1112|With Gamer Mode the average FPS is
+1113|% higher (
+1114|). Worth always turning it on in this game (enable automatic mode in the Games tab).
+1115|With Gamer Mode the average FPS was
+1116|% lower (
+1117|). In this game it is better to leave it off (in Game profiles).
+1118|Gamer Mode did not change FPS in this game (difference under 5%).
+1119| matches analyzed, average FPS
+1120|   Nothing to fix: balanced performance and no frequent stutters.
+1121|GRAPHICS DRIVER
+1122|Not enough data yet. Recommendations appear when the same game has 2 or more recorded matches (each longer than 1 minute).
+1123|GPU usage
+1124|GPU temperature
+1125|GPU power (W)
+1126|CPU usage
+1127|CPU temperature
+1128|CPU power (W)
+1129|Bottleneck (LIMIT)
+1130|Game profiles
+1131|Choose a game and set what changes while it is open. When you leave the game, everything goes back to normal. Games show up here if they are in your list (Games tab) or already have recorded matches.
+1132|Use its own compact bar in this game
+1133|Turn on Gamer Mode automatically in this game
+1134|Show alerts during this game
+1135|Performance profile while this game is open
+1136|Do not change
+1137|Save profile
+1138|Remove profile
+1139|No games yet. Add games in the Games tab (Choose games...) or play a match longer than 1 minute.
+1140|This game has no profile yet: it uses the normal settings.
+1141|Profile saved: it only applies while this game is in focus.
+1142|Profile saved.
+1143|Profile removed.
+1144|great
+1145|good, but could be better
+1146|needs attention
+1147|Game health check
+1148|Windows items that affect game performance. The Fix buttons only change simple settings, which you can undo in Windows Settings.
+1149|Check again
+1150|Windows Game Mode
+1151|On: Windows prioritizes the game and avoids updates during the match.
+1152|Off: turn on so Windows prioritizes the game.
+1153|Background screen recording (Xbox Game Bar)
+1154|On: records the game all the time and can cost FPS. Turn off if you don't use it.
+1155|Off: no performance cost.
+1156|not identified
+1157|Power plan:
+1158|High performance is on: processor at maximum, active cooling and no power saving. On a laptop it uses more battery and runs hotter. Turn it off to go back to your previous plan.
+1159|Power saving reduces performance. Turn on high performance so the program creates and uses its own plan, without touching your plans.
+1160|Turns on a high performance plan created by the program (CPU at maximum, active cooling). Your own plans are not changed and you can turn it off whenever you want.
+1161|Turn on high performance
+1162|Normal power plan
+1163|High performance power plan
+1164|Power plan
+1165|Hardware-accelerated GPU scheduling:
+1166|not available
+1167|This PC or the graphics driver does not offer this feature.
+1168|It can help or hurt depending on the card and the game; try both and compare in the Reports. The change only takes effect after restarting the PC.
+1169|Turn on
+1170|Could not change this setting.
+1171|GPU scheduling
+1172|GPU scheduling on
+1173|GPU scheduling off
+1174|Done. The change only takes effect after restarting the PC.\n\nRestart now? Save what you have open first.
+1175| program(s) start with Windows
+1176|Many startup programs use memory and CPU all the time. Disable the ones you don't need.
+1177|Reasonable amount.
+1178|Manage...
+1179|Free space on the system disk:
+1180|Low space makes Windows and games slower. Free up space (games you don't use, temporary files).
+1181|Enough space.
+1182|Old temporary files:
+1183|Old files in the Temp folder (more than 1 day). Deleting them is safe; files in use are skipped. The full cleanup also covers the recycle bin, the Windows Update cache and error reports.
+1184|Disk cleanup...
+1185|Heavy programs in the background
+1186|Shows what uses the most memory and CPU right now. Select and close what you don't need before playing; memory is freed immediately.
+1187|Close apps...
+1188|Windows visual effects: 
+1189|reduced
+1190|default
+1191|Transparency and animations are off to free up GPU and memory. Restore whenever you want: the program saved how it was before.
+1192|Turns off Windows transparency and animations, which use GPU and memory. Helps weaker PCs and can be undone.
+1193|Restore effects
+1194|Reduce effects
+1195|Visual effects
+1196|Network and DNS
+1197|: changed by the program
+1198|Clears the DNS cache, measures the response of 4 servers and switches to the fastest with one click (you can go back to the previous one).
+1199|Installed RAM:
+1200|With 8 GB or less, close the browser and other programs while playing and use Clean memory. More RAM is the cheapest upgrade.
+1201|Good amount for current games.
+1202|Warning: getting worse over time
+1203|Trend over time
+1204|Checking the hardware...
+1205|Monitor, memory, driver, disks and battery.
+1206|Possible regression after changing the driver
+1207|Could not read the current power plan.
+1208|Could not create the high performance plan on this PC.
+1209|Windows did not accept switching the power plan.
+1210|BMonitor HUD – {0} ({1}, {2} min)
+1211|Average FPS {0} | Minimum FPS {1} | stutters {2} ({3}/min)
+1212|% | GPU
+1213|% | RAM
+1214|% | max CPU temp
+1215| | ping
+1216|Limited by:
+1217| | Gamer Mode:
+1218|{0}  ·  {1} min {2} s  ·  Gamer Mode {3}
+1219|AVERAGE FPS
+1220|MINIMUM FPS
+1221|STUTTERS / MIN
+1222|LIMITED BY
+1223|CPU average
+1224|%   ·   Max CPU temp
+1225| °C / GPU
+1226|   ·   Ping
+1227|Generated by BMonitor HUD
+1228|red = CPU temperature, cyan = clock (100% = start of the test)
+1229|Stability test
+1230|Puts the CPU at 100% for a few minutes and shows whether temperature and clock hold up. Useful if you overclocked, changed the cooler or suspect the PC gets hot and loses performance.
+1231|Warning: the PC gets heavy during the test. Close games and save your work. The test stops by itself if the CPU goes above 98 °C.
+1232|Duration:
+1233|30 seconds
+1234|1 minute
+1235|2 minutes
+1236|5 minutes
+1237|Start test
+1238|Ready to start.
+1239|A game is running. Close the game before running the test.
+1240|Time
+1241| s   ·   CPU
+1242|%   ·   Temperature
+1243|   ·   Clock
+1244|Test stopped by you. For a reliable result, let it finish.
+1245|STOPPED FOR SAFETY: the CPU went above 98 °C. Stop, clean the PC and check the cooler and thermal paste before repeating.
+1246|NO TEMPERATURE READING: cannot judge the heat. Open the program as administrator and enable the sensor driver (Settings > General).
+1247|TOO HOT: the CPU reached
+1248| °C. Improve cooling (cleaning, airflow, cooler or thermal paste).
+1249|THERMAL THROTTLING: the clock dropped
+1250|% with the CPU at
+1251| °C. The PC lowers performance to avoid overheating.
+1252|CLOCK DROPPED
+1253|% without excessive heat: probably power limit/BIOS or power plan. Check the plan is on High performance.
+1254|STILL HEATING UP: the temperature was still rising at the end. Repeat with 5 minutes to be sure.
+1255|STABLE: temperature and clock held up during the full load.
+1256|RESULT:
+1257|Duration:
+1258|   ·   Temperature: start
+1259| °C, peak
+1260| °C, end
+1261|Average clock: first 10 s
+1262| MHz, last 10 s
+1263| MHz (
+1264|Max GPU temperature during the test:
+1265| °C (the GPU gets no load in this test)
+1266|This test uses only the CPU. To test the graphics card, play or run a benchmark and check the match report.
+1267|Welcome to BMonitor HUD
+1268|What do you want to see on the compact bar?
+1269|The bar stays at the top of the screen showing PC performance. You can change everything later in Settings.
+1270|Complete for games: FPS, GPU, CPU, RAM, temperatures, ping and bottleneck notice
+1271|Basic: FPS, GPU, CPU and RAM usage
+1272|Minimal: just FPS and GPU usage
+1273|How do you play?
+1274|This adjusts the notices that appear during the game.
+1275|Competitive (shooter, MOBA, online racing): ping always visible and all notices
+1276|Heavy games (high graphics): temperatures and bottleneck notice, no ping notices
+1277|Casual: only important notices (heat and full memory)
+1278|Final touches
+1279|All of this can be changed later.
+1280|Open BMonitor HUD together with Windows
+1281|Turn on Gamer Mode automatically when I open a game
+1282|Choose my games...
+1283|Automatic Game Mode only works for the chosen games. If you skip, you can choose later in the Games tab.
+1284|Your PC
+1285|The program looked at your PC. If something is limiting performance, you can fix it now.
+1286|Checking...
+1287|Back
+1288|Next
+1289|Step {0} of 4
+1290|It is at {0} Hz and supports {1} Hz.
+1291|Turn on XMP/EXPO in the BIOS.
+1292|Mouse pointer precision on
+1293|It hurts aim in games.
+1294|Display, memory and mouse are already well set up.
+1295|Turn on Windows Game Mode
+1296|Off: Windows does not prioritize the game or avoid updates during the match.
+1297|Game Mode turned on.
+1298|Game Mode went back to what it was.
+1299|Turn off background screen recording
+1300|On: the Xbox Game Bar records the game all the time and can cost FPS.
+1301|Background recording turned off.
+1302|Background recording went back to what it was.
+1303|Leave the Power saver plan
+1304|Use Balanced
+1305|The Power saver plan lowers performance. Balanced is enough; Gamer Mode uses High performance only while you play.
+1306|Power plan switched to Balanced.
+1307|Previous power plan restored.
+1308|Lower the priority of heavy programs when Gamer Mode turns on
+1309|Off: background programs keep competing with the game for the CPU.
+1310|Option turned on.
+1311|Option turned off.
+1312|Turn on alerts during the game
+1313|Off: you are not warned about heat, full memory, high ping or stutters.
+1314|Alerts turned on.
+1315|Alerts turned off.
+1316|Clean temporary files ({0} MB)
+1317|Old files in the Temp folder. Deleting is safe, but it cannot be undone.
+1318|Freed about {0} MB.
+1319|Choose...
+1320|{0} programs start with Windows
+1321|Many startup programs use memory and CPU all the time. You choose which ones to disable.
+1322|Turn on automatically
+1323|Turn on Gamer Mode automatically in {0}
+1324|In your matches, average FPS is {0}% higher with Gamer Mode. Today it does not turn on by itself in this game.
+1325|Gamer Mode will turn on by itself in {0}.
+1326|Undone.
+1327|Quick fixes
+1328|Simple adjustments that usually help in games. Each one changes only one setting and almost all have an Undo button. Nothing is applied without your click.
+1329|Apply all suggested
+1330|Nothing to apply.
+1331|{0} fix(es) applied. To clean temporary files, use the button on its own row.
+1332|Applied.
+1333|Undo
+1334|Fix: 
+1335|No fixes needed right now: the settings that affect games are already good.
+1336|Problem on the local network, between the PC and the router (loss {0}%, variation {1} ms).
+1337|The Wi-Fi signal is weak ({0}%). Move closer to the router or use a network cable.
+1338|You are on Wi-Fi: with a network cable the connection is usually much more stable.
+1339|Check the network cable and the router port, and restart the router.
+1340|The local network is fine, but the internet has a problem (loss {0}%, ping {1} ms, variation {2} ms). The problem is beyond your router: provider or peak hours.
+1341|Restart the modem and the router. If it continues, contact the provider.
+1342|DNS is slow ({0} ms). Change the Windows DNS to 1.1.1.1 or 8.8.8.8 (Settings > Network > connection properties > DNS server).
+1343|The game server ({0}) has packet loss or high variation (loss {1}%, variation {2} ms).
+1344|The game server is much farther than the internet in general ({0} ms versus {1} ms). Choose a closer server or region in the game.
+1345|Good network: no packet loss and low ping and variation.
+1346|Network diagnosis
+1347|Measures the router, the internet, DNS and the game server (if a game is open) and tells where the problem comes from. Takes about 40 seconds.
+1348|Start diagnosis
+1349|Also measure upload speed
+1350|Sends a few MB of random data to Cloudflare's public speed test (no account; nothing of yours is sent) and uses a little of your internet. Useful if you stream.
+1351|{0}: average ping {1} ms, variation {2} ms, loss {3}% ({4} of {5})
+1352|Connection: no router detected (no network?)
+1353|Connection: {0} ({1}){2}
+1354|cable
+1355|, signal {0}%
+1356|Testing the router...
+1357|Router
+1358|Testing the internet...
+1359|Internet (1.1.1.1)
+1360|Testing DNS...
+1361|DNS: {0} ms per lookup
+1362|Testing the game server...
+1363|Game server
+1364|Game server: no game detected right now (open the game and repeat to test its server).
+1365|Testing upload speed...
+1366|Upload speed: {0} Mbps
+1367|Upload speed: could not be measured (no access to the test).
+1368|Analyzing the Wi-Fi...
+1369|WI-FI:
+1370|DIAGNOSIS:
+1371|Upload is slow ({0} Mbps). To stream or upload videos you want at least 5 to 10 Mbps; close programs that are uploading files (cloud, backup) and check your ISP plan.
+1372|Done.
+1373|Diagnosis error:
+1374|Benchmark: {0}{1} – {2}, {3} s
+1375|Average FPS {0}  ·  1% low {1}  ·  minimum {2}
+1376|Average CPU {0}%  ·  average GPU {1}%  ·  max CPU temp {2} °C, GPU {3} °C
+1377|Stutters: {0} ({1} per minute)  ·  limited by: {2}
+1378|BEFORE:  {0} {1}, {2}
+1379|AFTER: {0} {1}, {2}
+1380|Average FPS:
+1381|1% low:
+1382|Minimum FPS:
+1383|Stutters/min:
+1384|CPU temp:
+1385|GPU temp:
+1386|Average FPS rose {0}%.
+1387|Average FPS dropped {0}%.
+1388|Benchmark mode
+1389|Records a fixed stretch of the game (average FPS, 1% low, stutters and temperatures) so you can compare before and after changing something. Click Start, go back to the game and always play the same stretch: the test starts after 5 seconds.
+1390|Test name (optional):
+1391|3 minutes
+1392|Start benchmark
+1393|No tests yet. Click Start benchmark, go back to the game and play the stretch you want to measure.
+1394|Select a test to see the details, or two to compare.
+1395|Select exactly 2 tests (hold Ctrl and click).
+1396|Benchmark starts in {0} s: go back to the game.
+1397|Recording {0} s...
+1398|Benchmark canceled: the game was not visible for more than 10 seconds (minimized or closed). Keep the game in the foreground during the test.
+1399|Benchmark finished: {0} FPS on average.
+1400|Reading status
+1401|Log (last lines)
+1402|Program status
+1403|Where each reading comes from and what has no data. If something does not work on your PC, copy the support report and send it to whoever is helping: network addresses and your user name are hidden.
+1404|Copy support report
+1405|Report copied. Paste it (Ctrl+V) anywhere.
+1406|No matches recorded in this period. Play for more than 1 minute with the program open and the summary appears here.
+1407|You played {0} in {1} match(es), with an average FPS of {2}.
+1408|The most played game was {0}, with {1} ({2}% of the time).
+1409|What limited performance the most was {0}, {1}% of the time. {2}
+1410|No dominant limit: performance was balanced most of the time.
+1411|Many stutters: {0} per minute on average. See the recommendations in the match report.
+1412|High temperatures: CPU up to {0} °C and GPU up to {1} °C. It is worth cleaning the dust and improving airflow.
+1413|High average ping: {0} ms. Run the network diagnosis.
+1414|Summary of the last {0} days (BMonitor HUD)
+1415|hours played per day
+1416|Summary of the last {0} days
+1417|TIME PLAYED
+1418|MATCHES
+1419|Period summary
+1420|Period:
+1421|Last 7 days
+1422|Last 30 days
+1423|Time
+1424|Copy summary
+1425|Export image...
+1426|High
+1427|Above normal
+1428|Normal
+1429|Physical cores only
+1430|Avoid core 0
+1431|All cores
+1432|Focus Mode on:
+1433| program(s) closed, high performance, reduced effects and memory cleaned.
+1434|Saver profile: power saving plan on, everything else back to normal.
+1435|This PC has no power saving plan; everything else went back to normal.
+1436|Balanced profile: balanced power plan, everything else back to normal.
+1437|Maximum profile
+1438|Saver profile
+1439|Balanced profile
+1440|Focus Mode off: everything back to normal.
+1441|Memory almost full: I cleaned the RAM for you.
+1442|CPU bottleneck: I turned on Focus Mode (closes background apps and uses high performance).
+1443|CPU at the limit: lower the view distance or simulation in the game.
+1444|GPU at the limit: lower the resolution or shadows to gain FPS.
+1445|Video memory full: lower the texture quality.
+1446|Weak Wi-Fi signal (
+1447|%): move closer to the router or use the 5 GHz band.
+1448|Focus Mode and profiles
+1449|Focus Mode gets the PC ready to play with one click: it closes the programs you pick, turns on high performance, reduces Windows effects and cleans memory. When you turn it off, everything goes back as it was.
+1450|Clear list
+1451|Turn on by itself when a game opens and off when it closes
+1452|Fix bottlenecks by itself during the game (cleans RAM; if the CPU is the limit, turns on Focus Mode)
+1453|Performance profiles
+1454|Saver: power saving plan, for a laptop on battery. Balanced: the Windows default. Maximum: Focus Mode + max internet, for gaming.
+1455|Focus Mode: on
+1456|Focus Mode: off
+1457|Turn off Focus Mode
+1458|Turn on Focus Mode
+1459|No program chosen to close. Only high performance, effects and memory will be adjusted.
+1460|Will be closed:
+1461|Focus Mode on
+1462|Priority per game
+1463|Pick a program and how Windows should treat it. Priority and cores are applied automatically every time it opens (while BMonitor HUD is running). High priority gives the game more CPU time; avoiding core 0 moves the game away from the core the system uses most.
+1464|Priority
+1465|Cores
+1466|Program (process name, without .exe)
+1467|Add / update
+1468|Apply now to the ones that are open
+1469|Type or pick the program name.
+1470|Saved. Applies every time the program opens.
+1471| process(es) adjusted.
+1476|Open now
+1477|Choose games
+1478|Check the games that should turn on Gamer Mode when they open (and turn off when they close). The list comes from your installed stores (Steam, Epic, GOG, Riot) and from programs open right now.
+1479|Refresh list
+1480|Looking for installed games...
+1481|Manual
+1482|No games found. Use "Browse .exe..." to choose the game's program.
+1483| game(s) checked. "Open now" shows programs with an open window; check only the games.
+1484|Programs (*.exe)|*.exe
+1485|Choose the game's program
+1486|This program belongs to the system or to the HUD itself and cannot be used.
+1487|Undone. The change only takes effect after restarting the PC.
+1488|I opened the services window: restore the ones you want there.
+1489|Opened Light mode: uncheck what you want back and click Apply.
+1490|I opened the quick fixes: use the item's Undo button.
+1491|The program cannot undo this change.
+1492|Windows took too long to create the restore point.
+1493|Could not create the restore point. Check that System Protection is on for drive C: (and remember Windows only allows one per day).
+1494|{0}: average FPS {1} → {2} ({3}) after: {4}
+1495|Before and after
+1496|Compares each game's matches before and after the program's latest optimization (up to 5 matches on each side, only matches of 2 minutes or more). Play a few matches after optimizing to see the result.
+1497|1% low
+1498|Ping
+1499|After
+1500|Recorded optimizations
+1501|When
+1502|What changed
+1503|Undo the selected one
+1504|Create restore point
+1505|Export image
+1506|There is no comparison to export yet.
+1507|Pick a change in the list.
+1508|This change was already undone.
+1509|Undo this change?
+1510|Create a Windows restore point now? It can take a few seconds. Windows only allows one per day.
+1511|Restore point
+1512|Creating...
+1513|Restore point created.
+1514| (undone)
+1515|No optimization recorded yet. They show up here when you use Focus Mode, profiles, DNS, Wi-Fi and fixes.
+1516|There are no matches before and after the same optimization to compare yet.
+1517|{0} game(s) compared.
+1518|Enter opens  ·  ↑↓ picks  ·  Esc closes
+1519|Nothing found
+1520|The program copy was not completed.
+1521|BMonitor HUD - performance monitor with game overlay
+1522|Breno Matos
+1533|Install BMonitor HUD on this computer?\n\n
+1534|• The files will be moved to:\n
+1535|• A shortcut will be created on the Desktop and in the Start Menu.\n
+1536|• Your settings are kept.\n
+1537|• The program closes and opens again, already installed.\n\n
+1538|If you choose "No", the program keeps working from this folder and we will not ask again (you can install later in Settings > General).
+1539|Install BMonitor HUD
+1540|start with Windows
+1541|Could not install:\n
+1542|\n\nThe program keeps working from this folder.
+1543|Uninstall BMonitor HUD?\n\nThe program, shortcuts and startup with Windows will be removed from
+1544|Also remove the sensor driver (PawnIO)?
+1546|Could not uninstall:\n
+1547|The old version (PC Monitor HUD) is still open and would use the same keyboard shortcuts.\n\nClose the old version now?
+1548|Temporary files
+1549|Leftovers from installers and programs (only those older than 1 day)
+1550|Recycle bin
+1551|Everything in the recycle bin on all drives
+1552|Windows Update cache
+1553|Updates already installed that were left on the disk
+1554|Error reports and memory dumps
+1555|Old crash files, only useful for tech support
+1556|Explorer thumbnails
+1557|Preview images are rebuilt when you open the folder
+1558|Shader cache (NVIDIA, AMD, DirectX)
+1559|Games rebuild it on the next launch, which may stutter once. Only clear it if you have graphical problems
+1560|Deletes only files that Windows and games recreate by themselves: no documents, programs or settings. Check what you want to clean. Files in use are skipped.
+1561|What to clean
+1562|Details
+1563|Clean selected
+1564|Checking what can be cleaned...
+1565|About to free
+1566|Cleaning...
+1567|Freed about
+1568|Windows telemetry
+1569|Sends usage data to Microsoft in the background.
+1570|WAP push messages
+1571|Almost never used; keeps running for nothing.
+1572|Downloaded maps
+1573|Only useful if you use offline maps in Windows.
+1574|Location
+1575|Gives the PC position to apps. Turn off if you don't use it.
+1576|Windows error reporting
+1577|Creates and sends reports when a program crashes.
+1578|Store demo mode
+1579|Only used on store display units.
+1580|Media Player sharing
+1581|Shares media on the network; rarely used.
+1582|Fax
+1583|Fax service; almost nobody uses it.
+1584|Phone service
+1585|Phone integration; rarely used.
+1586|Windows Insider
+1587|Only for people who get Windows test builds.
+1588|Xbox: authentication
+1589|Don't turn off if you play through the Microsoft Store or Game Pass.
+1590|Xbox: saved games
+1591|Xbox: network
+1592|Windows services
+1593|Services that run all the time and almost nobody uses. Checked = turned off: they stop right away and don't come back when the PC starts. Uncheck and click Apply to restore them as they were. Only services in this list are touched, and nothing is deleted.
+1594|Service
+1595|What it is for
+1596|Status
+1597|Disabled
+1598|Active
+1599| Windows service(s) changed
+1600| service(s) changed.
+1601|Maintenance and drivers
+1602|Disk health
+1603|Disk
+1604|Type
+1605|Health
+1606|Temp.
+1607|Wear
+1608|Power-on hours
+1609|Graphics card driver
+1610|Open the driver page
+1611|Windows Update
+1612|Optimize and repair
+1613|Optimize disks
+1614|Repair files (SFC)
+1615|Repair image (DISM)
+1616|Optimize disks: runs TRIM on the SSD and defragments the HDD. Repair files (SFC) checks and fixes Windows files (takes about 10 minutes). If SFC says it couldn't fix something, run DISM and then SFC again.
+1617|Reading...
+1618|Healthy
+1619|Warning
+1620|Failing
+1621|Unknown
+1622|driver
+1623| months)
+1624|The driver is over 6 months old: updating often gives more FPS and fixes crashes in new games.
+1625|Recent driver.
+1626|Could not read the disks on this PC.
+1627|Graphics card not identified.
+1628|Windows tool not found:
+1629|Running... this may take several minutes. Do not turn off the PC.
+1630|Completed without errors.
+1631|Ended with code
+1632| (see the result above).
+1633|Play / pause music
+1634|Previous track
+1635|Next track
+1636|Mute the sound
+1637|Volume -
+1638|Volume +
+1639|Animated volume bar
+1640|Live indicator (CPU, GPU, RAM...)
+1641|Clock
+1642|Lock the PC
+1643|Clean the RAM
+1644|Open a program, folder or website
+1645|Keyboard shortcut
+1646|OBS: LIVE indicator
+1647|OBS: recording time
+1648|OBS: switch scene
+1649|OBS: current scene
+1650|OBS: start or stop the stream
+1651|OBS: start or stop recording
+1652|OBS: pause recording
+1653|OBS: save the replay
+1654|OBS: mute an audio input
+1655|Discord: mute microphone (shortcut)
+1656|Discord: deafen (shortcut)
+1657|Discord: volume bar
+1658|Discord: mute sound
+1659|Discord: volume -
+1660|Discord: volume +
+1661|Windows microphone: mute
+1662|Focus Mode: pick the profile
+1663|PC health score
+1664|FPS chart (60 s)
+1665|Turn off the monitor screen
+1666|Sleep the PC (hold to confirm)
+1667|Restart the PC (hold to confirm)
+1668|Shut down the PC (hold to confirm)
+1669|Heavy processes (view and end)
+1670|Key combination (e.g. ctrl+shift+s):
+1671|Same shortcut set in Discord (Settings > Keybinds):
+1672|Scene name in OBS:
+1673|Audio input name in OBS:
+1674|Indicator (cpu, gpu, ram, vram, cpuT, gpuT, fps, ping):
+1675|Program, folder or address to open:
+1676|Stream tab widgets
+1677|Phone button desk
+1678|These are the widgets on the phone's Stream tab. Status ones only show information; the others send the command to OBS.
+1679|These are the buttons shown in the Desk tab on the phone. What each one does is set here, on the PC.
+1680|Add ready-made...
+1681|Ready-made profiles...
+1682|Move up
+1683|Move down
+1684|Yes = replace the current buttons with this profile. No = add to what is already there.
+1685|Go back to the default buttons? Your buttons will be lost.
+1686|Connect to OBS to list scenes and audio inputs. For now only the fixed widgets appear.
+1687|New button
+1688|Edit button
+1689|Button name:
+1690|What it does:
+1691|Browse...
+1692|All files
+1693|Button color:
+1694|Give the button a name.
+1695|Type the key combination, for example ctrl+shift+s.
+1696|Choose the program, folder or address to open.
+1697|Pick the indicator from the list.
+1698|Type the name used in OBS.
+1699|Invalid key combination. Use names like ctrl, shift, alt, win, letters, numbers and F1 to F12, separated by +.
+1700|Ready-made buttons
+1701|Check the buttons you want to add. You can edit name, color and order afterwards.
+1702|At most 24 buttons fit. Uncheck some or remove buttons from the list.
+1703|Suggestions and auto-installed apps
+1704|Stops installing promoted apps and showing suggestions in Start and Settings.
+1705|Lock screen ads
+1706|Removes the tips and fun facts shown on the lock screen.
+1707|Tips and welcome prompts
+1708|Stops the "get even more out of Windows" prompts and tips after updates.
+1709|Web search in the Start menu
+1710|Start search only looks on this PC, with no Bing results.
+1711|Widgets and news
+1712|Turns off the widgets panel and the process that keeps downloading news.
+1713|Copilot
+1714|Turns off Microsoft's AI assistant and removes its taskbar button.
+1715|Advertising ID
+1716|Apps stop using an ID to show you personalized ads.
+1717|Store apps in the background
+1718|Store apps only run when you open them. Notifications from some apps (like WhatsApp from the Store) may stop.
+1719|Rarely used services
+1720|Telemetry, maps, location, error reporting, fax and others. Xbox services stay on.
+1721|News
+1722|Microsoft news feed.
+1723|Weather
+1724|Microsoft weather forecast.
+1725|Bing Search
+1726|Bing search separate from Windows.
+1727|Get Help
+1728|Microsoft chat support.
+1729|Tips
+1730|Windows tips and tutorials.
+1731|Solitaire Collection
+1732|Card games with ads.
+1733|Microsoft 365 (Office)
+1734|Shortcut that pitches the Office subscription.
+1735|Feedback Hub
+1736|Sends feedback to Microsoft.
+1737|Maps
+1738|Microsoft maps.
+1739|Movies & TV
+1740|Old video player.
+1741|People
+1742|Contacts; rarely used.
+1743|Microsoft To Do
+1744|Task list.
+1745|Power Automate
+1746|Task automation; rarely used at home.
+1747|Clipchamp
+1748|Video editor.
+1749|Cortana
+1750|Old assistant, discontinued.
+1751|Skype
+1752|Discontinued.
+1753|Mixed Reality Portal
+1754|Only for virtual reality headsets.
+1755|3D Viewer
+1756|Opens 3D models.
+1757|Phone Link
+1758|Connects your phone to the PC; remove it if you don't use it.
+1759|Outlook (new)
+1760|Email; remove it if you use another one.
+1761|Dev Home
+1762|Tool for developers.
+1763|Microsoft Teams
+1764|Chat and meetings; remove it if you don't use it.
+1765|Microsoft Teams (personal)
+1766|Chat; remove it if you don't use it.
+1767|Copilot (app)
+1768|Microsoft's AI assistant.
+1769|Alarms & Clock
+1770|Alarms, timer and stopwatch.
+1771|Sound Recorder
+1772|Records audio from the microphone.
+1773|Quick Assist
+1774|Remote support access.
+1775|Sticky Notes
+1776|On-screen reminders.
+1777|King games (Candy Crush)
+1778|Games installed through ads.
+1779|Disney+
+1780|Installed through ads; remove it if you don't use it.
+1781|Spotify
+1782|Remove only if you don't use it.
+1783|Facebook / Instagram
+1784|TikTok
+1785|Prime Video
+1786|McAfee
+1787|Trial antivirus that came with the PC; Windows already has Defender.
+1788|Part of the setting could not be saved.
+1789|{0} service(s) could not be turned off.
+1790|{0} service(s) could not be turned back on.
+1791|Light mode
+1792|Makes Windows leaner, close to the LTSC edition: fewer ads, less running in the background and fewer installed apps. Checked = in light mode. Uncheck and click Apply to go back; a removed app opens in the Microsoft Store to install again. Windows Update, Defender, Store and Edge are not touched.
+1793|What it does
+1794|Ads and suggestions
+1795|Preinstalled apps (checked = remove)
+1796|Create a Windows restore point before applying
+1797|Check suggested
+1798|Suggested settings and services checked. You pick the apps one by one.
+1799|Removed
+1800|Installed
+1801|Light
+1802|Default
+1803|Reading installed apps...
+1804|None of the listed apps is installed.
+1805|Nothing changed.
+1806|Remove these apps?
+1807|To get them back, uncheck them here and install from the Microsoft Store. Data stored inside the app may be lost.
+1808|Creating the restore point (may take a minute)...
+1809|Applying: 
+1810|Reverting: 
+1811|Removing apps...
+1812|could not be removed
+1813|Light mode: {0} item(s) changed
+1814|{0} item(s) changed.
+1815|Restore point not created: 
+1816|Some changes (Copilot, widgets, search, Start) only show after restarting Explorer. Restart now? The taskbar disappears for a few seconds.
+1817|Wait for it to finish before closing.
+1818|Couldn't find OBS at that address and port.
+1819|OBS didn't respond as expected.
+1820|OBS asks for a password, but none was entered.
+1821|Wrong OBS password.
+1822|OBS refused the connection.
+1823|Power plan, fans and services are back to normal
+1824|CPU at maximum performance
+1825|Fans at 100%
+1826|RAM freed
+1827|Programs closed
+1828|Services paused
+1829|Ready to play
+1830|Gamer Mode on
+1831|Programs of your user that use the most memory and CPU right now. Select the ones you don't need and click Close: they are closed immediately and the memory is freed. Save your work first. Windows items, antivirus and this program are not listed.
+1832|Use in Focus Mode
+1833|Close selected
+1834|Measuring program usage...
+1835|Nothing heavy in the background right now.
+1836| program(s), 
+1837| MB in total.
+1838|Select at least one program.
+1839|Close 
+1840| program(s)? Unsaved work in them will be lost.
+1841|Close programs
+1842| closed, about 
+1843| MB freed.
+1844| could not be closed.
+1845|Could not change the visual effects.
+1846|No active network connection found.
+1847|DNS changed to 
+1848|Windows did not accept changing the DNS.
+1849|Some adapter could not be restored.
+1850|Could not restore the DNS.
+1851|DNS turns the address of sites and games into an IP; a slow DNS delays every connection. Test the servers (real response time) and use the fastest with one click. The change applies immediately and you can go back to your previous DNS whenever you want.
+1852|Server
+1853|Response (ms)
+1854|Clear DNS cache
+1855|DNS cache cleared.
+1856|Could not clear the DNS cache.
+1857|Test servers
+1858|Use the fastest
+1859|Back to previous DNS
+1860|Previous DNS restored.
+1861|DNS in use: 
+1862|  (changed by the program)
+1863|Testing the servers...
+1864|Current
+1865|no response
+1866|No server responded. Check your connection.
+1867|Fastest: 
+1868|Done: now using 
+1869|Media and volume
+1870|Windows and system
+1871|Keyboard shortcuts
+1872|Open
+1873|Live indicators
+1874|Time and productivity
+1875|Weather and ambient
+1876|Automation and home
+1877|Play / pause
+1878|Previous
+1879|Next
+1880|Volume bar
+1881|Desktop
+1882|Screenshot
+1883|Task Manager
+1884|Calculator
+1885|Switch window
+1886|Copy
+1887|Paste
+1888|Full screen
+1889|Record screen (Xbox)
+1890|File Explorer
+1891|Notepad
+1892|Mute mic
+1893|Deafen
+1894|Discord volume
+1895|Mute Discord
+1896|Discord -
+1897|Discord +
+1898|Windows mic
+1899|FPS (60 s)
+1900|Power and processes
+1901|Screen off
+1902|GPU temp.
+1903|CPU temp.
+1904|Everyday
+1905|Media, volume and the Windows essentials.
+1906|Work
+1907|Editing shortcuts, windows and office programs.
+1908|Gamer Mode, screen recording and quick control during a match.
+1909|Multimedia
+1910|Control for movies, music and videos.
+1911|Study and focus
+1912|Pomodoro, timer, stopwatch, quick note, weather and clock.
+1913|Live and stream
+1914|Mixer, microphone, sounds, ready texts and the PC under control.
+1915|Bedside
+1916|Phone resting on the desk: clock, weather, time zones, battery and PC status.
+1917|The most used ready-made buttons, up to the limit of 24.
+1918|Streaming and recording
+1919|Audio
+1920|Scenes
+1921|Live
+1922|Recording time
+1923|Current scene
+1924|Stream
+1925|Record
+1926|Pause recording
+1927|Save replay
+1928|Could not apply the network tweaks.
+1929|Could not undo the network tweaks.
+1930|Wi-Fi and network
+1931|Analyzes your Wi-Fi or cable: signal, band, neighbor channels, latency and speed. Then fixes what can be fixed from here and shows what to change on the router.
+1932|Connection score
+1933|Analyze again
+1934|Faster DNS...
+1935|Open the router
+1936|Connect to the 5 GHz network
+1937|Turn off max internet
+1938|Max internet
+1939|For the network card power saving to stop applying now, the program can restart the connection (it drops for a few seconds). Restart now?\n\nIf you answer No, the change applies after restarting the PC.
+1940|Maximum internet on
+1941|Connecting to the 5 GHz network... analyze again in a few seconds.
+1942|Could not connect to that network.
+1943|The analysis failed. Try again.
+1944|Searching for Wi-Fi networks...
+1945|Connected to {0}: {1} band, channel {2}, {3}, {4} Mbps link speed.
+1946|Strong signal ({0}%).
+1947|Medium signal ({0}%): move the PC closer to the router or remove obstacles (walls, mirrors, microwaves).
+1948|Weak signal ({0}%): this is the main cause of slowness and high ping. Move closer to the router, use a repeater or mesh, or plug in a cable.
+1949|A 5 GHz network is saved on this PC ({0}, signal {1}%). The 5 GHz band is much faster and has less interference: use the Connect to the 5 GHz network button.
+1950|Your router also broadcasts on 5 GHz (signal {0}%), but with the same name. Give the bands different names on the router (for example Home and Home_5G) and connect to the 5 GHz one, which is faster.
+1951|You are on the 2.4 GHz band, slower and more crowded, and no 5 GHz network showed up: turn on the 5 GHz band on the router or move closer to it.
+1952|You are on the {0} band, the fastest.
+1953|Channel {0} is crowded ({1} neighbor network(s) interfering). Change the router channel to {2}: it usually reduces drops and ping (Open the router button).
+1954|Channel {0} has little competition ({1} neighbor network(s)).
+1955|The connection uses an old Wi-Fi standard (802.11 a/b/g): a newer router or adapter can be much faster.
+1956|The connection uses Wi-Fi 4 (802.11n): a Wi-Fi 5 or 6 router or adapter can be much faster.
+1957|Low link speed ({0} Mbps) despite a good signal: on the router, use an 80 MHz channel width on 5 GHz (or 40 MHz on 2.4 GHz).
+1958|The network cable is at {0} Mbps: replace the cable (Cat5e or better) or the router port to reach 1 Gbps.
+1959|Network cable at {0} Mbps.
+1960|Max internet: on (no Windows limits and no power saving on the card).
+1961|Max internet is off: it removes Windows limits for games and the network card power saving. Use the Max internet button.
+1962|Measuring latency to the router...
+1963|Latency to the router: {0} ms (jitter {1} ms, loss {2}%).
+1964|This points to a problem in the Wi-Fi or the cable between the PC and the router.
+1965|Measuring latency to the internet...
+1966|Latency to the internet: {0} ms (jitter {1} ms, loss {2}%).
+1967|Since the router responds well, the problem is outside your home (provider).
+1968|Measuring download speed...
+1969|Could not measure the speed (no internet?).
+1970|Download speed: {0} Mbps.
+1971|CPU usage (%)
+1972|GPU usage (%)
+1973|RAM usage (%)
+1974|CPU temperature (°C)
+1975|GPU temperature (°C)
+1976|Ping (ms)
+1977|FPS
+1978|Game open (1 = yes, 0 = no)
+1979|Program running (name below; 1 = yes)
+1980|Program in the foreground (name below; 1 = yes)
+1981|Minutes without touching the PC
+1982|Within the time window (below, e.g. 22:00-07:00; 1 = yes)
+1983|Microphone in use (1 = yes)
+1984|Camera in use (1 = yes)
+1985|On air: microphone or camera in use (1 = yes)
+1986|Notify on phone and tray
+1987|Call an http address (Home Assistant, IFTTT, webhook)
+1988|Open program, folder or address
+1989|Press a keyboard shortcut
+1990|Run a macro
+1991|Play a sound (.wav)
+1992|Turn on Gamer Mode
+1993|Turn off the screen
+1994|Change the phone page (1, 2, 3, mesa or stream)
+1995|Turn off the emergency mute
+1996|Automation rule triggered
+1997|Automation rules
+1998|When an indicator passes the value for a few seconds, the program does the chosen action (at most once every 30 s per rule). In "Name or time" put the program name or the time window.
+1999|Name:
+2000|When:
+2001|Name or time:
+2002|Condition:
+2003|above
+2004|below
+2005|for
+2006|seconds
+2007|Do:
+2008|Text or target:
+2009|Rule on
+2010|Save rule
+2011|New rule
+2012|PC card
+2013|checked on 
+2014|Best average FPS
+2015|No recorded matches yet.
+2016|FPS of each game before and after optimizations
+2017|Save image
+2018|The stream is dropping frames in OBS ({0}% recently). Lower the resolution or bitrate, or close heavy programs.
+2019|Weekly maintenance: {0} MB of temporary files cleaned.
+2020|BMonitor HUD closed because of an error last time. Do you want to copy the report and open the issues page to let the developer know? Nothing is sent automatically; the report has no personal data besides the error.
+2021|Error report
+2023|Running
+2024|Unknown
+2025|Services:
+2026| stopped
+2027| could not stop
+2028| restarted
+2029| failed
+2030|Services to stop
+2031|Non-Windows services (like MSCONFIG). The checked ones are stopped when Gamer Mode turns on and started again when it turns off.
+2032|Stop only what you know (launchers, updaters, sync). Audio, anti-cheat, video and antivirus services are protected and shown in gray. Stopping a service can turn off the program that depends on it until Gamer Mode ends.
+2033|(not found)
+2034| service(s)).\nIt will be used by Gamer Mode if the option is checked.
+2035|Services
+2036|About the project
+2037|Thanks for using BMonitor HUD
+2038|Made for those who take gaming seriously: more FPS, less distraction and your PC under control. 
+2039|Everyone who uses and recommends it helps this project grow and get even better.
+2040|Created by
+2041|Could not open the video. The file is at: 
+2042|General improvements and fixes.
+2043|Update now
+2044|The program closes and reopens by itself.
+2045|Let's play!
+2046|You are on version
+2047|. Version
+2048| brings these new features:
+2049|What's new in this version
+2050|Thanks for updating. Here's what changed:

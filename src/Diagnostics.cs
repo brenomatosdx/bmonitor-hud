@@ -1055,7 +1055,7 @@ namespace PCMonitor
                 if (ng >= 2 && nn >= 2)
                 {
                     fg /= ng; fn /= nn; double d = fn > 0 ? (fg - fn) * 100 / fn : 0;
-                    if (d >= 5) tips.Add(Lang.T("Com o Modo Gamer o FPS médio é ") + d.ToString("0") + Lang.T("% maior (") + fn.ToString("0") + " → " + fg.ToString("0") + Lang.T("). Vale ligar sempre neste jogo (ative o automático na aba Gamer)."));
+                    if (d >= 5) tips.Add(Lang.T("Com o Modo Gamer o FPS médio é ") + d.ToString("0") + Lang.T("% maior (") + fn.ToString("0") + " → " + fg.ToString("0") + Lang.T("). Vale ligar sempre neste jogo (ative o automático na aba Jogos)."));
                     else if (d <= -5) tips.Add(Lang.T("Com o Modo Gamer o FPS médio ficou ") + (-d).ToString("0") + Lang.T("% menor (") + fn.ToString("0") + " → " + fg.ToString("0") + Lang.T("). Neste jogo é melhor deixá-lo desligado (em Perfis por jogo)."));
                     else tips.Add(Lang.T("O Modo Gamer não mudou o FPS neste jogo (diferença menor que 5%)."));
                 }
@@ -1088,7 +1088,7 @@ namespace PCMonitor
             Font = new Font(Lang.T("Segoe UI"), 9); ClientSize = new Size(640, 470);
             MinimizeBox = false; MaximizeBox = false; FormBorderStyle = FormBorderStyle.FixedDialog;
 
-            Label top = new Label(); top.Text = Lang.T("Escolha um jogo e defina o que muda enquanto ele estiver aberto. Ao sair do jogo, tudo volta ao normal. Jogos aparecem aqui se estiverem na sua lista (aba Gamer) ou já tiverem partidas gravadas.");
+            Label top = new Label(); top.Text = Lang.T("Escolha um jogo e defina o que muda enquanto ele estiver aberto. Ao sair do jogo, tudo volta ao normal. Jogos aparecem aqui se estiverem na sua lista (aba Jogos) ou já tiverem partidas gravadas.");
             top.SetBounds(10, 8, 620, 36); Controls.Add(top);
 
             games = new ListBox(); games.SetBounds(10, 50, 190, 360); games.SelectedIndexChanged += delegate { LoadSel(); }; Controls.Add(games);
@@ -1124,7 +1124,7 @@ namespace PCMonitor
             games.Items.Clear();
             foreach (string n in names) games.Items.Add(n);
             if (games.Items.Count > 0) games.SelectedIndex = 0;
-            else hint.Text = Lang.T("Nenhum jogo ainda. Adicione jogos na aba Gamer (Escolher jogos...) ou jogue uma partida de mais de 1 minuto.");
+            else hint.Text = Lang.T("Nenhum jogo ainda. Adicione jogos na aba Jogos (Escolher jogos...) ou jogue uma partida de mais de 1 minuto.");
         }
 
         void LoadSel()

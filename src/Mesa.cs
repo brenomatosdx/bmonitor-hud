@@ -367,7 +367,7 @@ namespace PCMonitor
         }
     }
 
-    // Editor de uma lista de botoes (Ajustes > Ferramentas)
+    // Editor de uma lista de botoes (Ajustes > Segunda tela)
     public class DeskForm : Form
     {
         ListBox list; List<DeskButton> items; DeckList deck;

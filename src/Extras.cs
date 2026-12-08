@@ -553,7 +553,7 @@ namespace PCMonitor
             Button pick = new GamerButton(); pick.Text = Lang.T("Escolher meus jogos..."); pick.SetBounds(50, 172, 200, 32);
             pick.Click += delegate { try { using (GamePickerForm gp = new GamePickerForm()) { if (gp.ShowDialog(this) == DialogResult.OK && AppSettings.GameList.Count > 0) gm.Checked = true; } } catch { } };
             pages[2].Controls.Add(pick);
-            Label n = new Label(); n.Text = Lang.T("O Modo Gamer automático só funciona para os jogos escolhidos. Se pular, você escolhe depois na aba Gamer."); n.SetBounds(50, 212, 480, 40); n.ForeColor = Theme.Dim; pages[2].Controls.Add(n);
+            Label n = new Label(); n.Text = Lang.T("O Modo Gamer automático só funciona para os jogos escolhidos. Se pular, você escolhe depois na aba Jogos."); n.SetBounds(50, 212, 480, 40); n.ForeColor = Theme.Dim; pages[2].Controls.Add(n);
 
             // 4) o que foi encontrado no PC
             Head(pages[3], Lang.T("Seu PC"), Lang.T("O programa olhou o seu PC. Se algo estiver limitando o desempenho, dá para corrigir já."));

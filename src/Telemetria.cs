@@ -288,6 +288,14 @@ namespace PCMonitor
                         g.DrawLines(p, new PointF[] { new PointF(6, 3.5f), new PointF(10.5f, 8), new PointF(6, 12.5f) }); break;
                     case "check":
                         g.DrawLines(p, new PointF[] { new PointF(3, 8.5f), new PointF(6.5f, 12), new PointF(13, 4.5f) }); break;
+                    case "chart":
+                        g.DrawLine(p, 2, 14, 14, 14); g.DrawLine(p, 4, 14, 4, 9); g.DrawLine(p, 8, 14, 8, 4); g.DrawLine(p, 12, 14, 12, 7); break;
+                    case "windows":
+                        g.DrawRectangle(p, 2, 2, 5.2f, 5.2f); g.DrawRectangle(p, 8.8f, 2, 5.2f, 5.2f);
+                        g.DrawRectangle(p, 2, 8.8f, 5.2f, 5.2f); g.DrawRectangle(p, 8.8f, 8.8f, 5.2f, 5.2f); break;
+                    case "wifi":
+                        g.DrawArc(p, 1.5f, 4, 13, 13, 225, 90); g.DrawArc(p, 4.2f, 6.7f, 7.6f, 7.6f, 225, 90);
+                        g.FillEllipse(b, 7, 12, 2, 2); break;
                 }
             }
             g.Restore(st);
