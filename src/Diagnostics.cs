@@ -219,6 +219,7 @@ namespace PCMonitor
                 if (samples == null && gameSecs >= 10)
                 {
                     samples = new List<Sample>(); gmSecs = 0; stN = 0; worstMs = 0;
+                    try { Detective.Begin(); } catch { }
                     start = DateTime.Now.AddSeconds(-gameSecs);
                     try { using (Process p = Process.GetProcessById(m.GamePid)) name = p.ProcessName; } catch { name = "jogo"; }
                 }
@@ -230,6 +231,7 @@ namespace PCMonitor
                     stN += m.StutterSec; if (m.StutterWorstMs > worstMs) worstMs = m.StutterWorstMs;
                     samples.Add(s);
                     if (GameMode.On) gmSecs++;
+                    try { Detective.Tick(m, samples.Count - 1, l, m.GameName ?? ""); } catch (Exception ex) { Log.Write("Detetive: " + ex.Message); }
                 }
             }
             else
@@ -249,7 +251,7 @@ namespace PCMonitor
         static void End()
         {
             List<Sample> s = samples; samples = null; gameSecs = 0; idleSecs = 0;
-            if (s == null || s.Count < 60) return;   // partidas com menos de 1 minuto nao entram no historico
+            if (s == null || s.Count < 60) { Detective.Discard(); return; }   // partidas com menos de 1 minuto nao entram no historico
             SessionInfo info = new SessionInfo();
             info.Start = start; info.Name = name; info.Seconds = s.Count; info.GameMode = gmSecs * 2 > s.Count;
             info.Stutters = stN; info.WorstMs = worstMs; try { info.Driver = HwChecks.DriverShort(); } catch { }
@@ -269,6 +271,8 @@ namespace PCMonitor
             for (int i = 0; i < 7; i++) info.Pct[i] = cnt[i] * 100.0 / n;
             try { SessionStore.Save(info, s.ConvertAll<string>(delegate(Sample x) { return string.Join(",", new string[] { x.Fps.ToString(), x.Cpu.ToString(), x.Gpu.ToString(), x.Ram.ToString(), x.CT.ToString(), x.GT.ToString(), x.Ping.ToString(), ((int)x.L).ToString(), x.St.ToString() }); })); }
             catch (Exception ex) { Log.Write("Relatorio: " + ex.Message); }
+            info.File = info.Start.ToString("yyyyMMdd_HHmmss") + ".csv";
+            try { Detective.End(info.File); } catch (Exception ex) { Log.Write("Detetive: " + ex.Message); }
             Action<SessionInfo> h = SessionEnded; if (h != null) h(info);
         }
     }
@@ -351,7 +355,8 @@ namespace PCMonitor
     {
         List<int[]> data = new List<int[]>();
         public FpsChart() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true); }
-        public void SetData(List<int[]> d) { data = d ?? new List<int[]>(); marked = -1; Invalidate(); }
+        public void SetData(List<int[]> d) { data = d ?? new List<int[]>(); marked = -1; Stalls = null; Invalidate(); }
+        public List<StallEvent> Stalls;   // engasgos achados pelo detetive (faixa vermelha no grafico)
         int marked = -1;
         public event Action<int[], int> PointClicked;   // amostra (1 por segundo) e o segundo da partida
         protected override void OnMouseDown(MouseEventArgs e)
@@ -401,6 +406,13 @@ namespace PCMonitor
                     prev = new PointF(x, y); have = true;
                     using (Pen lp = new Pen(LimitColor(lim))) g.DrawLine(lp, x, h - 8, x, h - 2);
                 }
+            if (Stalls != null)
+                using (Brush eb = new SolidBrush(Color.FromArgb(70, 230, 70, 70)))
+                    foreach (StallEvent ev in Stalls)
+                    {
+                        int ex0 = 1 + (int)((long)ev.Sec * (w - 2) / n), ex1 = 1 + (int)((long)(ev.Sec + ev.Secs) * (w - 2) / n);
+                        g.FillRectangle(eb, ex0, top, Math.Max(2, ex1 - ex0), bottom - top);
+                    }
             if (marked >= 0 && marked < n)
             {
                 int mx = 1 + (int)((long)marked * (w - 2) / n);
@@ -409,7 +421,7 @@ namespace PCMonitor
             using (Font f = new Font(Lang.T("Segoe UI"), 7.5f))
             {
                 TextRenderer.DrawText(g, max + " FPS", f, new Point(4, 2), Theme.Dim, TextFormatFlags.NoPadding);
-                TextRenderer.DrawText(g, Lang.T("faixa de baixo: cinza ok, laranja CPU, ciano GPU, roxo RAM, rosa VRAM, vermelho temp. | risco amarelo no topo = travada"), f, new Point(90, 2), Theme.Dim, TextFormatFlags.NoPadding);
+                TextRenderer.DrawText(g, Lang.T("faixa de baixo: cinza ok, laranja CPU, ciano GPU, roxo RAM, rosa VRAM, vermelho temp. | amarelo = travada, faixa vermelha = engasgo"), f, new Point(90, 2), Theme.Dim, TextFormatFlags.NoPadding);
             }
         }
     }
@@ -449,21 +461,27 @@ namespace PCMonitor
                 Limit lm = (Limit)Math.Max(0, Math.Min(6, p[7]));
                 pointInfo.ForeColor = Theme.Text;
                 pointInfo.Text = string.Format(Lang.T("{0}: FPS {1} \u00B7 CPU {2}% \u00B7 GPU {3}% \u00B7 RAM {4}% \u00B7 temp. CPU {5} \u00B0C, GPU {6} \u00B0C \u00B7 ping {7} ms \u00B7 limite: {8}{9}"), (sec / 60) + ":" + (sec % 60).ToString("00"), p[0], p[1], p[2], p[3], p[4], p[5], p[6], LimitText.Short(lm), p.Length > 8 && p[8] > 0 ? string.Format(Lang.T(" \u00B7 {0} travada(s)"), p[8]) : "");
+                if (chart.Stalls != null)
+                    foreach (StallEvent ev in chart.Stalls)
+                        if (sec >= ev.Sec - 2 && sec <= ev.Sec + ev.Secs + 1) { pointInfo.Text += "\n" + Lang.T("Engasgo: ") + Detective.KindText(ev) + " \u2013 " + Detective.CauseText(ev); break; }
             };
 
-            Button cmp = new GamerButton(); cmp.Text = Lang.T("Comparar as 2 selecionadas"); cmp.SetBounds(10, 596, 200, 32);
+            Button cmp = new GamerButton(); cmp.Text = Lang.T("Comparar as 2 selecionadas"); cmp.SetBounds(10, 596, 190, 32);
             cmp.Click += delegate { Compare(); };
-            Button open = new GamerButton(); open.Text = Lang.T("Abrir pasta"); open.SetBounds(216, 596, 100, 32);
+            Button open = new GamerButton(); open.Text = Lang.T("Abrir pasta"); open.SetBounds(206, 596, 90, 32);
             open.Click += delegate { try { Process.Start("explorer.exe", SessionStore.Folder()); } catch { } };
-            Button adv = new GamerButton(); adv.Text = Lang.T("Recomendações"); adv.SetBounds(322, 596, 130, 32);
+            Button adv = new GamerButton(); adv.Text = Lang.T("Recomendações"); adv.SetBounds(302, 596, 120, 32);
             adv.Click += delegate { detail.Text = Advisor.Analyze(all); chart.SetData(null); };
-            Button exp = new GamerButton(); exp.Text = Lang.T("Exportar ▾"); exp.SetBounds(458, 596, 110, 32);
+            Button exp = new GamerButton(); exp.Text = Lang.T("Exportar ▾"); exp.SetBounds(428, 596, 100, 32);
             ContextMenuStrip em = new ContextMenuStrip(); Theme.StyleMenu(em);
             em.Items.Add(Lang.T("Salvar como imagem (PNG)..."), null, delegate { SessionInfo s = One(); if (s != null) { try { ReportExport.Export(this, s); } catch (Exception ex) { MessageBox.Show(this, Lang.T("Não foi possível salvar: ") + ex.Message); } } });
             em.Items.Add(Lang.T("Copiar resumo (para colar no Discord ou no suporte)"), null, delegate { SessionInfo s = One(); if (s != null) { try { Clipboard.SetText(ReportExport.Text(s)); MessageBox.Show(this, Lang.T("Resumo copiado. Cole onde quiser (Ctrl+V)."), "Exportar"); } catch { } } });
             exp.Click += delegate { em.Show(exp, new Point(0, exp.Height)); };
             Controls.Add(exp);
-            Button close = new GamerButton(); close.Text = Lang.T("Fechar"); close.SetBounds(610, 596, 100, 32);
+            Button eng = new GamerButton(); eng.Text = Lang.T("Engasgos..."); eng.SetBounds(534, 596, 90, 32);
+            eng.Click += delegate { SessionInfo s = One(); if (s == null) return; List<StallEvent> ev = Detective.Load(s); if (ev == null) MessageBox.Show(this, Lang.T("Esta partida foi gravada antes do Detetive de engasgos existir. As próximas partidas já vêm com a análise."), Lang.T("Detetive de engasgos"), MessageBoxButtons.OK, MessageBoxIcon.Information); else new DetectiveForm(s, ev).Show(); };
+            Controls.Add(eng);
+            Button close = new GamerButton(); close.Text = Lang.T("Fechar"); close.SetBounds(630, 596, 80, 32);
             close.Click += delegate { Close(); };
             Controls.Add(cmp); Controls.Add(open); Controls.Add(adv); Controls.Add(close);
 
@@ -506,8 +524,15 @@ namespace PCMonitor
             b.AppendLine();
             b.AppendLine(Lang.T("Diagn\u00F3stico: o que mais limitou foi ") + LimitText.Long(s.Main) + ".");
             b.Append(LimitText.Tip(s.Main));
+            List<StallEvent> ev = Detective.Load(s);
+            if (ev != null)
+            {
+                b.AppendLine(); b.AppendLine();
+                b.Append(Lang.T("Detetive de engasgos: ") + (ev.Count == 0 ? Lang.T("nenhum engasgo nesta partida.") : Detective.Summary(ev) + Lang.T(". Clique em Engasgos... para ver a linha do tempo e o que fazer.")));
+            }
             detail.Text = b.ToString();
             chart.SetData(SessionStore.Samples(s.File));
+            chart.Stalls = ev;
         }
 
         static string Delta(double a, double b, string unit, bool higherIsBetter)

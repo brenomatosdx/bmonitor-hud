@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.13.7.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.13.7.0")]
+[assembly: System.Reflection.AssemblyVersion("2.13.8.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.13.8.0")]
 
 namespace PCMonitor
 {
@@ -2673,7 +2673,7 @@ namespace PCMonitor
         {
             balloonKind = "report";
             string lim = s.Main == Limit.None ? "equilibrado" : Lang.T("limitou: ") + LimitText.Short(s.Main) + " (" + (int)s.Pct[(int)s.Main] + Lang.T("% do tempo)");
-            try { tray.ShowBalloonTip(15000, Lang.T("Partida registrada: ") + s.Name, (s.Seconds / 60) + " min \u00B7 FPS m\u00E9dio " + s.AvgFps + " \u00B7 " + lim + Lang.T(". Clique para ver o relat\u00F3rio."), ToolTipIcon.Info); } catch { }
+            try { tray.ShowBalloonTip(15000, Lang.T("Partida registrada: ") + s.Name, (s.Seconds / 60) + " min \u00B7 FPS m\u00E9dio " + s.AvgFps + " \u00B7 " + lim + (Detective.LastSummary.Length > 0 ? " \u00B7 " + Detective.LastSummary : "") + Lang.T(". Clique para ver o relat\u00F3rio."), ToolTipIcon.Info); } catch { }
         }
 
         public void SetFpsStats(bool on)
@@ -5041,6 +5041,7 @@ namespace PCMonitor
             ToolRow(p, ref y, Lang.T("Relatórios das partidas..."), Lang.T("Todas as partidas gravadas: gráfico de FPS, o que limitou, comparação e recomendações."), delegate { hud.OpenReports(); });
             ToolRow(p, ref y, Lang.T("Resumo do período..."), Lang.T("Quanto você jogou na semana ou no mês e o que mais limitou o desempenho."), delegate { hud.OpenWeekly(); });
             ToolRow(p, ref y, Lang.T("Tendência por jogo..."), Lang.T("Recordes e o FPS de cada jogo ao longo das semanas."), delegate { hud.OpenTrend(); });
+            ToolRow(p, ref y, Lang.T("Detetive de engasgos..."), Lang.T("Cada queda de FPS, travada ou pico de ping da última partida, com a hora, a causa provável (programa, calor, memória, disco ou conexão) e o que fazer."), delegate { Detective.OpenLatest(this); });
             y += 6;
             Chk(p, Lang.T("Mostrar um aviso na bandeja uma vez por semana com o resumo das suas partidas"), 20, y, 480, 24,
                 delegate { return AppSettings.WeeklyNotice; }, delegate(bool v) { AppSettings.WeeklyNotice = v; }, false); y += 36;
