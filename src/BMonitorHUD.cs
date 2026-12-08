@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.13.9.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.13.9.0")]
+[assembly: System.Reflection.AssemblyVersion("2.14.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.14.0.0")]
 
 namespace PCMonitor
 {
@@ -4768,6 +4768,21 @@ namespace PCMonitor
             pilotSee.Click += delegate { AutoPilot.Open(this); };
             p.Controls.Add(pilotSee); y += 42;
 
+            Section(p, Lang.T("Escudo pré-partida"), ref y);
+            Chk(p, Lang.T("Preparar o PC sozinho quando um jogo abrir"), 20, y, 450, 24,
+                delegate { return Shield.Enabled; }, delegate(bool v) { Prefs.Set("escudo", v); }, false);
+            HelpMark(p, 478, y + 2, Lang.T("Quando o jogo abre, o escudo confere em poucos segundos o que costuma causar engasgos e já resolve. No fim da partida, tudo o que foi pausado volta a funcionar sozinho, até se o programa fechar de repente."));
+            y += 30;
+            Chk(p, Lang.T("Pausar o Windows Update durante a partida"), 40, y, 430, 24,
+                delegate { return Shield.Item("escudo_wu"); }, delegate(bool v) { Prefs.Set("escudo_wu", v); }, false); y += 28;
+            Chk(p, Lang.T("Pausar o OneDrive durante a partida"), 40, y, 430, 24,
+                delegate { return Shield.Item("escudo_od"); }, delegate(bool v) { Prefs.Set("escudo_od", v); }, false); y += 28;
+            Chk(p, Lang.T("Limpar a memória RAM se estiver acima de 80%"), 40, y, 430, 24,
+                delegate { return Shield.Item("escudo_ram"); }, delegate(bool v) { Prefs.Set("escudo_ram", v); }, false); y += 28;
+            Chk(p, Lang.T("Avisar o que não dá para resolver sozinho (disco cheio, calor, Wi-Fi fraco, antivírus, programas pesados)"), 40, y, 430, 40,
+                delegate { return Shield.Item("escudo_avisos"); }, delegate(bool v) { Prefs.Set("escudo_avisos", v); }, false); y += 46;
+            Label shieldNote = Lbl(p, Lang.T("Os avisos também apontam o programa que mais causou engasgos nas suas últimas partidas daquele jogo, segundo o Detetive de engasgos."), 20, y, 450, 36); shieldNote.ForeColor = Theme.Dim; y += 44;
+
             // Liga sozinho quando um jogo da lista abre
             Section(p, Lang.T("Jogos"), ref y);
             Chk(p, Lang.T("Ligar sozinho quando um destes jogos abrir (desliga ao fechar)"), 20, y, 480, 24,
@@ -5640,6 +5655,7 @@ namespace PCMonitor
                 AppSettings.Load();
                 GameMode.RecoverPower();
                 ServiceTools.RecoverStopped();
+                System.Threading.ThreadPool.QueueUserWorkItem(delegate { Shield.Recover(); });
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 Legacy.MigrateSystem();     // tarefa de inicializacao antiga e versao antiga aberta

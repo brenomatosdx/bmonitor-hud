@@ -223,6 +223,7 @@ namespace PCMonitor
                     start = DateTime.Now.AddSeconds(-gameSecs);
                     try { using (Process p = Process.GetProcessById(m.GamePid)) name = p.ProcessName; } catch { name = "jogo"; }
                     try { AutoPilot.Measure = m.FrameRange; AutoPilot.Begin(m.GamePid, m.GameName ?? ""); } catch (Exception ex) { Log.Write("Piloto: " + ex.Message); }
+                    try { Shield.Begin(m, m.GamePid, m.GameName ?? ""); } catch (Exception ex) { Log.Write("Escudo: " + ex.Message); }
                 }
                 if (samples != null)
                 {
@@ -234,6 +235,7 @@ namespace PCMonitor
                     if (GameMode.On) gmSecs++;
                     try { Detective.Tick(m, samples.Count - 1, l, m.GameName ?? ""); } catch (Exception ex) { Log.Write("Detetive: " + ex.Message); }
                     try { AutoPilot.Tick(); } catch (Exception ex) { Log.Write("Piloto: " + ex.Message); }
+                    try { Shield.Tick(); } catch { }
                 }
             }
             else
@@ -254,6 +256,7 @@ namespace PCMonitor
         {
             List<Sample> s = samples; samples = null; gameSecs = 0; idleSecs = 0;
             try { AutoPilot.End(); } catch (Exception ex) { Log.Write("Piloto: " + ex.Message); }
+            try { Shield.End(); } catch (Exception ex) { Log.Write("Escudo: " + ex.Message); }
             if (s == null || s.Count < 60) { Detective.Discard(); return; }   // partidas com menos de 1 minuto nao entram no historico
             SessionInfo info = new SessionInfo();
             info.Start = start; info.Name = name; info.Seconds = s.Count; info.GameMode = gmSecs * 2 > s.Count;
