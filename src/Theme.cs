@@ -114,7 +114,7 @@ namespace PCMonitor
         public static void Apply(Control root)
         {
             Form form = root as Form;
-            if (form != null) { form.BackColor = Bg; form.ForeColor = Text; Fonts.Restyle(form); DarkTitleBar(form); }
+            if (form != null) { form.BackColor = Bg; form.ForeColor = Text; Fonts.Restyle(form); DarkTitleBar(form); try { form.Icon = AppIcon.Get(); } catch { } }
             foreach (Control c in root.Controls) ApplyTo(c);
             Frame(root);
             if (form != null) { FitTexts(form); Motion.Wire(form); }

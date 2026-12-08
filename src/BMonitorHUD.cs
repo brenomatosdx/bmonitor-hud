@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.14.2.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.14.2.0")]
+[assembly: System.Reflection.AssemblyVersion("2.14.3.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.14.3.0")]
 
 namespace PCMonitor
 {
@@ -3167,7 +3167,7 @@ namespace PCMonitor
             Activate();
         }
 
-        void ToggleVisible()
+        public void ToggleVisible()
         {
             if (Visible) Hide(); else { Show(); BringToFront(); }
         }
@@ -4181,6 +4181,42 @@ namespace PCMonitor
 
     public class SettingsForm : Form
     {
+        const int WinW = 1060, WinH = 720, TitleH = 36, SideW = 216, FootH = 60;
+        [StructLayout(LayoutKind.Sequential)] struct NcRect { public int L, T, R, B; }
+        [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
+        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+        // bordas e cantos da janela sem borda: o Windows mostra as setas duplas e redimensiona
+        // A janela mantem a borda real do Windows (setas de redimensionar, sombra e Snap), mas sem a barra de titulo padrao:
+        // no calculo da area cliente, o topo volta para cima e a barra propria (TitleBar) ocupa o lugar
+        protected override void WndProc(ref Message m)
+        {
+            if (m.Msg == 0x83 && m.WParam != IntPtr.Zero)   // WM_NCCALCSIZE
+            {
+                NcRect r0 = (NcRect)Marshal.PtrToStructure(m.LParam, typeof(NcRect));
+                base.WndProc(ref m);
+                NcRect nr = (NcRect)Marshal.PtrToStructure(m.LParam, typeof(NcRect));
+                nr.T = r0.T + (IsZoomed(Handle) ? nr.L - r0.L : 0);   // maximizada: a borda que sobra fora da tela tambem sai do topo
+                Marshal.StructureToPtr(nr, m.LParam, false);
+                m.Result = IntPtr.Zero;
+                return;
+            }
+            base.WndProc(ref m);
+            if (m.Msg != 0x84 || WindowState != FormWindowState.Normal) return;
+            int v = m.LParam.ToInt32(); Point p = PointToClient(new Point((short)(v & 0xFFFF), (short)((v >> 16) & 0xFFFF)));
+            int g = EdgeHit.Grip, c = 12, w = ClientSize.Width, h = ClientSize.Height;
+            bool l = p.X < g, r = p.X >= w - g, t = p.Y < g, b = p.Y >= h - g;
+            bool lc = p.X < c, rc = p.X >= w - c, tc = p.Y < c, bc = p.Y >= h - c;
+            if ((t && lc) || (l && tc)) m.Result = (IntPtr)13;
+            else if ((t && rc) || (r && tc)) m.Result = (IntPtr)14;
+            else if ((b && lc) || (l && bc)) m.Result = (IntPtr)16;
+            else if ((b && rc) || (r && bc)) m.Result = (IntPtr)17;
+            else if (l) m.Result = (IntPtr)10;
+            else if (r) m.Result = (IntPtr)11;
+            else if (t) m.Result = (IntPtr)12;
+            else if (b) m.Result = (IntPtr)15;
+        }
+
+        void ToggleMax() { WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; }
         HudForm hud;
         string snapshot;
         bool saved, discard;   // discard: botao Cancelar (descarta sem perguntar)
@@ -4192,26 +4228,46 @@ namespace PCMonitor
             hud = owner;
             snapshot = AppSettings.Serialize();
             Text = Lang.T("BMonitor HUD - Configura\u00E7\u00F5es");
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false; MinimizeBox = false;
+            FormBorderStyle = FormBorderStyle.Sizable;   // estilo Cockpit: borda do Windows, barra de titulo propria (ver WndProc)
+            TitleBar.RoundCorners(this);
+            try { Icon = AppIcon.Get(); } catch { }   // icone do app na barra de tarefas (sem isso aparecia o icone padrao do Windows)
+            HandleCreated += delegate { SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, 0x27); };   // SWP_FRAMECHANGED: recalcula sem a barra padrao
+            MinimumSize = new Size(900, 600);
             StartPosition = FormStartPosition.CenterScreen;
             ShowInTaskbar = true;
             Font = new Font(Lang.T("Segoe UI"), 9);
-            ClientSize = new Size(790, 694);
+            ClientSize = new Size(WinW, WinH);
             KeyPreview = true;
             KeyDown += delegate(object s, KeyEventArgs ke) { if (ke.Control && ke.KeyCode == Keys.F) { search.Focus(); ke.SuppressKeyPress = true; } else if (ke.Control && ke.KeyCode == Keys.K) { OpenPalette(); ke.SuppressKeyPress = true; } };
 
-            HeaderPanel head = new HeaderPanel(); head.RightText = "v" + Updater.VersionText; head.Title = Lang.T("Configura\u00E7\u00F5es"); head.SetBounds(0, 0, 790, 64); Controls.Add(head);
+            TitleBar tb = new TitleBar(); tb.Caption = "BMonitor HUD  ·  " + Lang.T("Configurações"); tb.SetBounds(0, 0, WinW, TitleH);
+            tb.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right; tb.MaxToggle = ToggleMax; Controls.Add(tb);
+            Resize += delegate { tb.Invalidate(); };
+            // marca no topo do menu lateral e a linha que separa o menu do conteudo
+            Paint += delegate(object ps, PaintEventArgs pe)
+            {
+                Graphics pg = pe.Graphics; pg.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                using (Brush b = new SolidBrush(Theme.Accent)) pg.FillEllipse(b, 24, TitleH + 23, 8, 8);
+                pg.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None;
+                TextRenderer.DrawText(pg, "BMonitor HUD", Fonts.SansSemi(10.5f), new Point(40, TitleH + 17), Theme.Text, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+                using (Pen ln = new Pen(Theme.Line)) pg.DrawLine(ln, SideW - 1, TitleH, SideW - 1, ClientSize.Height);
+            };
 
             // busca (acima do menu lateral), menu lateral com as categorias e a area da pagina
-            search = new TextBox(); search.SetBounds(12, 76, 168, 24); search.MaxLength = 40;
+            SearchFrame sf = new SearchFrame(); sf.SetBounds(12, TitleH + 50, SideW - 25, 30); Controls.Add(sf);
+            search = new TextBox(); search.SetBounds(32, 7, SideW - 25 - 42, 18); search.MaxLength = 40; search.BorderStyle = BorderStyle.None;
             ShowPlaceholder();
             search.GotFocus += delegate { if (searchEmpty) { searchEmpty = false; search.Text = ""; search.ForeColor = Theme.Text; } };
             search.LostFocus += delegate { if (search.Text.Trim().Length == 0) ShowPlaceholder(); };
             search.TextChanged += delegate { if (!searchEmpty) DoSearch(); };
-            Controls.Add(search);
-            nav = new NavList(); nav.SetBounds(0, 108, 190, 532); Controls.Add(nav);
-            content = new Panel(); content.SetBounds(194, 72, 592, 568); content.BackColor = Theme.Panel; Controls.Add(content);
+            search.GotFocus += delegate { sf.Invalidate(); }; search.LostFocus += delegate { sf.Invalidate(); };
+            sf.Controls.Add(search);
+            sf.Click += delegate { search.Focus(); };
+            nav = new NavList(); nav.SetBounds(0, TitleH + 90, SideW, WinH - TitleH - 90); nav.Footer = Updater.VersionText; Controls.Add(nav);
+            nav.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
+            nav.Order = new int[] { 0, 3, 4, 5, 6, 7, -1, 1, 2, 8, 9 };   // jogo e desempenho primeiro; visual e geral depois do divisor
+            content = new EdgePanel(); content.SetBounds(SideW, TitleH, WinW - SideW, WinH - TitleH - FootH); content.BackColor = Theme.Bg; Controls.Add(content);
+            content.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             string[] navNames = new string[] { Lang.T("Início"), Lang.T("Aparência"), Lang.T("Exibição"), Lang.T("Jogos"), Lang.T("Desempenho"), Lang.T("Windows"), Lang.T("Rede"), Lang.T("Sensores"), Lang.T("Segunda tela"), Lang.T("Geral") };
             string[] navIcons = new string[] { "home", "sliders", "monitor", "gamepad", "chart", "windows", "wifi", "activity", "phone", "settings" };
             navTitles = navNames;
@@ -4231,18 +4287,21 @@ namespace PCMonitor
             nav.SelectedChanged += delegate { ShowPage(nav.Selected); Motion.Cascade(pages[nav.Selected]); if (nav.Selected == 8 && phoneRefresh != null) phoneRefresh(); };
             ShowPage(0);
 
-            Button def = new GamerButton(); def.Text = Lang.T("Restaurar padrão"); def.SetBounds(12, 652, 140, 32);
+            Button def = new GamerButton(); def.Text = Lang.T("Restaurar padrão"); def.SetBounds(SideW + 20, WinH - 46, 140, 32); def.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             def.Click += delegate { AppSettings.Defaults(); foreach (Action a in refreshers) a(); hud.ApplySettings(); };
-            GamerButton ok = new GamerButton(); ok.Primary = true; ok.Text = Lang.T("Salvar"); ok.SetBounds(602, 652, 84, 32);
+            GamerButton ok = new GamerButton(); ok.Primary = true; ok.Text = Lang.T("Salvar"); ok.SetBounds(WinW - 20 - 84 - 8 - 84, WinH - 46, 84, 32); ok.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             ok.Click += delegate { AppSettings.Save(); saved = true; Close(); };
-            Button cancel = new GamerButton(); cancel.Text = Lang.T("Cancelar"); cancel.SetBounds(694, 652, 84, 32);
+            Button cancel = new GamerButton(); cancel.Text = Lang.T("Cancelar"); cancel.SetBounds(WinW - 20 - 84, WinH - 46, 84, 32); cancel.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             cancel.Click += delegate { discard = true; Close(); };
             Controls.Add(def); Controls.Add(ok); Controls.Add(cancel);
-            Label foot = new Label(); foot.SetBounds(0, 640, 790, 1); foot.BackColor = Theme.Line; Controls.Add(foot);
-            Label saveHint = Lbl(this, Lang.T("Cancelar desfaz o que ainda não foi salvo"), 164, 652, 426, 32);
+            Label foot = new Label(); foot.SetBounds(SideW, WinH - FootH, WinW - SideW, 1); foot.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right; foot.BackColor = Theme.Line; Controls.Add(foot);
+            Label saveHint = Lbl(this, Lang.T("Cancelar desfaz o que ainda não foi salvo"), SideW + 172, WinH - 46, WinW - SideW - 172 - 210, 32);
+            saveHint.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             saveHint.ForeColor = Theme.Dim; saveHint.TextAlign = ContentAlignment.MiddleLeft;
             new ToolTip().SetToolTip(saveHint, Lang.T("Idioma, iniciar com o Windows e os drivers valem na hora."));
             Theme.Apply(this);
+            content.BackColor = Theme.Bg; foreach (Panel pg in pages) pg.BackColor = Theme.Bg;   // estilo Cockpit: cartoes sobre o fundo de grafite
+            search.BorderStyle = BorderStyle.None; search.BackColor = Theme.Input; search.Font = Fonts.Sans(9.5f);
             ShowPlaceholder();
             foreach (Panel pg in pages) Theme.DarkScroll(pg);
 
@@ -4251,6 +4310,17 @@ namespace PCMonitor
             gmTimer.Tick += delegate { if (GameMode.On != lastGm) { lastGm = GameMode.On; Theme.UpdateBorder(this); Invalidate(true); } };
             gmTimer.Start();
             Disposed += delegate { gmTimer.Stop(); gmTimer.Dispose(); };
+
+            // lembra o tamanho que a pessoa escolheu arrastando as bordas
+            try
+            {
+                string[] sz = Prefs.Get("ajustes.tamanho", "").Split(',');
+                int sw, sh; Rectangle wa = Screen.PrimaryScreen.WorkingArea;
+                if (sz.Length == 2 && int.TryParse(sz[0], out sw) && int.TryParse(sz[1], out sh))
+                    Size = new Size(Math.Max(900, Math.Min(sw, wa.Width)), Math.Max(600, Math.Min(sh, wa.Height)));
+            }
+            catch { }
+            FormClosed += delegate { try { if (WindowState == FormWindowState.Normal) Prefs.Set("ajustes.tamanho", Size.Width + "," + Size.Height); } catch { } };
         }
 
         // Fechar pelo X com mudancas pendentes: pergunta antes de descartar (antes, a mudanca sumia sem aviso)
@@ -4367,7 +4437,7 @@ namespace PCMonitor
         }
 
         // ── helpers ──
-        static Panel Page() { Panel p = new Panel(); p.Dock = DockStyle.Fill; p.BackColor = Theme.Panel; p.Visible = false; return p; }
+        static Panel Page() { Panel p = new EdgePanel(); p.Dock = DockStyle.Fill; p.BackColor = Theme.Panel; p.Visible = false; return p; }
 
         static Label Lbl(Control parent, string text, int x, int y, int w, int h)
         {
@@ -4500,53 +4570,69 @@ namespace PCMonitor
         }
 
         // ── Secoes recolhiveis: o titulo vira um menu e so uma secao fica aberta por vez ──
-        class SecGroup { public Label Head, Line; public string Text; public int Top, Height; public bool Open; public List<Control> Body = new List<Control>(); public List<int> Tops = new List<int>(); }
+        class SecGroup { public Label Head, Line; public string Text; public int Top, Height; public bool Open; public CockpitCard Card; public List<Control> Body = new List<Control>(); public List<int> Tops = new List<int>(); }
         Dictionary<Control, List<SecGroup>> secsByPanel = new Dictionary<Control, List<SecGroup>>();
 
+        // Estilo Cockpit: cada secao vira um cartao com borda fina; com 2 ou mais, so uma fica aberta por vez
+        const int CardX = 20, CardHead = 44, CardGap = 12;
+        static int CardWidth(Control p) { return Math.Max(420, p.Width - 2 * CardX - SystemInformation.VerticalScrollBarWidth); }
         void MakeAccordion(Panel p)
         {
-            List<SecGroup> gs; if (!secsByPanel.TryGetValue(p, out gs) || gs.Count < 2) return;
+            List<SecGroup> gs; if (!secsByPanel.TryGetValue(p, out gs) || gs.Count < 1) return;
             foreach (SecGroup g in gs) g.Top = g.Head.Top;
             gs.Sort(delegate(SecGroup a, SecGroup b) { return a.Top.CompareTo(b.Top); });
             List<Control> all = new List<Control>(); foreach (Control c in p.Controls) all.Add(c);
-            int maxBottom = 0;
             foreach (Control c in all)
             {
                 bool isHead = false; foreach (SecGroup g in gs) if (g.Head == c || g.Line == c) isHead = true;
                 if (isHead) continue;
                 SecGroup owner = null; foreach (SecGroup g in gs) if (g.Top <= c.Top) owner = g;
                 if (owner == null) continue;   // acima da primeira secao: fica fixo
-                owner.Body.Add(c); owner.Tops.Add(c.Top); maxBottom = Math.Max(maxBottom, c.Bottom);
+                owner.Body.Add(c); owner.Tops.Add(c.Top);
             }
-            int end = Math.Max(p.AutoScrollMinSize.Height, maxBottom + 10);
-            for (int i = 0; i < gs.Count; i++) gs[i].Height = (i + 1 < gs.Count ? gs[i + 1].Top : end) - (gs[i].Top + 32);
+            bool acc = gs.Count >= 2;
             for (int i = 0; i < gs.Count; i++)
             {
-                SecGroup g = gs[i]; g.Open = i == 0;
-                Action<SecGroup> toggle = null;
-                SecGroup me = g;
-                toggle = delegate(SecGroup s) { bool was = s.Open; foreach (SecGroup o in gs) o.Open = false; s.Open = !was; LayoutAcc(p, gs); Motion.Cascade(p); };
-                g.Head.Cursor = Cursors.Hand; g.Head.Click += delegate { toggle(me); };
-                g.Line.Cursor = Cursors.Hand; g.Line.Click += delegate { toggle(me); };
+                SecGroup g = gs[i]; g.Open = i == 0 || !acc;
+                int ext = 0;
+                for (int k = 0; k < g.Body.Count; k++) ext = Math.Max(ext, g.Tops[k] + g.Body[k].Height - (g.Top + 32));
+                g.Height = Math.Max(0, ext);
+                CockpitCard card = new CockpitCard(); g.Card = card;
+                int cw = CardWidth(p);
+                card.SetBounds(CardX, g.Top, cw, CardHead + g.Height + 16);
+                p.Controls.Remove(g.Head); p.Controls.Remove(g.Line);
+                g.Head.SetBounds(16, 13, cw - 32, 22); card.Controls.Add(g.Head);
+                for (int k = 0; k < g.Body.Count; k++)
+                {
+                    Control c = g.Body[k]; p.Controls.Remove(c);
+                    c.Left += 8; c.Top = CardHead + (g.Tops[k] - (g.Top + 32));
+                    card.Controls.Add(c);
+                }
+                p.Controls.Add(card);
+                if (acc)
+                {
+                    SecGroup me = g;
+                    Action<SecGroup> toggle = delegate(SecGroup s) { bool was = s.Open; foreach (SecGroup o in gs) o.Open = false; s.Open = !was; LayoutAcc(p, gs); Motion.Cascade(p); };
+                    g.Head.Cursor = Cursors.Hand; g.Head.Click += delegate { toggle(me); };
+                    card.Cursor = Cursors.Hand; card.MouseClick += delegate(object o, MouseEventArgs e) { if (e.Y < CardHead) toggle(me); };
+                }
             }
             LayoutAcc(p, gs);
+            p.Resize += delegate { int w = CardWidth(p); foreach (SecGroup g in gs) { g.Card.Width = w; g.Head.Width = w - 32; } };
         }
 
         void LayoutAcc(Panel p, List<SecGroup> gs)
         {
             p.AutoScrollPosition = new Point(0, 0);
-            int cur = gs[0].Top;
+            bool acc = gs.Count >= 2;
+            int cur = Math.Max(gs[0].Top, 20);
             foreach (SecGroup g in gs)
             {
-                g.Head.Top = cur; g.Line.Top = cur + 24;
-                g.Head.Text = (g.Open ? "▾  " : "▸  ") + g.Text;
-                cur += 32;
-                for (int i = 0; i < g.Body.Count; i++)
-                {
-                    if (g.Open) { g.Body[i].Top = cur + (g.Tops[i] - (g.Top + 32)); g.Body[i].Visible = true; }
-                    else g.Body[i].Visible = false;
-                }
-                cur += g.Open ? g.Height : 6;
+                g.Head.Text = (acc ? (g.Open ? "▾  " : "▸  ") : "") + g.Text;
+                foreach (Control c in g.Body) c.Visible = g.Open;
+                g.Card.SetBounds(CardX, cur, CardWidth(p), g.Open ? CardHead + g.Height + 16 : CardHead + 2);
+                g.Card.Invalidate();
+                cur += g.Card.Height + CardGap;
             }
             p.AutoScrollMinSize = new Size(0, cur + 6);
         }
@@ -4890,7 +4976,7 @@ namespace PCMonitor
 
         // ── Inicio: o PC agora, perfil, atalhos, prova de ganho e checagens ──
         string[] navTitles = new string[0];
-        HomeTile[] tiles;
+        LiveStrip strip; int homeHz; Action homeLayout; List<DisplayIssue> homeIssues; List<Control> homeCheckCtl = new List<Control>();
 
         void Head(Panel p, string text, ref int y)
         {
@@ -4901,72 +4987,106 @@ namespace PCMonitor
 
         void BuildHome(Panel p)
         {
+            // Estilo Cockpit: faixa ao vivo no topo; a esquerda Prova de ganho e Conselho; a direita Perfil, Acoes rapidas e Checagens
             p.AutoScroll = true;
             p.MouseEnter += delegate { p.Focus(); };
-            int y = 6;
-            Head(p, Lang.T("Agora"), ref y);
-            string[] caps = { "CPU", "GPU", Lang.T("Memória"), "FPS" };
-            tiles = new HomeTile[4];
-            for (int i = 0; i < 4; i++) { HomeTile t = new HomeTile(); t.Caption = caps[i]; t.SetBounds(8 + i * 132, y, 124, 84); if (i == 3) t.Max = 0; p.Controls.Add(t); tiles[i] = t; }
-            y += 100;
+            homeHz = 0; try { homeHz = GfxTuner.ScreenHz(); } catch { }
+            strip = new LiveStrip(); p.Controls.Add(strip);
             System.Windows.Forms.Timer tm = new System.Windows.Forms.Timer(); tm.Interval = 1000;
             tm.Tick += delegate { if (p.Visible) TickHome(); };
             tm.Start(); Disposed += delegate { tm.Stop(); tm.Dispose(); };
             TickHome();
 
-            Head(p, Lang.T("Perfil"), ref y);
+            // coluna da esquerda: Prova de ganho + Conselho de upgrade no mesmo cartao
+            CockpitCard lc = new CockpitCard(); lc.Title = Lang.T("Prova de ganho"); lc.Meta = Lang.T("FPS médio, antes e depois de otimizar"); p.Controls.Add(lc);
+            Label gsub = Lbl(lc, Lang.T("Medido nas suas partidas, não em teste sintético"), 16, 36, 300, 18); gsub.ForeColor = Theme.Dim; gsub.Font = Fonts.Sans(8.5f);
+            List<GainResult> gr = new List<GainResult>(); try { gr = Gains.All(); } catch { }
+            int rows = Math.Min(5, gr.Count);
+            GainBars bars = null; Label gempty = null;
+            if (rows > 0) { bars = new GainBars(); bars.Items = gr.GetRange(0, rows); lc.Controls.Add(bars); }
+            else { gempty = Lbl(lc, Lang.T("Depois de otimizar, jogue algumas partidas: aqui aparece quanto o FPS mudou em cada jogo."), 16, 64, 300, 36); gempty.ForeColor = Theme.Dim; }
+            Button gb = new GamerButton(); gb.Text = Lang.T("Antes e depois..."); gb.Click += delegate { new GainsForm().Show(); }; lc.Controls.Add(gb);
+            Label div = new Label(); div.BackColor = Theme.Line; lc.Controls.Add(div);
+            Label uh = Lbl(lc, Lang.T("Conselho de upgrade"), 16, 0, 300, 22); uh.Font = Fonts.SansSemi(10f); uh.ForeColor = Theme.Text;
+            string adv = null; int ng = 0; try { adv = UpgradeAdvisor.Advise(SessionStore.Load(), out ng); } catch { }
+            string at = adv ?? Lang.T("Depois de 3 partidas gravadas, aqui aparece o que mais limitou o desempenho e qual peça vale trocar primeiro.");
+            Label al = Lbl(lc, at, 16, 0, 300, 20); al.ForeColor = adv == null ? Theme.Dim : Theme.Text;
+            Button upb = new GamerButton(); upb.Text = Lang.T("Qual peça comprar? Ver ganho e preço..."); upb.Click += delegate { UpgradeConsultant.Open(this); }; lc.Controls.Add(upb);
+
+            // coluna da direita: Perfil
+            CockpitCard pc = new CockpitCard(); pc.Title = Lang.T("Perfil"); p.Controls.Add(pc);
+            Label psub = Lbl(pc, Lang.T("Vale para o PC inteiro, até você trocar"), 16, 36, 200, 18); psub.ForeColor = Theme.Dim; psub.Font = Fonts.Sans(8.5f); psub.AutoEllipsis = true;
             Segmented sg = new Segmented(); sg.Items = new string[] { Lang.T("Economia"), Lang.T("Equilibrado"), Lang.T("Máximo") };
             int cur; if (!int.TryParse(Prefs.Get("perfil", "1"), out cur) || cur < 0 || cur > 2) cur = 1;
-            sg.Selected = cur; sg.SetBounds(8, y, 330, 32); p.Controls.Add(sg);
-            Label pm = Lbl(p, Lang.T("Máximo liga o Modo Foco, o plano de alto desempenho e a internet no máximo. Os outros voltam tudo ao normal."), 8, y + 38, 520, 36); pm.ForeColor = Theme.Dim;
+            sg.Selected = cur; pc.Controls.Add(sg);
+            ToolTip tip = new ToolTip(); tip.SetToolTip(sg, Lang.T("Máximo liga o Modo Foco, o plano de alto desempenho e a internet no máximo. Os outros voltam tudo ao normal."));
             sg.Picked += delegate(int i)
             {
                 Cursor = Cursors.WaitCursor; string msg;
                 try { msg = Boost.SetProfile(i, hud.Mon); } catch (Exception ex) { msg = ex.Message; }
-                Cursor = Cursors.Default; pm.Text = msg;
+                Cursor = Cursors.Default; psub.Text = msg; tip.SetToolTip(psub, msg);
             };
-            y += 84;
 
-            Head(p, Lang.T("Ações rápidas"), ref y);
-            string[] an = { Lang.T("Modo Foco..."), Lang.T("Limpar memória"), Lang.T("Wi-Fi e internet..."), Lang.T("Checagem de saúde...") };
-            Action[] aa = { delegate { new FocusForm(hud.Mon).Show(); }, delegate { hud.CleanRamToast(); }, delegate { new WifiForm().Show(); }, delegate { hud.OpenHealth(); } };
-            for (int i = 0; i < 4; i++)
+            // Acoes rapidas: com o atalho de teclado em uma tecla desenhada
+            CockpitCard ac = new CockpitCard(); ac.Title = Lang.T("Ações rápidas"); p.Controls.Add(ac);
+            string[] an = { Lang.T("Ligar o Modo Gamer"), Lang.T("Limpar memória"), Lang.T("Mostrar ou esconder o HUD"), Lang.T("Modo Foco...") };
+            int[] ak = { 0, 1, 2, -1 };
+            Action[] aa = { delegate { hud.ToggleGame(); }, delegate { hud.CleanRamToast(); }, delegate { hud.ToggleVisible(); }, delegate { new FocusForm(hud.Mon).Show(); } };
+            List<ActionRow> arows = new List<ActionRow>();
+            for (int i = 0; i < an.Length; i++)
             {
                 Action a = aa[i];
-                Button b = new GamerButton(); b.Text = an[i]; b.SetBounds(8 + (i % 2) * 264, y + (i / 2) * 38, 256, 32);
-                b.Click += delegate { try { a(); } catch (Exception ex) { Log.Write("Inicio: " + ex.Message); } };
-                p.Controls.Add(b);
+                ActionRow r = new ActionRow(); r.Text = an[i]; r.TopLine = i > 0;
+                if (ak[i] >= 0 && AppSettings.HkKeys[ak[i]] != 0) r.Key = HotkeyUtil.Describe(AppSettings.HkMods[ak[i]], AppSettings.HkKeys[ak[i]]).Replace("+", " ");
+                r.Click += delegate { try { a(); } catch (Exception ex) { Log.Write("Inicio: " + ex.Message); } };
+                ac.Controls.Add(r); arows.Add(r);
             }
-            y += 86;
 
-            Head(p, Lang.T("Prova de ganho"), ref y);
-            Label gl = Lbl(p, "", 8, y, 520, 40); gl.ForeColor = Theme.Dim;
-            List<GainResult> gr = new List<GainResult>(); try { gr = Gains.All(); } catch { }
-            if (gr.Count > 0) { gl.Text = Gains.Line(gr[0]); gl.ForeColor = Theme.Text; }
-            else gl.Text = Lang.T("Depois de otimizar, jogue algumas partidas: aqui aparece quanto o FPS mudou em cada jogo.");
-            Button gb = new GamerButton(); gb.Text = Lang.T("Antes e depois..."); gb.SetBounds(8, y + 44, 180, 30);
-            gb.Click += delegate { new GainsForm().Show(); }; p.Controls.Add(gb);
-            y += 88;
+            // Checagens: preenchidas quando a verificacao em segundo plano termina
+            CockpitCard cc = new CockpitCard(); cc.Title = Lang.T("Checagens"); p.Controls.Add(cc);
+            Label wait = Lbl(cc, Lang.T("Verificando a tela e a memória..."), 16, 44, 200, 22); wait.ForeColor = Theme.Dim;
 
-            Head(p, Lang.T("Conselho de upgrade"), ref y);
-            string adv = null; int ng = 0; try { adv = UpgradeAdvisor.Advise(SessionStore.Load(), out ng); } catch { }
-            Label al = Lbl(p, adv ?? Lang.T("Depois de 3 partidas gravadas, aqui aparece o que mais limitou o desempenho e qual peça vale trocar primeiro."), 8, y, 520, 56); al.ForeColor = adv == null ? Theme.Dim : Theme.Text;
-            y += 60;
-            Button upb = new GamerButton(); upb.Text = Lang.T("Qual peça comprar? Ver ganho e preço..."); upb.SetBounds(8, y, 290, 30);
-            upb.Click += delegate { UpgradeConsultant.Open(this); }; p.Controls.Add(upb);
-            y += 42;
+            homeLayout = delegate
+            {
+                int off = p.AutoScrollPosition.Y;
+                int X = 20, W = Math.Max(640, p.Width - 2 * X - SystemInformation.VerticalScrollBarWidth);
+                strip.SetBounds(X, 20 + off, W, 84);
+                int top = 20 + 84 + 16, rw = 300, lw = W - rw - 16, xr = X + lw + 16, ry = top;
 
-            Head(p, Lang.T("Checagens"), ref y);
-            Label wait = Lbl(p, Lang.T("Verificando a tela e a memória..."), 8, y, 520, 24); wait.ForeColor = Theme.Dim;
-            int y0 = y;
-            p.AutoScrollMinSize = new Size(0, y + 40);
+                pc.SetBounds(xr, ry + off, rw, 116); psub.SetBounds(16, 36, rw - 32, 18); sg.SetBounds(16, 64, rw - 32, 34);
+                ry += 116 + 16;
+                for (int i = 0; i < arows.Count; i++) arows[i].SetBounds(8, 40 + i * 36, rw - 16, 36);
+                int ah2 = 40 + arows.Count * 36 + 10;
+                ac.SetBounds(xr, ry + off, rw, ah2); ry += ah2 + 16;
+                int chh = LayoutChecks(cc, rw, wait);
+                cc.SetBounds(xr, ry + off, rw, chh); cc.Invalidate(); ry += chh;
+
+                int iw = lw - 32, y = 64;
+                gsub.Width = iw;
+                if (bars != null) { bars.SetBounds(16, y, iw, bars.Need); bars.Invalidate(); y += bars.Need; gb.SetBounds(lw - 16 - 150, y - GainBars.LegendH, 150, 28); }
+                else
+                {
+                    int eh = TextRenderer.MeasureText(gempty.Text, gempty.Font, new Size(iw, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 4;
+                    gempty.SetBounds(16, y, iw, eh); y += eh + 8; gb.SetBounds(16, y, 150, 28); y += 28;
+                }
+                y += 20; div.SetBounds(16, y, iw, 1); y += 18;
+                uh.SetBounds(16, y, iw, 22); y += 28;
+                int th = TextRenderer.MeasureText(at, al.Font, new Size(iw, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 4;
+                al.SetBounds(16, y, iw, th); y += th + 12;
+                upb.SetBounds(16, y, Math.Min(iw, 290), 30); y += 30 + 20;
+                int lh = Math.Max(y, ry - top);
+                lc.SetBounds(X, top + off, lw, lh); lc.Invalidate();
+                p.AutoScrollMinSize = new Size(0, top + Math.Max(lh, ry - top) + 20);
+            };
+            p.Resize += delegate { if (homeLayout != null) homeLayout(); };
+            homeLayout();
             Shown += delegate
             {
                 ThreadPool.QueueUserWorkItem(delegate
                 {
                     List<DisplayIssue> hz = new List<DisplayIssue>();
                     try { hz = DisplayCheck.Find(); RamCheck.Read(); } catch { }
-                    try { BeginInvoke(new MethodInvoker(delegate { if (IsDisposed) return; p.Controls.Remove(wait); wait.Dispose(); HomeChecks(p, y0, hz); })); } catch { }
+                    try { BeginInvoke(new MethodInvoker(delegate { if (IsDisposed) return; homeIssues = hz; homeLayout(); })); } catch { }
                 });
             };
         }
@@ -4974,55 +5094,58 @@ namespace PCMonitor
         void TickHome()
         {
             Sampler m = hud == null ? null : hud.Mon;
-            if (m == null || tiles == null) return;
-            try
-            {
-                float cpu = (float)m.CpuTotal;
-                tiles[0].Push(cpu, cpu.ToString("0") + "%" + (m.CpuTemp > 0 ? "  " + m.CpuTemp + "°" : ""));
-                tiles[1].Push(m.GpuUsage, m.GpuUsage < 0 ? "--" : m.GpuUsage + "%" + (m.GpuTemp > 0 ? "  " + m.GpuTemp + "°" : ""));
-                tiles[2].Push((float)m.RamPercent, m.RamPercent.ToString("0") + "%");
-                tiles[3].Push(m.Fps, m.Fps < 0 ? "--" : m.Fps.ToString());
-            }
-            catch { }
+            if (m == null || strip == null) return;
+            try { strip.Push(m, homeHz); } catch { }
         }
 
-        void HomeChecks(Panel p, int y, List<DisplayIssue> hz)
+        // monta as linhas do cartao Checagens (refeitas quando a janela muda de tamanho); devolve a altura do cartao
+        int LayoutChecks(CockpitCard cc, int rw, Label wait)
         {
-            int off = p.AutoScrollPosition.Y, n = 0;
-            foreach (DisplayIssue d in hz)
+            foreach (Control c in homeCheckCtl) { cc.Controls.Remove(c); c.Dispose(); }
+            homeCheckCtl.Clear();
+            if (homeIssues == null) { wait.SetBounds(16, 44, rw - 32, 22); return 80; }
+            wait.Visible = false;
+            int y = 40, ok = 0, warn = 0, iw = rw - 32;
+            foreach (DisplayIssue d in homeIssues)
             {
                 DisplayIssue cur = d; Button b = null;
-                b = HomeCheck(p, ref y, off, Theme.Warn, string.Format(Lang.T("{0} abaixo da taxa máxima"), cur.Label), DisplayCheck.Describe(cur), string.Format(Lang.T("Usar {0} Hz"), cur.MaxHz),
+                b = CheckRow(cc, ref y, iw, Theme.Warn, string.Format(Lang.T("{0} abaixo da taxa máxima"), cur.Label), DisplayCheck.Describe(cur), string.Format(Lang.T("Usar {0} Hz"), cur.MaxHz),
                     delegate
                     {
                         string e = DisplayCheck.Fix(cur);
                         if (e != null) { MessageBox.Show(this, e, Lang.T("Taxa de atualização"), MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
                         b.Enabled = false; b.Text = Lang.T("Feito");
                     });
-                n++;
+                warn++;
             }
-            if (RamCheck.Slow) { HomeCheck(p, ref y, off, Theme.Warn, Lang.T("Memória abaixo da velocidade de fábrica"), RamCheck.Describe(), null, null); n++; }
-            if (n == 0) HomeCheck(p, ref y, off, Theme.Good, Lang.T("Tudo certo"), Lang.T("Telas na taxa máxima e memória na velocidade de fábrica."), null, null);
-            Button more = new GamerButton(); more.Text = Lang.T("Checagem de saúde completa..."); more.SetBounds(8, y + off + 4, 240, 30);
-            more.Click += delegate { hud.OpenHealth(); }; p.Controls.Add(more);
-            p.AutoScrollMinSize = new Size(0, y + 48);
+            if (homeIssues.Count == 0) { CheckRow(cc, ref y, iw, Theme.Good, Lang.T("Telas na taxa máxima"), null, null, null); ok++; }
+            if (RamCheck.Slow) { CheckRow(cc, ref y, iw, Theme.Warn, Lang.T("Memória abaixo da velocidade de fábrica"), RamCheck.Describe(), null, null); warn++; }
+            else { CheckRow(cc, ref y, iw, Theme.Good, Lang.T("Memória na velocidade de fábrica"), null, null, null); ok++; }
+            cc.Meta = warn > 0 ? string.Format(Lang.T("{0} ok · {1} atenção"), ok, warn) : string.Format(Lang.T("{0} ok"), ok);
+            Button more = new GamerButton(); more.Text = Lang.T("Checagem de saúde completa..."); more.SetBounds(16, y + 8, iw, 30);
+            more.Click += delegate { hud.OpenHealth(); }; cc.Controls.Add(more); homeCheckCtl.Add(more);
+            return y + 8 + 30 + 16;
         }
 
-        Button HomeCheck(Panel p, ref int y, int off, Color c, string title, string detail, string btn, Action act)
+        Button CheckRow(Control p, ref int y, int iw, Color c, string title, string detail, string btn, Action act)
         {
-            Dot d = new Dot(); d.Fill = c; d.SetBounds(8, y + off + 3, 14, 14); p.Controls.Add(d);
-            int tw = act != null ? 360 : 500;
-            Label t = Lbl(p, title, 28, y + off, tw, 20); t.Font = Fonts.SansSemi(9.5f); t.ForeColor = Theme.Text;
-            Label dl = Lbl(p, detail, 28, y + off + 20, tw, 20); dl.ForeColor = Theme.Dim;
-            int dh = TextRenderer.MeasureText(detail ?? "", dl.Font, new Size(tw, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 4;
-            dl.Height = dh;
+            if (y > 40) { Label ln = new Label(); ln.BackColor = Theme.Line; ln.SetBounds(16, y, iw, 1); p.Controls.Add(ln); homeCheckCtl.Add(ln); }
+            Dot d = new Dot(); d.Fill = c; d.SetBounds(14, y + 11, 14, 14); p.Controls.Add(d); homeCheckCtl.Add(d);
+            Label t = Lbl(p, title, 34, y + 8, iw - 18, 20); t.ForeColor = Theme.Text; t.AutoEllipsis = true; homeCheckCtl.Add(t);
+            y += 34;
+            if (!string.IsNullOrEmpty(detail))
+            {
+                Label dl = Lbl(p, detail, 34, y - 4, iw - 18, 20); dl.ForeColor = Theme.Dim; dl.Font = Fonts.Sans(8.5f); homeCheckCtl.Add(dl);
+                int dh = TextRenderer.MeasureText(detail, dl.Font, new Size(iw - 18, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + 4;
+                dl.Height = dh; y += dh;
+            }
             Button b = null;
             if (act != null)
             {
-                b = new GamerButton(); b.Text = btn; b.SetBounds(400, y + off + 4, 128, 30);
-                b.Click += delegate { act(); }; p.Controls.Add(b);
+                b = new GamerButton(); b.Text = btn; b.SetBounds(34, y + 2, Math.Min(iw - 18, 160), 28);
+                b.Click += delegate { act(); }; p.Controls.Add(b); homeCheckCtl.Add(b); y += 36;
             }
-            y += Math.Max(40, 20 + dh) + 14;
+            y += 4;
             return b;
         }
 

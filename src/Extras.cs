@@ -67,43 +67,82 @@ namespace PCMonitor
         public List<string> Items = new List<string>();
         public List<string> Icons = new List<string>();   // nome do icone vetorial de cada item (Glyph.Draw)
         public int[] Hits = new int[0];          // resultados da busca por categoria (-1 = sem busca ativa)
-        int sel = 0, hover = -1; const int RowH = 36, Pad = 4;
+        public string Footer = "";               // texto discreto no rodape (versao do app)
+        public int[] Order;                      // ordem de exibicao: indice do item, ou -1 para um divisor (null = ordem natural)
+        int sel = 0, hover = -1; const int RowH = 34, Gap = 2, SepH = 21, Pad = 4;
         public event EventHandler SelectedChanged;
         public int Selected { get { return sel; } set { if (value != sel && value >= 0 && value < Items.Count) { sel = value; Invalidate(); EventHandler h = SelectedChanged; if (h != null) h(this, EventArgs.Empty); } } }
+        protected override void WndProc(ref Message m) { if (EdgeHit.Pass(this, ref m)) return; base.WndProc(ref m); }
         public NavList() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true); TabStop = true; }
 
-        protected override void OnMouseMove(MouseEventArgs e) { int h = e.Y < Pad ? -1 : (e.Y - Pad) / RowH; if (h >= Items.Count) h = -1; if (h != hover) { hover = h; Invalidate(); } base.OnMouseMove(e); }
+        int[] Seq() { if (Order != null) return Order; int[] o = new int[Items.Count]; for (int i = 0; i < o.Length; i++) o[i] = i; return o; }
+        // retangulo de cada item na ordem de exibicao (divisores ocupam um espaco menor)
+        Dictionary<int, Rectangle> RowRects()
+        {
+            Dictionary<int, Rectangle> d = new Dictionary<int, Rectangle>(); int y = Pad;
+            foreach (int i in Seq())
+            {
+                if (i < 0) { y += SepH; continue; }
+                if (i < Items.Count) d[i] = new Rectangle(8, y, Width - 17, RowH);
+                y += RowH + Gap;
+            }
+            return d;
+        }
+        int HitAt(Point p) { foreach (KeyValuePair<int, Rectangle> kv in RowRects()) if (kv.Value.Contains(p)) return kv.Key; return -1; }
+
+        protected override void OnMouseMove(MouseEventArgs e) { int h = HitAt(e.Location); if (h != hover) { hover = h; Invalidate(); } base.OnMouseMove(e); }
         protected override void OnMouseLeave(EventArgs e) { hover = -1; Invalidate(); base.OnMouseLeave(e); }
-        protected override void OnMouseDown(MouseEventArgs e) { int i = e.Y < Pad ? -1 : (e.Y - Pad) / RowH; if (i >= 0 && i < Items.Count) { Focus(); Selected = i; } base.OnMouseDown(e); }
+        protected override void OnMouseDown(MouseEventArgs e) { int i = HitAt(e.Location); if (i >= 0) { Focus(); Selected = i; } base.OnMouseDown(e); }
         protected override bool IsInputKey(Keys k) { return k == Keys.Up || k == Keys.Down || base.IsInputKey(k); }
         protected override void OnKeyDown(KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Down) Selected = Math.Min(Items.Count - 1, sel + 1); else if (e.KeyCode == Keys.Up) Selected = Math.Max(0, sel - 1);
+            List<int> vis = new List<int>(); foreach (int i in Seq()) if (i >= 0 && i < Items.Count) vis.Add(i);
+            int p = vis.IndexOf(sel);
+            if (e.KeyCode == Keys.Down && p >= 0 && p < vis.Count - 1) Selected = vis[p + 1];
+            else if (e.KeyCode == Keys.Up && p > 0) Selected = vis[p - 1];
             base.OnKeyDown(e);
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            // item selecionado: superficie um tom acima, com um traco curto da cor de destaque; contagem da busca em texto discreto
-            Graphics g = e.Graphics; g.Clear(Theme.Header);
+            // estilo Cockpit: item selecionado numa superficie um tom acima com borda fina; divisor entre os grupos
+            Graphics g = e.Graphics; g.Clear(Theme.Bg);
             Font f = Fonts.Sans(9.5f), fs = Fonts.Mono(8.5f);
-            for (int i = 0; i < Items.Count; i++)
-            {
-                Rectangle r = new Rectangle(8, Pad + i * RowH + 2, Width - 17, RowH - 4);
-                bool isSel = i == sel, none = Hits.Length > i && Hits[i] == 0;
-                if (isSel)
+            int y = Pad;
+            using (Pen ln = new Pen(Theme.Line))
+                foreach (int i in Seq())
                 {
-                    Theme.RoundBox(g, r, 6, Theme.Panel2, Color.Empty);
-                    using (SolidBrush a = new SolidBrush(Theme.Accent)) g.FillRectangle(a, r.X, r.Y + 9, 2, r.Height - 18);
+                    if (i < 0) { g.DrawLine(ln, 18, y + SepH / 2 - 1, Width - 19, y + SepH / 2 - 1); y += SepH; continue; }
+                    if (i >= Items.Count) continue;
+                    Rectangle r = new Rectangle(8, y, Width - 17, RowH); y += RowH + Gap;
+                    bool isSel = i == sel, none = Hits.Length > i && Hits[i] == 0;
+                    g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                    if (isSel) Theme.RoundBox(g, r, 8, Theme.Panel2, Theme.Line2);
+                    else if (i == hover) Theme.RoundBox(g, r, 8, Theme.Panel, Color.Empty);
+                    Color c = isSel ? Theme.Text : (none ? Theme.Muted : Theme.Dim);
+                    int tx = r.X + 12;
+                    if (i < Icons.Count && Icons[i] != null) { Glyph.Draw(g, Icons[i], r.X + 10, r.Y + (r.Height - 16) / 2f, 16, isSel ? Theme.Accent : c); tx = r.X + 36; }
+                    g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None;
+                    TextRenderer.DrawText(g, Items[i], f, new Rectangle(tx, r.Y, r.Width - (tx - r.X) - 34, r.Height), c, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                    if (Hits.Length > i && Hits[i] > 0)
+                        TextRenderer.DrawText(g, Hits[i].ToString(), fs, new Rectangle(r.X, r.Y, r.Width - 10, r.Height), isSel ? Theme.Text : Theme.Dim, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 }
-                else if (i == hover) Theme.RoundBox(g, r, 6, Theme.Panel, Color.Empty);
-                Color c = isSel ? Theme.Text : (none ? Theme.Muted : Theme.Dim);
-                int tx = r.X + 14;
-                if (i < Icons.Count && Icons[i] != null) { Glyph.Draw(g, Icons[i], r.X + 12, r.Y + (r.Height - 16) / 2f, 16, isSel ? Theme.Accent : c); tx = r.X + 38; }
-                TextRenderer.DrawText(g, Items[i], f, new Rectangle(tx, r.Y, r.Width - (tx - r.X) - 34, r.Height), c, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
-                if (Hits.Length > i && Hits[i] > 0)
-                    TextRenderer.DrawText(g, Hits[i].ToString(), fs, new Rectangle(r.X, r.Y, r.Width - 10, r.Height), isSel ? Theme.Text : Theme.Dim, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-            }            using (Pen p = new Pen(Theme.Line)) g.DrawLine(p, Width - 1, 0, Width - 1, Height);
+            if (Footer.Length > 0) TextRenderer.DrawText(g, Footer, Fonts.Mono(8f), new Point(24, Height - 30), Theme.Muted, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            using (Pen p = new Pen(Theme.Line)) g.DrawLine(p, Width - 1, 0, Width - 1, Height);
+        }
+    }
+
+    // Moldura da busca do menu lateral: caixa arredondada com o icone de lupa; o TextBox sem borda fica dentro
+    public class SearchFrame : Panel
+    {
+        public SearchFrame() { SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true); BackColor = Theme.Input; }
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics; g.Clear(Theme.Bg);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            bool f = false; foreach (Control c in Controls) if (c.Focused) f = true;
+            Theme.RoundBox(g, new Rectangle(0, 0, Width - 1, Height - 1), 8, Theme.Input, f ? Theme.Dim : Theme.Line2);
+            Glyph.Draw(g, "search", 10, (Height - 14) / 2f, 14, Theme.Muted);
         }
     }
 
