@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.13.8.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.13.8.0")]
+[assembly: System.Reflection.AssemblyVersion("2.13.9.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.13.9.0")]
 
 namespace PCMonitor
 {
@@ -1595,6 +1595,29 @@ namespace PCMonitor
                 return true;
             }
         }
+        // Media e 1% low entre dois instantes (Stopwatch) dentro da janela de 5 min; null se houver poucos quadros
+        public int[] GetRange(int pid, long from, long to)
+        {
+            lock (lk)
+            {
+                Queue<long> q;
+                if (!frames.TryGetValue(pid, out q) || q.Count < 60) return null;
+                long[] arr = q.ToArray();
+                int s = 0; while (s < arr.Length && arr[s] < from) s++;
+                int e = arr.Length - 1; while (e > s && arr[e] > to) e--;
+                int m = e - s + 1;
+                if (m < 60) return null;
+                double span = (arr[e] - arr[s]) / (double)freq;
+                if (span < 10) return null;
+                double[] dt = new double[m - 1];
+                for (int i = s + 1; i <= e; i++) dt[i - s - 1] = (arr[i] - arr[i - 1]) * 1000.0 / freq;
+                Array.Sort(dt);
+                int k = Math.Max(1, (int)Math.Ceiling(dt.Length * 0.01));
+                double sum = 0; for (int j = 0; j < k; j++) sum += dt[dt.Length - 1 - j];
+                return new int[] { (int)Math.Round((m - 1) / span), sum > 0 ? (int)Math.Round(1000.0 / (sum / k)) : 0 };
+            }
+        }
+
         public void Prune()
         {
             lock (lk)
@@ -1659,6 +1682,7 @@ namespace PCMonitor
         Thread thread;
         Process nv;
         EtwFps etw = new EtwFps();
+        public int[] FrameRange(int pid, long from, long to) { return etw.GetRange(pid, from, to); }   // piloto automatico
         Nvml nvml = new Nvml();
         HwMon hw = new HwMon();
         GpuEngineUsage gpuEng = new GpuEngineUsage();
@@ -2673,7 +2697,7 @@ namespace PCMonitor
         {
             balloonKind = "report";
             string lim = s.Main == Limit.None ? "equilibrado" : Lang.T("limitou: ") + LimitText.Short(s.Main) + " (" + (int)s.Pct[(int)s.Main] + Lang.T("% do tempo)");
-            try { tray.ShowBalloonTip(15000, Lang.T("Partida registrada: ") + s.Name, (s.Seconds / 60) + " min \u00B7 FPS m\u00E9dio " + s.AvgFps + " \u00B7 " + lim + (Detective.LastSummary.Length > 0 ? " \u00B7 " + Detective.LastSummary : "") + Lang.T(". Clique para ver o relat\u00F3rio."), ToolTipIcon.Info); } catch { }
+            try { tray.ShowBalloonTip(15000, Lang.T("Partida registrada: ") + s.Name, (s.Seconds / 60) + " min \u00B7 FPS m\u00E9dio " + s.AvgFps + " \u00B7 " + lim + (Detective.LastSummary.Length > 0 ? " \u00B7 " + Detective.LastSummary : "") + (AutoPilot.LastSummary.Length > 0 ? " \u00B7 " + AutoPilot.LastSummary : "") + Lang.T(". Clique para ver o relat\u00F3rio."), ToolTipIcon.Info); } catch { }
         }
 
         public void SetFpsStats(bool on)
@@ -4733,6 +4757,16 @@ namespace PCMonitor
             tg.Click += delegate { hud.ToggleGame(); };
             p.Controls.Add(tg);
             y += 42;
+
+            Section(p, Lang.T("Piloto automático de FPS"), ref y);
+            Chk(p, Lang.T("Testar sozinho o que melhora o FPS em cada jogo"), 20, y, 450, 24,
+                delegate { return AutoPilot.Enabled; }, delegate(bool v) { Prefs.Set("piloto", v); }, false);
+            HelpMark(p, 478, y + 2, Lang.T("Durante a partida, liga e desliga um ajuste a cada 90 segundos (prioridade do jogo, núcleos da CPU, plano de energia) e compara o FPS médio e o 1% low dos trechos. Só fica o que melhora de verdade. Jogos com anti-cheat rígido podem não deixar mudar a prioridade: nesses, o piloto pula o ajuste."));
+            y += 28;
+            Label pilotNote = Lbl(p, Lang.T("Cada ajuste leva uns 20 a 30 minutos de jogo, somando as partidas. A troca é instantânea e quase sempre imperceptível. O que funcionar passa a valer sozinho sempre que o jogo abrir."), 20, y, 450, 36); pilotNote.ForeColor = Theme.Dim; y += 40;
+            Button pilotSee = new GamerButton(); pilotSee.Text = Lang.T("Ver o que o piloto descobriu..."); pilotSee.SetBounds(20, y, 250, 28);
+            pilotSee.Click += delegate { AutoPilot.Open(this); };
+            p.Controls.Add(pilotSee); y += 42;
 
             // Liga sozinho quando um jogo da lista abre
             Section(p, Lang.T("Jogos"), ref y);

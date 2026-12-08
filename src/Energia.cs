@@ -64,6 +64,10 @@ namespace PCMonitor
             return s != null && Active() == s[1];
         }
 
+        // Piloto automatico: alterna entre o nosso plano (ja criado por TurnOn) e o anterior, sem recriar
+        public static bool UseOurs(bool ours) { string[] s = Saved(); if (s == null) return false; int rc; Run("/setactive " + (ours ? s[1] : s[0]), out rc); return rc == 0; }
+        public static bool ActiveIsHigh() { string a = Active(); return a == HighPerf || a == Ultimate; }
+
         public static bool SetSaver() { int rc; Run("/setactive a1841308-3541-4fab-bc81-f71556f20b4a", out rc); return rc == 0; }
         public static bool SetBalanced() { int rc; Run("/setactive " + Balanced, out rc); return rc == 0; }
 
