@@ -604,7 +604,7 @@ namespace PCMonitor
             if (pageSeq > 0) b.Append(",\"pg\":{\"t\":\"").Append(Esc(pageT)).Append("\",\"s\":").Append(pageSeq).Append("}");
             if (lv >= 1) b.Append(",\"ib\":").Append(Inbox.Json()).Append(",\"ha\":").Append(HomeAssist.Configured() ? 1 : 0);
             b.Append(",\"dk\":[");
-            DiskInfo[] dks = s.Disks; for (int di = 0; di < dks.Length && di < 6; di++) { if (di > 0) b.Append(','); b.Append("[\"").Append(Esc(dks[di].Letter ?? "")).Append("\",").Append((int)dks[di].Pct).Append(']'); }
+            DiskInfo[] dks = s.Disks; for (int di = 0; di < dks.Length && di < 6; di++) { if (di > 0) b.Append(','); b.Append("[\"").Append(Esc(dks[di].Letter ?? "")).Append("\",").Append((int)dks[di].Pct).Append(',').Append((int)Math.Max(0, dks[di].TotalGB - dks[di].UsedGB)).Append(']'); }
             b.Append(']');
             SessionInfo ls = lastSession;
             if (ls != null) b.Append(",\"ls\":{\"n\":\"").Append(Esc(ls.Name.Length > 24 ? ls.Name.Substring(0, 24) : ls.Name)).Append("\",\"avg\":").Append(ls.AvgFps).Append(",\"p1\":").Append(ls.P1Fps).Append(",\"st\":").Append(ls.Stutters)
@@ -986,7 +986,7 @@ namespace PCMonitor
                 new string[] { "clQ", Lang.T("Apagar {0} de arquivos? Não dá para desfazer.") }, new string[] { "clSel", Lang.T("Marcado: {0}") }, new string[] { "clNone", Lang.T("Marque pelo menos um item.") },
                 new string[] { "seek", Lang.T("Procurando o PC na rede...") }, new string[] { "fixH", Lang.T("Endereço fixo") },
                 new string[] { "fixT", Lang.T("Este PC também responde em {0}. Esse endereço não muda quando o IP do PC muda: abra por ele e adicione de novo à tela inicial.") },
-                new string[] { "fixGo", Lang.T("Abrir pelo endereço fixo") }, new string[] { "fixOn", Lang.T("Você já está usando o endereço fixo deste PC.") },
+                new string[] { "fixGo", Lang.T("Abrir pelo endereço fixo") }, new string[] { "fixOn", Lang.T("Você já está usando o endereço fixo deste PC.") }, new string[] { "pcsH", Lang.T("Seus PCs") }, new string[] { "pcsT", Lang.T("Para trocar de PC por aqui: no painel do outro PC, toque em Copiar link deste PC e cole aqui em Adicionar PC. Os PCs aparecem no topo do Painel.") }, new string[] { "pcsCopy", Lang.T("Copiar link deste PC") }, new string[] { "pcsCopied", Lang.T("Link copiado. Abra o painel do outro PC e toque em Adicionar PC.") }, new string[] { "pcsAdd", Lang.T("Adicionar PC") }, new string[] { "pcsAsk", Lang.T("Cole o link do painel do outro PC") }, new string[] { "pcsBad", Lang.T("Esse link não é de um painel do BMonitor.") }, new string[] { "pcsSame", Lang.T("Esse link é deste mesmo PC.") }, new string[] { "pcsDone", Lang.T("PC adicionado. Ele aparece no topo do Painel.") }, new string[] { "pcsDel", Lang.T("Remover") }, new string[] { "npNow", Lang.T("Tocando agora") }, new string[] { "kaDisk", Lang.T("Disco {0}") }, new string[] { "kaFree", Lang.T("{0} GB livres") }, new string[] { "kaVol", Lang.T("Volume") }, new string[] { "kaDrag", Lang.T("arraste") }, new string[] { "kaHum", Lang.T("umidade") }, new string[] { "wxD", Lang.T("Céu limpo|Parcialmente nublado|Nublado|Neblina|Garoa|Chuva|Neve|Pancadas de chuva|Tempestade") },
                 new string[] { "wStart", Lang.T("Iniciar") },
                 new string[] { "wRun", Lang.T("Contando") },
                 new string[] { "wPaused", Lang.T("Pausado") },

@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.14.3.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.14.3.0")]
+[assembly: System.Reflection.AssemblyVersion("2.14.4.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.14.4.0")]
 
 namespace PCMonitor
 {
@@ -68,6 +68,7 @@ namespace PCMonitor
         public static string HudTitle = "BMONITOR";
         public static string SecretTheme = "";     // tema secreto ativo ("" = nenhum)
         public static int Zoom = 100;             // tamanho do HUD completo (80 a 150 %)
+        public static int BarZoom = 100;          // tamanho da barra compacta (80 a 180 %)
         // Barra compacta: bits 1 FPS, 2 GPU uso, 4 GPU temp, 8 GPU W, 16 CPU uso, 32 CPU temp, 64 RAM, 128 Rede
         public static int BarMask = 2047;
         public static string PingHost = "1.1.1.1";   // servidor do ping geral (usado quando nao ha jogo)
@@ -150,7 +151,7 @@ namespace PCMonitor
             Colors[4] = Color.FromArgb(180, 140, 155, 175);
             Colors[5] = Color.FromArgb(255, 255, 255, 255);
             Colors[6] = Color.FromArgb(235, 16, 20, 28);
-            HideMask = 0; ShowClock = true; Fahrenheit = false; HudTitle = "BMONITOR"; Zoom = 100; ShowTaskbar = false; ShowFpsStats = false;
+            HideMask = 0; ShowClock = true; Fahrenheit = false; HudTitle = "BMONITOR"; Zoom = 100; BarZoom = 100; ShowTaskbar = false; ShowFpsStats = false;
             BarMask = 2047; GpuOrder = "UTW"; CpuOrder = "UWT"; PingHost = "1.1.1.1"; PingGame = true;
             GmPowerPlan = true; GmGpuFans = true; GmCleanRam = false; GmClosePrograms = false;
             AutoRam = false; AutoRamLimit = 85; AutoRamCooldown = 3;
@@ -205,6 +206,7 @@ namespace PCMonitor
             sb.AppendLine("HudTitle=" + HudTitle);
             sb.AppendLine("SecretTheme=" + SecretTheme);
             sb.AppendLine("Zoom=" + Zoom);
+            sb.AppendLine("BarZoom=" + BarZoom);
             sb.AppendLine("LastSeen=" + LastSeenVersion);
             sb.AppendLine("LastCompact=" + (LastCompact ? 1 : 0));
             sb.AppendLine("FullPos=" + FullX + "," + FullY + "," + FullW);
@@ -275,6 +277,7 @@ namespace PCMonitor
                                         else if (k == "HudTitle") HudTitle = (v.Trim().Length == 0 || v.Trim() == "PC MONITOR") ? "BMONITOR" : (v.Trim().Length > 18 ? v.Trim().Substring(0, 18) : v.Trim());   // "PC MONITOR" era o padrao antigo
                     else if (k == "SecretTheme") SecretTheme = (v == "proprayer" || v == "fatality") ? v : "";
                     else if (k == "Zoom") Zoom = Math.Max(80, Math.Min(150, int.Parse(v)));
+                    else if (k == "BarZoom") BarZoom = Math.Max(80, Math.Min(180, int.Parse(v)));
                     else if (k == "LastSeen") LastSeenVersion = v.Trim();
                     else if (k == "LastCompact") LastCompact = v == "1";
                     else if (k == "FullPos") { string[] q = v.Split(','); if (q.Length == 3) { FullX = int.Parse(q[0]); FullY = int.Parse(q[1]); FullW = Math.Max(260, Math.Min(2000, int.Parse(q[2]))); } }
@@ -2334,18 +2337,18 @@ namespace PCMonitor
     public class HudForm : Form
     {
         // ── Tema (edite as cores aqui: FromArgb(opacidade, R, G, B)) ──
-        static Color BgDark { get { return AppSettings.Colors[6]; } }
+        static Color BgDark { get { Color c = AppSettings.Colors[6]; return (c.R == 16 && c.G == 20 && c.B == 28) ? Color.FromArgb(c.A, 11, 13, 15) : c; } }   // o azulado antigo vira o grafite do estilo Cockpit
         static readonly Color Border = Color.FromArgb(150, 62, 68, 74);   // hairline neutra
         static readonly Color GameRed = Color.FromArgb(255, 163, 230, 53);      // Modo Gamer ligado: contorno no acento (lima)
         static readonly Color GameRedFill = Color.FromArgb(235, 30, 40, 16);
         static readonly Color TextC = Color.FromArgb(255, 225, 230, 240);
         static Color Pick(int i) { return AppSettings.SingleColor ? AppSettings.Colors[5] : AppSettings.Colors[i]; }
-        static Color TextDim { get { return AppSettings.Colors[4]; } }
+        static Color TextDim { get { Color c = AppSettings.Colors[4]; return (c.R == 140 && c.G == 155 && c.B == 175) ? Color.FromArgb(255, 139, 146, 153) : c; } }   // o cinza azulado antigo vira o cinza neutro do estilo Cockpit
         static Color Good { get { return Pick(0); } }
         static Color Accent { get { return Pick(1); } }
         static Color Warn { get { return Pick(2); } }
         static Color Crit { get { return Pick(3); } }
-        static readonly Color BarBg = Color.FromArgb(130, 40, 44, 48);
+        static readonly Color BarBg = Color.FromArgb(200, 35, 40, 45);
         static readonly Color HeaderBg = Color.FromArgb(220, 22, 25, 29);
         static readonly Color CloseC = Color.FromArgb(255, 160, 167, 175);
         static readonly Color MinimizeC = Color.FromArgb(255, 160, 167, 175);
@@ -2353,7 +2356,9 @@ namespace PCMonitor
 
         // ── Barra compacta ──
         const int TopBarWidth = 740;
-        const int TopBarHeight = 18;
+        const int TopBarHeight = 34;   // estilo Cockpit: barra mais alta, com celulas (em 100%)
+        static float BZ { get { return AppSettings.BarZoom / 100f; } }          // tamanho da barra compacta escolhido nos Ajustes
+        static int BarH { get { return (int)Math.Round(TopBarHeight * BZ); } }
         const int TopBarY = 0;
         const bool MinimizeToTop = true;
 
@@ -2365,10 +2370,12 @@ namespace PCMonitor
         Font fIconSm = new Font(Lang.T("Segoe UI Symbol"), 8.5f);
         Font fNormal = Fonts.Sans(8.25f);
         Font fSmall = Fonts.Sans(7.25f);
-        Font fMono = Fonts.MonoSemi(8.5f);   // numeros principais: maiores e de largura fixa
+        Font fMono = Fonts.MonoSemi(8.5f);
+        Font fBig = Fonts.MonoSemi(22f);
+        Font fMid = Fonts.MonoSemi(13f);   // FPS em destaque no estilo Cockpit   // numeros principais: maiores e de largura fixa
         Font fMonoSm = Fonts.Mono(7.25f);
-        Font fCompact = Fonts.MonoSemi(8.5f);
-        Font fCompactLabel = Fonts.Mono(7.5f);
+        Font fCompact = Fonts.MonoSemi(11.5f);
+        Font fCompactLabel = Fonts.Mono(8.25f);
 
         StringFormat sfRight = new StringFormat();
         Dictionary<int, SolidBrush> brushes = new Dictionary<int, SolidBrush>();
@@ -3179,14 +3186,14 @@ namespace PCMonitor
             if (compact)
             {
                 fullLoc = Location; fullSize = Size; hasFull = true;
-                MinimumSize = new Size(200, TopBarHeight);
+                MinimumSize = new Size(200, BarH);
                 int bx = (screen.Width - TopBarWidth) / 2, by = TopBarY;
                 if (AppSettings.BarCX != AppSettings.NoPos && AppSettings.BarY != AppSettings.NoPos)
                 {
-                    Rectangle br = new Rectangle(AppSettings.BarCX - TopBarWidth / 2, AppSettings.BarY, TopBarWidth, TopBarHeight);
+                    Rectangle br = new Rectangle(AppSettings.BarCX - TopBarWidth / 2, AppSettings.BarY, TopBarWidth, BarH);
                     if (OnAnyScreen(br)) { bx = br.X; by = br.Y; }
                 }
-                SetBounds(bx, by, TopBarWidth, TopBarHeight);
+                SetBounds(bx, by, (int)(TopBarWidth * BZ), BarH);
                 trayGameMode.Text = Lang.T("Barra compacta \u2713");
             }
             else
@@ -3339,15 +3346,16 @@ namespace PCMonitor
             {
                 // largura estavel: so cresce (com folga), para os icones da direita nao ficarem se mexendo; encolhe so ao mudar configuracoes
                 // as larguras dos numeros sao reservadas (SegS), entao a barra quase nao muda; cresce na hora e so encolhe se sobrar espaco por alguns segundos
-                int need = (int)Math.Ceiling(compactNeed) + 4;
+                int need = (int)Math.Ceiling(compactNeed * BZ) + 4;
                 if (need >= 200)
                 {
                     bool grow = need > Width, shrink = Width - need > 14;
                     if (!shrink) shrinkSince = DateTime.MinValue;
                     else if (shrinkSince == DateTime.MinValue) shrinkSince = DateTime.Now;
+                    if (Height != BarH) { MinimumSize = new Size(200, BarH); grow = true; }   // mudou o tamanho da barra nos Ajustes
                     if (grow || compactReset && need != Width || shrink && (DateTime.Now - shrinkSince).TotalSeconds > 4)
                     {
-                        SetBounds(Left + (Width - need) / 2, Top, need, TopBarHeight);
+                        SetBounds(Left + (Width - need) / 2, Top, need, BarH);
                         shrinkSince = DateTime.MinValue;
                     }
                 }
@@ -3398,7 +3406,7 @@ namespace PCMonitor
             string hitKey = null;
             foreach (KeyValuePair<string, RectangleF> kv in hit)
             {
-                float zx = compact ? 1f : AppSettings.Zoom / 100f;
+                float zx = compact ? BZ : AppSettings.Zoom / 100f;
                 if (kv.Value.Contains(e.X / zx, e.Y / zx)) { hitKey = kv.Key; break; }
             }
             if (hitKey != null)
@@ -3460,28 +3468,37 @@ namespace PCMonitor
         static string Mmss(double sec) { int s = (int)sec; return (s / 60) + ":" + (s % 60).ToString("00"); }
 
         // 1% low: verde perto da media; amarelo/vermelho quando as quedas sao grandes (engasgos)
+        // Estilo Cockpit: numeros neutros; a cor so aparece quando algo passa do limite
         static Color LowColor(int avg, int low)
         {
             if (avg <= 0 || low <= 0) return TextDim;
             if (low < avg * 0.5) return Crit;
             if (low < avg * 0.75) return Warn;
-            return Good;
+            return TextC;
         }
 
         static Color BarColor(double pct)
         {
-            if (pct < 50) return Good;
-            if (pct < 75) return Accent;
-            if (pct < 90) return Warn;
+            if (pct < 85) return TextC;
+            if (pct < 95) return Warn;
             return Crit;
         }
+        static Color MeterColor(double pct) { return pct < 85 ? Color.FromArgb(255, 201, 205, 209) : BarColor(pct); }   // barra fina de uso
 
         static Color TempColor(double t)
         {
-            if (t < 65) return Good;
-            if (t < 80) return Warn;
+            if (t < 75) return TextC;
+            if (t < 85) return Warn;
             return Crit;
         }
+
+        // Cartoes do estilo Cockpit: cada secao fica num cartao. Como a altura so e conhecida depois de desenhar,
+        // o fundo usa as posicoes do quadro anterior (e redesenha na hora se mudaram, ao abrir ou fechar uma secao)
+        static readonly Color CardFill = Color.FromArgb(235, 18, 21, 24), CardLine = Color.FromArgb(160, 38, 43, 48);
+        List<RectangleF> cardsPrev = new List<RectangleF>(), cardsCur = new List<RectangleF>();
+        float cardStart = -1, cardW;
+        void CardEnd(float y) { if (cardStart >= 0) { cardsCur.Add(new RectangleF(6, cardStart, cardW - 12, Math.Max(24, y - cardStart))); cardStart = -1; } }
+        float CardBegin(float y) { CardEnd(y); y += cardsCur.Count > 0 ? 6 : 0; cardStart = y; return y; }
 
         void RoundRect(Graphics g, RectangleF r, int radius, Color fill, Color border, int bw)
         {
@@ -3507,6 +3524,7 @@ namespace PCMonitor
 
         void Bar(Graphics g, float x, float y, float w, float h, double pct, Color fg)
         {
+            if (fg == TextC) fg = MeterColor(0);   // uso normal: barra cinza clara
             RoundRect(g, new RectangleF(x, y, w, h), Math.Min(3, (int)(h / 2)), BarBg);
             float fillW = (float)Math.Max(1, w * Math.Min(pct, 100) / 100);
             if (fillW > 2) RoundRect(g, new RectangleF(x, y, fillW, h), Math.Min(3, (int)(h / 2)), fg);
@@ -3516,8 +3534,8 @@ namespace PCMonitor
         {
             int bit = key == "CPU" ? 1 : key == "RAM" ? 2 : key == "GPU" ? 4 : key == "Disk" ? 8 : key == "Network" ? 16 : key == "Temp" ? 32 : key == "Diag" ? 0 : 64;
             if ((AppSettings.HideMask & bit) != 0) { expanded = false; return y; }   // secao escondida nas configuracoes
-            RectangleF hr = new RectangleF(6, y, width - 12, 22);
-            RoundRect(g, hr, 4, HeaderBg, Border, 1);
+            y = CardBegin(y);
+            RectangleF hr = new RectangleF(6, y + 2, width - 12, 22);
             expanded = sections[key];
             // seta desenhada (aberta aponta para baixo, fechada para a direita)
             float ax = hr.X + 12, ay = hr.Y + hr.Height / 2;
@@ -3526,7 +3544,86 @@ namespace PCMonitor
             using (Pen cp = new Pen(TextDim, 1.5f)) { cp.StartCap = LineCap.Round; cp.EndCap = LineCap.Round; cp.LineJoin = LineJoin.Round; g.DrawLines(cp, chev); }
             g.DrawString(title, fSection, B(TextC), hr.X + 22, hr.Y + 3);
             hit[key] = hr;
-            return y + 26;
+            return y + (expanded ? 30 : 26);
+        }
+
+
+        // ── Pecas do estilo Cockpit ──
+        void Keycap(Graphics g, string text, float rightX, float y)
+        {
+            float tw = g.MeasureString(text, fMonoSm).Width;
+            RectangleF r = new RectangleF(rightX - tw - 6, y, tw + 6, 15);
+            RoundRect(g, r, 4, Color.FromArgb(0, 0, 0, 0), Border, 1);
+            g.DrawLine(P(Border, 1), r.X + 3, r.Bottom, r.Right - 3, r.Bottom);   // borda de baixo mais grossa, como uma tecla
+            g.DrawString(text, fMonoSm, B(TextDim), r.X + 3, r.Y + 1);
+        }
+
+        float Pair(Graphics g, string label, string val, float x, float y, Color c)
+        {
+            g.DrawString(label, fSmall, B(TextDim), x, y + 1);
+            x += g.MeasureString(label, fSmall).Width;
+            g.DrawString(val, fMono, B(c), x, y);
+            return x + g.MeasureString(val, fMono).Width + 10;
+        }
+
+        static int hzC = -1; static DateTime hzT = DateTime.MinValue;
+        static int ScreenHz()
+        {
+            if ((DateTime.Now - hzT).TotalSeconds > 30) { hzT = DateTime.Now; try { hzC = GfxTuner.ScreenHz(); } catch { hzC = 0; } }
+            return hzC;
+        }
+
+        static string TempNum(double c) { return Math.Round(AppSettings.Fahrenheit ? c * 9 / 5 + 32 : c).ToString(); }
+        static string TempUnit { get { return AppSettings.Fahrenheit ? "\u00B0F" : "\u00B0C"; } }
+
+        // Cartao pequeno: numero grande, valor a direita, barra fina de uso e uma linha de detalhe
+        void MiniCard(Graphics g, Sampler m, int kind, RectangleF r)
+        {
+            float ix = r.X + 10, iw = r.Width - 20, ty = r.Y + 9;
+            string title, big = "--", unit = "", right = "", sub = "";
+            Color bc = TextC; double meter = -1; Color mc = MeterColor(0);
+            if (kind == 0)
+            {
+                title = Lang.T("Placa de v\u00EDdeo");
+                if (m.GpuTemp >= 0) { big = TempNum(m.GpuTemp); unit = TempUnit; bc = TempColor(m.GpuTemp); if (m.GpuUsage >= 0) right = m.GpuUsage + "%"; }
+                else if (m.GpuUsage >= 0) { big = m.GpuUsage.ToString(); unit = "%"; bc = BarColor(m.GpuUsage); }
+                if (m.GpuUsage >= 0) { meter = m.GpuUsage; mc = GameAnalyzer.Active && GameAnalyzer.Current == Limit.Gpu ? Good : MeterColor(m.GpuUsage); }
+                if (m.GpuMemTotalMB >= 1024 && m.GpuMemUsedMB >= 0) sub = "VRAM " + (m.GpuMemUsedMB / 1024.0).ToString("0.0") + Lang.T(" de ") + (m.GpuMemTotalMB / 1024.0).ToString("0") + " GB";
+                if (m.GpuPower > 0) sub += (sub.Length > 0 ? " \u00B7 " : "") + m.GpuPower + " W";
+            }
+            else if (kind == 1)
+            {
+                title = Lang.T("Processador");
+                if (m.CpuTemp >= 0) { big = TempNum(m.CpuTemp); unit = TempUnit; bc = TempColor(m.CpuTemp); right = string.Format("{0:N0}%", m.CpuTotal); }
+                else { big = string.Format("{0:N0}", m.CpuTotal); unit = "%"; bc = BarColor(m.CpuTotal); }
+                meter = m.CpuTotal; mc = GameAnalyzer.Active && GameAnalyzer.Current == Limit.Cpu ? Good : MeterColor(m.CpuTotal);
+                int n = m.CpuCores != null ? m.CpuCores.Length : 0;
+                if (n > 0) sub = n + Lang.T(" n\u00FAcleos ativos");
+                if (m.CpuPower > 0) sub += (sub.Length > 0 ? " \u00B7 " : "") + m.CpuPower + " W";
+            }
+            else if (kind == 2)
+            {
+                title = Lang.T("Mem\u00F3ria");
+                big = string.Format("{0:N0}", m.RamPercent); unit = "%"; bc = BarColor(m.RamPercent);
+                right = string.Format("{0:N0}", m.RamUsedGB) + Lang.T(" de ") + string.Format("{0:N0} GB", m.RamTotalGB);
+                meter = m.RamPercent; mc = MeterColor(m.RamPercent);
+            }
+            else
+            {
+                title = m.PingIsGame ? Lang.T("Ping do jogo") : "Ping";
+                big = m.PingMs >= 0 ? m.PingMs.ToString() : "--"; unit = "ms"; bc = m.PingMs >= 0 ? PingColor(m.PingMs) : TextDim;
+                if (m.PingAvg >= 0) right = Lang.T("perda ") + m.PingLoss + "%";
+                sub = (m.PingAvg >= 0 ? "jitter " + m.PingJitter + " ms \u00B7 " : "") + "\u2193 " + Speed(m.NetDown) + "  \u2191 " + Speed(m.NetUp);
+            }
+            g.DrawString(title, fNormal, B(TextDim), ix, ty);
+            float vy = ty + 17;
+            g.DrawString(big, fMid, B(bc == TextC ? TextC : bc), ix - 2, vy);
+            float bw = g.MeasureString(big, fMid).Width;
+            g.DrawString(unit, fSmall, B(TextDim), ix - 4 + bw, vy + 7);
+            if (right.Length > 0) g.DrawString(right, fMonoSm, B(TextDim), new RectangleF(r.X, vy + 6, r.Right - 10 - r.X, 14), sfRight);
+            float sy = vy + 26;
+            if (meter >= 0) { Bar(g, ix, sy, iw, 4, meter, mc); sy += 10; }
+            if (sub.Length > 0) g.DrawString(sub, fMonoSm, B(TextDim), new RectangleF(ix, sy, iw, r.Bottom - sy - 4));
         }
 
         void Label(Graphics g, string text, float x, float y, Color c, Font f)
@@ -3614,13 +3711,13 @@ namespace PCMonitor
                 {
                     // A barra e desenhada duas vezes, sobre fundo preto e sobre fundo branco: a diferenca entre as duas diz, em cada pixel, quanto e letra
                     // (cobertura) e qual e a cor pura da letra. Assim o contorno das letras fica nitido, sem manchar com a cor do fundo.
-                    Color keep = AppSettings.Colors[6];
+                    Color keep = AppSettings.Colors[6], cb = BgDark;   // cb: cor de fundo ja no grafite do estilo Cockpit
                     try
                     {
                         AppSettings.Colors[6] = Color.Black;
-                        using (Graphics g = Graphics.FromImage(full)) { g.Clear(Color.Transparent); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; PaintCompact(g, w, h); }
+                        using (Graphics g = Graphics.FromImage(full)) { g.Clear(Color.Transparent); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias; g.ScaleTransform(BZ, BZ); PaintCompact(g, w / BZ, h / BZ); }
                         AppSettings.Colors[6] = Color.White;
-                        using (Graphics g2 = Graphics.FromImage(bg)) { g2.Clear(Color.Transparent); g2.SmoothingMode = SmoothingMode.AntiAlias; g2.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; PaintCompact(g2, w, h); }
+                        using (Graphics g2 = Graphics.FromImage(bg)) { g2.Clear(Color.Transparent); g2.SmoothingMode = SmoothingMode.AntiAlias; g2.TextRenderingHint = TextRenderingHint.AntiAlias; g2.ScaleTransform(BZ, BZ); PaintCompact(g2, w / BZ, h / BZ); }
                     }
                     finally { AppSettings.Colors[6] = keep; }
                     Rectangle r = new Rectangle(0, 0, w, h);
@@ -3629,7 +3726,7 @@ namespace PCMonitor
                     int n = w * h; int[] fp = new int[n], bp = new int[n];
                     Marshal.Copy(fd.Scan0, fp, 0, n); Marshal.Copy(bd.Scan0, bp, 0, n);
                     int ba = AppSettings.OpacityBar * 255 / 100, ta = AppSettings.OpacityBarText * 255 / 100;
-                    int bgR = keep.R, bgG = keep.G, bgB = keep.B;
+                    int bgR = cb.R, bgG = cb.G, bgB = cb.B;
                     for (int i = 0; i < n; i++)
                     {
                         int f = fp[i], a = (f >> 24) & 255; if (a == 0) continue;
@@ -3654,10 +3751,10 @@ namespace PCMonitor
                         {
                             // a linha fina da borda faz parte do fundo da barra: acompanha a transparencia do fundo (em 0% some junto)
                             int px = i % w, py = i / w, ex = Math.Min(px, w - 1 - px), ey = Math.Min(py, h - 1 - py);
-                            bool cantoZ = ex < 6 && ey < 6;
-                            if (Math.Min(ex, ey) <= 1 || (cantoZ && Math.Min(ex, ey) <= 2)) { rgb = Border.ToArgb() & 0xFFFFFF; al = ba * a / 255 * Border.A / 255; k = 255; }
+                            // borda de 1 px, cinza grafite e opaca como a do fundo (nos cantos arredondados vale a linha desenhada)
+                            if (Math.Min(ex, ey) == 0 && !(ex < 10 && ey < 10)) { rgb = (24 << 16) | (27 << 8) | 30; al = ba * a / 255; k = 255; }   // borda quase no tom do fundo: some sobre qualquer papel de parede, como na previa
                         }
-                        if (k < 255 && ba > 0)
+                        if (false && k < 255 && ba > 0)   // estilo Cockpit: fundo liso, sem o brilho de vidro antigo
                         {
                             // vidro: brilho suave no alto da barra, linha clara fina na borda de cima e leve escurecimento embaixo
                             int y = i / w, half = Math.Max(1, h / 2), hl = y < half ? 46 * (half - y) / half : 0;
@@ -3701,7 +3798,7 @@ namespace PCMonitor
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-            if (compact) PaintCompact(g, ClientSize.Width, ClientSize.Height);
+            if (compact) { g.ScaleTransform(BZ, BZ); PaintCompact(g, ClientSize.Width / BZ, ClientSize.Height / BZ); }
             else
             {
                 float z = AppSettings.Zoom / 100f;
@@ -3721,119 +3818,131 @@ namespace PCMonitor
 
         void CSep(Graphics g, ref bool any)
         {
-            if (any) Seg(g, "|", fCompact, Border, 6, 0);
+            if (any) { cx += 2; g.DrawLine(P(Border, 1), cx, 0, cx, TopBarHeight); cx += 11; }   // divisoria de altura inteira entre as celulas
             any = true;
         }
+
+        // ── Celulas da barra compacta (estilo Cockpit) ──
+        float CW(string t, Font f) { return t.Length == 0 ? 0 : g0W(t, f); }
+        Graphics mg;
+        float g0W(string t, Font f) { return mg.MeasureString(t, f, 0, sfTight).Width; }
+        float LblDy { get { return (fCompact.GetHeight() - fCompactLabel.GetHeight()) * 0.78f; } }   // rotulo pequeno na mesma linha de base do numero
+        void CCell(Graphics g, ref bool any)
+        {
+            if (any) { cx += 6; g.DrawLine(P(CellLine, 1), cx, 0, cx, TopBarHeight); cx += 12; }   // 12 px de cada lado (6 ja vem do ultimo valor)
+            any = true;
+        }
+        void CLbl(Graphics g, string t) { mg = g; g.DrawString(t, fCompactLabel, B(TextDim), cx, cy + LblDy, sfTight); cx += CW(t, fCompactLabel) + 6; }
+        void CVal(Graphics g, string t, string sample, Color c) { mg = g; g.DrawString(t, fCompact, B(c), cx, cy, sfTight); cx += Math.Max(CW(t, fCompact), CW(sample, fCompact)) + 6; }
+        void CSuf(Graphics g, string t, string sample, Color c) { mg = g; g.DrawString(t, fCompactLabel, B(c), cx, cy + LblDy, sfTight); cx += Math.Max(CW(t, fCompactLabel), CW(sample, fCompactLabel)) + 6; }
+        // Primeiro valor da celula em destaque; os seguintes pequenos (com cor so quando passam do limite)
+        void CPart(Graphics g, string t, string sample, Color c, ref bool first)
+        {
+            if (first) { CVal(g, t, sample, c); first = false; }
+            else CSuf(g, t, sample, c == TextC ? TextDim : c);
+        }
+        static readonly Color CellLine = Color.FromArgb(255, 32, 36, 40);
 
         void PaintCompact(Graphics g, float width, float height)
         {
             Sampler m = mon;
-            RoundRect(g, new RectangleF(0, 0, width, height), 5, BgDark, Border, 1);
+            RoundRect(g, new RectangleF(0, 0, width, height), 10, BgDark, Color.FromArgb(255, 24, 27, 30), 1);
             SecretThemes.PaintWatermark(g, width, height, true);
             hit.Clear();
-            cx = 10; cy = 0.5f;
+            cx = 10; cy = (height - fCompact.GetHeight()) / 2f + 0.5f;
             bool any = false;
             bool tst = DateTime.Now < toastUntil;   // com aviso na tela, ele ocupa o lugar dos numeros (a barra nao muda de tamanho)
             float iconsW = 4 * 24 + (pendingUpdate != null ? 24 : 0);
             g.SetClip(new RectangleF(0, 0, Math.Max(0, width - iconsW - 4), height));
 
-            // Botão MODO GAMER
+            // Botao MODO GAMER
             bool gon = GameMode.On;
             float gw = g.MeasureString("GAMER", fCompactLabel).Width - 4;   // a pilula acompanha o tamanho do texto
-            RectangleF pill = new RectangleF(cx, 1.5f, gw + 12, 15);
-            RoundRect(g, pill, 7, gon ? GameRedFill : BarBg, gon ? GameRed : Border, 1);
-            g.DrawString("GAMER", fCompactLabel, B(gon ? GameRed : TextDim), pill.X + 4, pill.Y + 0.5f);
+            RectangleF pill = new RectangleF(cx, (TopBarHeight - 15) / 2f, gw + 12, 15);
+            RoundRect(g, pill, 7, gon ? GameRedFill : Color.FromArgb(0, 0, 0, 0), gon ? GameRed : Border, 1);
+            g.DrawString("GAMER", fCompactLabel, B(gon ? GameRed : TextDim), pill.X + 4, pill.Y + 1);
             hit["_game"] = pill;
-            cx += pill.Width + 10;
-            if (!tst && AppSettings.SecretTheme == "proprayer") cx += SecretThemes.PaintMascot(g, cx - 4, 1) + 6;
+            cx += pill.Width + 2;
+            any = true;
+            if (!tst && AppSettings.SecretTheme == "proprayer") cx += SecretThemes.PaintMascot(g, cx + 4, 6) + 6;
 
+            // Estilo Cockpit: cada dado numa celula (rotulo apagado, numero em destaque e complemento pequeno)
             if (!tst && AppSettings.Bar(1))
             {
-                CSep(g, ref any);
-                Seg(g, "FPS", fCompactLabel, TextDim, 2, 1);
-                SegS(g, m.Fps > 0 ? m.Fps.ToString() : "N/A", "000", fCompact, TextC, 6, 0);
-                if (AppSettings.ShowFpsStats && m.Fps > 0 && m.FpsAvg > 0)
+                CCell(g, ref any);
+                CLbl(g, "FPS");
+                CVal(g, m.Fps > 0 ? m.Fps.ToString() : "--", "000", m.Fps > 0 ? Good : TextDim);
+                int hz = ScreenHz();
+                if (m.Fps > 0 && hz > 0) CSuf(g, "/" + hz, "", TextDim);
+                if (AppSettings.ShowFpsStats && m.Fps > 0)
                 {
-                    Seg(g, "M\u00C9D", fCompactLabel, TextDim, 2, 1);
-                    SegS(g, m.FpsAvg.ToString(), "000", fCompact, TextC, m.FpsSeconds < FpsWindowShown ? 2 : 6, 0);
-                    if (m.FpsSeconds < FpsWindowShown) Seg(g, "(" + Mmss(m.FpsSeconds) + ")", fCompactLabel, TextDim, 6, 1);   // ainda contando
-                    Seg(g, "1%", fCompactLabel, TextDim, 2, 1);
-                    SegS(g, m.FpsLow1 > 0 ? m.FpsLow1.ToString() : "--", "000", fCompact, LowColor(m.FpsAvg, m.FpsLow1), 6, 0);
+                    CCell(g, ref any);
+                    CLbl(g, "1%");
+                    CVal(g, m.FpsLow1 > 0 ? m.FpsLow1.ToString() : "--", "000", m.FpsLow1 > 0 ? LowColor(m.FpsAvg, m.FpsLow1) : TextDim);
                 }
             }
 
             if (!tst && (AppSettings.Bar(2) || AppSettings.Bar(4) || AppSettings.Bar(8)))
             {
-                CSep(g, ref any);
-                Seg(g, "GPU", fCompactLabel, TextDim, 2, 1);
-                string tg = AppSettings.Fahrenheit ? "212 \u00B0F" : "100 \u00B0C", tgDash = AppSettings.Fahrenheit ? "-- \u00B0F" : "-- \u00B0C";
+                CCell(g, ref any);
+                CLbl(g, "GPU");
+                bool first = true;
                 foreach (char oc in AppSettings.GpuOrder)
                 {
-                    if (oc == 'U' && AppSettings.Bar(2))
-                    {
-                        if (m.GpuUsage >= 0) SegS(g, m.GpuUsage + " %", "100 %", fCompact, BarColor(m.GpuUsage), 6, 0);
-                        else SegS(g, "-- %", "100 %", fCompact, TextDim, 6, 0);
-                    }
-                    else if (oc == 'T' && AppSettings.Bar(4))
-                    {
-                        if (m.GpuTemp >= 0) SegS(g, Deg(m.GpuTemp), tg, fCompact, TempColor(m.GpuTemp), 6, 0);
-                        else SegS(g, tgDash, tg, fCompact, TextDim, 6, 0);
-                    }
-                    else if (oc == 'W' && AppSettings.Bar(8) && m.GpuPower > 0) SegS(g, m.GpuPower + " W", "000 W", fCompact, TextC, 6, 0);
+                    if (oc == 'T' && AppSettings.Bar(4)) CPart(g, m.GpuTemp >= 0 ? TempNum(m.GpuTemp) + "\u00B0" : "--\u00B0", "00\u00B0", m.GpuTemp >= 0 ? TempColor(m.GpuTemp) : TextDim, ref first);
+                    else if (oc == 'U' && AppSettings.Bar(2)) CPart(g, m.GpuUsage >= 0 ? m.GpuUsage + "%" : "--%", "00%", m.GpuUsage >= 0 ? BarColor(m.GpuUsage) : TextDim, ref first);
+                    else if (oc == 'W' && AppSettings.Bar(8) && m.GpuPower > 0) CPart(g, m.GpuPower + " W", "", TextC, ref first);
                 }
             }
 
             if (!tst && (AppSettings.Bar(16) || AppSettings.Bar(32) || AppSettings.Bar(256)))
             {
-                CSep(g, ref any);
-                Seg(g, "CPU", fCompactLabel, TextDim, 2, 1);
-                string tc = AppSettings.Fahrenheit ? "212 \u00B0F" : "100 \u00B0C", tcDash = AppSettings.Fahrenheit ? "-- \u00B0F" : "-- \u00B0C";
+                CCell(g, ref any);
+                CLbl(g, "CPU");
+                bool first = true;
                 foreach (char oc in AppSettings.CpuOrder)
                 {
-                    if (oc == 'U' && AppSettings.Bar(16)) SegS(g, string.Format("{0:N0} %", m.CpuTotal), "100 %", fCompact, BarColor(m.CpuTotal), 6, 0);
-                    else if (oc == 'W' && AppSettings.Bar(256)) SegS(g, m.CpuPower > 0 ? m.CpuPower + " W" : "-- W", "000 W", fCompact, m.CpuPower > 0 ? TextC : TextDim, 6, 0);
-                    else if (oc == 'T' && AppSettings.Bar(32))
-                    {
-                        if (m.CpuTemp >= 0) SegS(g, Deg(m.CpuTemp), tc, fCompact, TempColor(m.CpuTemp), 6, 0);
-                        else SegS(g, tcDash, tc, fCompact, TextDim, 6, 0);
-                    }
+                    if (oc == 'T' && AppSettings.Bar(32)) CPart(g, m.CpuTemp >= 0 ? TempNum(m.CpuTemp) + "\u00B0" : "--\u00B0", "00\u00B0", m.CpuTemp >= 0 ? TempColor(m.CpuTemp) : TextDim, ref first);
+                    else if (oc == 'U' && AppSettings.Bar(16)) CPart(g, string.Format("{0:N0}%", m.CpuTotal), "00%", BarColor(m.CpuTotal), ref first);
+                    else if (oc == 'W' && AppSettings.Bar(256) && m.CpuPower > 0) CPart(g, m.CpuPower + " W", "", TextC, ref first);
                 }
             }
 
             if (!tst && AppSettings.Bar(64))
             {
-                CSep(g, ref any);
-                Seg(g, "RAM", fCompactLabel, TextDim, 2, 1);
-                SegS(g, string.Format("{0:N0} %", m.RamPercent), "100 %", fCompact, BarColor(m.RamPercent), 6, 0);
+                CCell(g, ref any);
+                CLbl(g, "RAM");
+                CVal(g, string.Format("{0:N0}%", m.RamPercent), "00%", BarColor(m.RamPercent));
             }
 
             if (!tst && AppSettings.Bar(1024) && GameAnalyzer.Active)
             {
-                CSep(g, ref any);
+                CCell(g, ref any);
                 Limit lim = GameAnalyzer.Current;
-                Seg(g, "LIMITE", fCompactLabel, TextDim, 2, 1);
-                SegS(g, LimitText.Short(lim), "VRAM", fCompact, (lim == Limit.None || lim == Limit.Cap) ? Good : (lim == Limit.Gpu ? Accent : (lim == Limit.Temp ? Crit : Warn)), 6, 0);
+                CLbl(g, Lang.T("Limite"));
+                CVal(g, LimitText.Short(lim), "VRAM", (lim == Limit.None || lim == Limit.Cap) ? TextC : (lim == Limit.Temp ? Crit : Warn));
             }
 
             if (!tst && AppSettings.Bar(512))
             {
-                CSep(g, ref any);
-                Seg(g, "PING", fCompactLabel, m.PingIsGame ? Accent : TextDim, 2, 1);   // em Accent = servidor do jogo
-                SegS(g, m.PingMs >= 0 ? m.PingMs + " ms" : "-- ms", "000 ms", fCompact, PingColor(m.PingMs), m.PingLoss >= 5 ? 2 : 6, 0);
-                if (m.PingLoss >= 5) SegS(g, m.PingLoss + "%", "00%", fCompactLabel, Crit, 6, 1);
+                CCell(g, ref any);
+                CLbl(g, "Ping");
+                CVal(g, m.PingMs >= 0 ? m.PingMs.ToString() : "--", "00", m.PingMs < 0 ? TextDim : (m.PingMs < 80 ? TextC : PingColor(m.PingMs)));
+                CSuf(g, "ms", "", TextDim);
+                if (m.PingLoss >= 5) CSuf(g, Lang.T("perda ") + m.PingLoss + "%", "", Crit);
             }
 
             if (!tst && AppSettings.Bar(128))
             {
-                CSep(g, ref any);
-                Glyph.Draw(g, "arrow-down", cx, 4, 10, TextDim); cx += 12;
-                SegS(g, Speed(m.NetDown), "000,0 Mb/s", fCompactLabel, TextC, 8, 1);
-                Glyph.Draw(g, "arrow-up", cx, 4, 10, TextDim); cx += 12;
-                SegS(g, Speed(m.NetUp), "000,0 Mb/s", fCompactLabel, TextC, 12, 1);
+                CCell(g, ref any);
+                Glyph.Draw(g, "arrow-down", cx, (TopBarHeight - 10) / 2f, 10, TextDim); cx += 12;
+                CSuf(g, Speed(m.NetDown), "000,0 Mb/s", TextC);
+                Glyph.Draw(g, "arrow-up", cx + 2, (TopBarHeight - 10) / 2f, 10, TextDim); cx += 14;
+                CSuf(g, Speed(m.NetUp), "000,0 Mb/s", TextC);
             }
 
-            if (!tst) compactNeed = cx + iconsW + 4;   // largura que os numeros pedem (o aviso nao conta)
-            else { CSep(g, ref any); Seg(g, toast, fCompact, TextC, 8, 0); }
+            if (!tst) compactNeed = cx + 12 + iconsW + 4;   // largura que os numeros pedem (o aviso nao conta)
+            else { CCell(g, ref any); CSuf(g, toast, "", TextC); }
             g.ResetClip();
 
             // Icones fixos no canto direito (nao se mexem quando os numeros mudam de tamanho)
@@ -3842,20 +3951,20 @@ namespace PCMonitor
             {
                 x -= 24;
                 hit["_update"] = new RectangleF(x, 0, 22, height);
-                DrawIcon(g, "up", x + 4, 2, Warn);
+                DrawIcon(g, "up", x + 4, (height - 14) / 2f, Warn);
                 x += 24;
             }
             hit["_settings"] = new RectangleF(x, 0, 22, height);
-            DrawIcon(g, "gear", x + 4, 2, TextDim);
+            DrawIcon(g, "gear", x + 4, (height - 14) / 2f, TextDim);
             x += 24;
             hit["_ram_clean"] = new RectangleF(x, 0, 22, height);
-            DrawIcon(g, "bolt", x + 4, 2, TextDim);
+            DrawIcon(g, "bolt", x + 4, (height - 14) / 2f, TextDim);
             x += 24;
             hit["_toggle_compact"] = new RectangleF(x, 0, 22, height);
-            DrawIcon(g, "panel", x + 4, 2, TextDim);
+            DrawIcon(g, "panel", x + 4, (height - 14) / 2f, TextDim);
             x += 24;
             hit["_close"] = new RectangleF(x, 0, 22, height);
-            DrawIcon(g, "close", x + 4, 2, TextDim);
+            DrawIcon(g, "close", x + 4, (height - 14) / 2f, TextDim);
 
             contentHeight = height;
         }
@@ -3863,16 +3972,19 @@ namespace PCMonitor
         void PaintFull(Graphics g, float width, float height)
         {
             Sampler m = mon;
-            RoundRect(g, new RectangleF(0, 0, width, height), 10, BgDark, Border, 1);
+            RoundRect(g, new RectangleF(0, 0, width, height), 12, BgDark, Border, 1);
             SecretThemes.PaintWatermark(g, width, height, false);
             hit.Clear();
+            foreach (RectangleF cr in cardsPrev) RoundRect(g, cr, 10, CardFill, CardLine, 1);
+            cardsCur.Clear(); cardStart = -1; cardW = width;
 
-            float pad = 10, barH = 4, w = width - 2 * pad;
+            float pad = 14, barH = 4, w = width - 2 * pad;   // margem interna dos cartoes
             if ((DateTime.Now - histT).TotalMilliseconds >= 950) { histT = DateTime.Now; PushHist(fpsHist, m.Fps > 0 ? m.Fps : 0); PushHist(tmpHist, m.CpuTemp >= 0 ? (float)m.CpuTemp : -1); PushHist(ftHist, m.Fps > 0 ? (float)m.FrameAvgMs : 0); PushHist(stkHist, m.Fps > 0 ? m.StutterSec : 0); }
             float y = 6;
             bool exp;
 
-            Label(g, AppSettings.HudTitle, pad, y + 1, TextC, fTitle);
+            g.FillEllipse(B(Good), pad, y + 7, 7, 7);
+            Label(g, AppSettings.HudTitle, pad + 12, y + 1, TextC, fTitle);
             if (AppSettings.ShowClock) LabelRight(g, DateTime.Now.ToString("HH:mm:ss"), width - (pendingUpdate != null ? 134 : 110), y + 2, TextDim, fSmall);
 
             if (pendingUpdate != null)
@@ -3890,15 +4002,17 @@ namespace PCMonitor
             DrawIcon(g, "close", width - 22, y + 4, TextDim);
             y += 30;
 
-            // Botão MODO GAMER
+            // ── Modo Gamer: bolinha de status e o atalho desenhado como tecla ──
             bool gon = GameMode.On;
-            RectangleF gb = new RectangleF(6, y, width - 12, 24);
-            RoundRect(g, gb, 6, gon ? GameRedFill : HeaderBg, gon ? GameRed : Border, 1);
-            g.DrawString(Lang.T("Modo Gamer"), fSection, B(TextC), gb.X + 10, gb.Y + 4);
+            RectangleF gb = new RectangleF(6, y, width - 12, 26);
+            RoundRect(g, gb, 8, gon ? GameRedFill : CardFill, gon ? GameRed : CardLine, 1);
+            g.FillEllipse(B(gon ? GameRed : TextDim), gb.X + 10, gb.Y + 10, 6, 6);
             string gst = gameBusy ? Lang.T("aguarde") : (gon ? Lang.T("ligado") : Lang.T("desligado"));
-            g.DrawString(gst, fSmall, B(gon ? GameRed : TextDim), new RectangleF(gb.X, gb.Y + 5, gb.Width - 10, 18), sfRight);
+            g.DrawString(Lang.T("Modo Gamer") + "  \u00B7  " + gst, fNormal, B(gon ? TextC : TextDim), gb.X + 22, gb.Y + 6);
+            string hk = ""; try { hk = HotkeyUtil.Describe(AppSettings.HkMods[0], AppSettings.HkKeys[0]); } catch { }
+            if (hk.Length > 0) Keycap(g, hk, gb.Right - 8, gb.Y + 5);
             hit["_game"] = gb;
-            y += 30;
+            y += 32;
 
             if (gameLines.Length > 0 && (DateTime.Now - gameTime).TotalSeconds < 12)
             {
@@ -3923,207 +4037,79 @@ namespace PCMonitor
                 y += 24;
             }
 
-            g.DrawLine(P(Border, 1), pad, y, width - pad, y);
-            y += 6;
-
+            // ── Cartao do FPS: numero grande, media, 1% low, tempo de quadro e grafico ──
             if ((AppSettings.HideMask & 128) == 0)
             {
-                Label(g, Lang.T("Taxa de quadros (FPS)"), pad + 4, y, TextDim, fSmall);
-                LabelRight(g, m.Fps > 0 ? m.Fps + " FPS" : "N/A", width - pad, y - 1, TextC, fMono);
-                y += 18;
-                if (m.Fps > 0 && AppSettings.ShowFpsStats)
+                bool fstat = m.Fps > 0 && AppSettings.ShowFpsStats;
+                bool fspark = m.Fps > 0 && m.FrameAvgMs > 0 && ftHist.Count >= 2;
+                float fh = 10 + 16 + (m.Fps > 0 ? 36 : 26) + (fstat ? 18 : 0) + (fspark ? 24 : 0) + 28;
+                RoundRect(g, new RectangleF(6, y, width - 12, fh), 10, CardFill, CardLine, 1);
+                float fy = y + 10;
+                Label(g, Lang.T("Taxa de quadros"), pad, fy, TextDim, fNormal);
+                if (fstat) LabelRight(g, string.Format(Lang.T("m\u00E9dia e 1% \u00B7 {0} min"), FpsWindowShown / 60), width - pad, fy + 1, TextDim, fMonoSm);
+                fy += 16;
+                if (m.Fps > 0)
                 {
-                    Label(g, Lang.T("M\u00E9dia"), pad + 4, y, TextDim, fSmall);
-                    Label(g, m.FpsAvg > 0 ? m.FpsAvg.ToString() : "--", pad + 44, y - 1, TextC, fMono);
-                    Label(g, Lang.T("1% low"), width / 2 - 6, y, TextDim, fSmall);
-                    Label(g, m.FpsLow1 > 0 ? m.FpsLow1.ToString() : "--", width / 2 + 40, y - 1, LowColor(m.FpsAvg, m.FpsLow1), fMono);
-                    y += 15;
-                    string cnt = m.FpsAvg <= 0 ? Lang.T("iniciando a contagem...") : (m.FpsSeconds < FpsWindowShown ? string.Format(Lang.T("contando h\u00E1 {0} de {1} (desde que o jogo come\u00E7ou)"), Mmss(m.FpsSeconds), Mmss(FpsWindowShown)) : string.Format(Lang.T("m\u00E9dia e 1% dos \u00FAltimos {0} min"), FpsWindowShown / 60));
-                    Label(g, cnt, pad + 4, y, TextDim, fSmall);
-                    y += 14;
+                    g.DrawString(m.Fps.ToString(), fBig, B(Good), pad - 3, fy);
+                    float bw = g.MeasureString(m.Fps.ToString(), fBig).Width;
+                    int hz = ScreenHz();
+                    Label(g, "FPS" + (hz > 0 ? Lang.T(" \u00B7 tela ") + hz + " Hz" : ""), pad - 4 + bw, fy + 16, TextDim, fMonoSm);
+                    fy += 36;
                 }
-                if (m.Fps > 0 && fpsHist.Count >= 2)
+                else { g.DrawString(m.FpsHint, fSmall, B(TextDim), new RectangleF(pad, fy, w, 26)); fy += 26; }
+                if (fstat)
                 {
-                    Telemetry.Sparkline(g, new RectangleF(pad + 4, y + 2, w - 8, 16), fpsHist, 0, Good);
-                    y += 22;
+                    float xx = Pair(g, Lang.T("M\u00E9dia"), m.FpsAvg > 0 ? m.FpsAvg.ToString() : "--", pad, fy, TextC);
+                    xx = Pair(g, Lang.T("1% low"), m.FpsLow1 > 0 ? m.FpsLow1.ToString() : "--", xx, fy, LowColor(m.FpsAvg, m.FpsLow1));
+                    if (m.FrameAvgMs > 0) Pair(g, Lang.T("Quadro"), m.FrameAvgMs.ToString("0.0") + " ms", xx, fy, m.StutterSec > 0 ? Crit : TextC);
+                    fy += 18;
                 }
-                if (m.Fps > 0 && m.FrameAvgMs > 0 && ftHist.Count >= 2)
+                if (fspark)
                 {
-                    Label(g, Lang.T("Tempo de quadro (60 s)"), pad + 4, y, TextDim, fSmall);
-                    LabelRight(g, m.FrameAvgMs.ToString("0.0") + " ms", width - pad, y - 1, m.StutterSec > 0 ? Crit : TextC, fMono);
-                    y += 16;
-                    RectangleF fr = new RectangleF(pad + 4, y + 1, w - 8, 16);
+                    RectangleF fr = new RectangleF(pad, fy + 2, w, 16);
+                    g.DrawLine(P(CardLine, 1), fr.X, fr.Y + fr.Height / 2, fr.Right, fr.Y + fr.Height / 2);
                     float top = 1; foreach (float fv in ftHist) if (fv > top) top = fv;
                     Telemetry.Sparkline(g, fr, ftHist, Math.Max(top, 20f), Good);
-                    // marca em vermelho os segundos com travadas
-                    for (int i = 0; i < stkHist.Count && i < ftHist.Count; i++)
+                    for (int i = 0; i < stkHist.Count && i < ftHist.Count; i++)   // travadas marcadas em vermelho
                         if (stkHist[i] > 0) g.FillRectangle(B(Crit), fr.X + fr.Width * i / Math.Max(1, ftHist.Count - 1) - 1, fr.Bottom - 3, 2, 3);
-                    y += 22;
+                    fy += 24;
                 }
-                if (m.Fps <= 0)
-                {
-                    Label(g, m.FpsHint, pad + 4, y - 3, TextDim, fSmall);
-                    y += 12;
-                }
+                string cnt = m.Fps <= 0 ? "" : (m.FpsAvg <= 0 ? Lang.T("iniciando a contagem...") : (m.FpsSeconds < FpsWindowShown ? string.Format(Lang.T("contando h\u00E1 {0} de {1} (desde que o jogo come\u00E7ou)"), Mmss(m.FpsSeconds), Mmss(FpsWindowShown)) : Lang.T("tempo de quadro dos \u00FAltimos 60 s")));
+                g.DrawString(cnt, fSmall, B(TextDim), new RectangleF(pad, fy, w, 26));
+                y += fh + 6;
             }
 
-            // CPU
-            y = SectionHeader(g, "CPU", "CPU", y, width, out exp);
-            if (exp)
+            // ── Quatro cartoes pequenos: placa de video, processador, memoria e ping ──
+            List<int> cells = new List<int>();
+            if ((AppSettings.HideMask & 4) == 0) cells.Add(0);
+            if ((AppSettings.HideMask & 1) == 0) cells.Add(1);
+            if ((AppSettings.HideMask & 2) == 0) cells.Add(2);
+            if ((AppSettings.HideMask & 16) == 0) cells.Add(3);
+            float cw = (width - 18) / 2f, ch = 96;
+            for (int i = 0; i < cells.Count; i++)
             {
-                double pct = m.CpuTotal; Color col = BarColor(pct);
-                Label(g, Lang.T("Uso Total") + (m.CpuPower > 0 ? Lang.T("   ·   Consumo: ") + m.CpuPower + " W" : ""), pad + 4, y, TextDim, fSmall);
-                LabelRight(g, string.Format("{0:N1}%", pct), width - pad, y, col, fMono);
-                y += 14;
-                Bar(g, pad + 4, y, w - 8, barH, pct, col);
-                y += barH + 6;
-                if (m.CpuTemp >= 0 && tmpHist.Count >= 2 && tmpHist[tmpHist.Count - 1] >= 0)
-                {
-                    List<float> tv = new List<float>(); foreach (float v in tmpHist) if (v >= 0) tv.Add(v);
-                    Label(g, Lang.T("Temperatura (60 s)"), pad + 4, y, TextDim, fSmall);
-                    LabelRight(g, Deg(m.CpuTemp), width - pad, y, TempColor(m.CpuTemp), fMono);
-                    y += 14;
-                    Telemetry.Sparkline(g, new RectangleF(pad + 4, y + 1, w - 8, 14), tv, 100, TempColor(m.CpuTemp));
-                    y += 20;
-                }
-
-                double[] cores = m.CpuCores;
-                int n = cores.Length;
-                if (n > 0)
-                {
-                    int cols = Math.Min(8, n);
-                    int rows = (int)Math.Ceiling(n / (double)cols);
-                    float miniW = (w - 8 - (cols - 1) * 4) / cols;
-                    float miniH = 3;
-                    for (int r = 0; r < rows; r++)
-                    {
-                        for (int c = 0; c < cols; c++)
-                        {
-                            int idx = r * cols + c;
-                            if (idx >= n) break;
-                            Bar(g, pad + 4 + c * (miniW + 4), y, miniW, miniH, cores[idx], BarColor(cores[idx]));
-                        }
-                        y += miniH + 3;
-                    }
-                    Label(g, n + Lang.T(" n\u00FAcleos ativos"), pad + 4, y, TextDim, fSmall);
-                    y += 14;
-                }
-                y += 4;
+                bool last = cells.Count % 2 == 1 && i == cells.Count - 1;   // sobrou um: ocupa a linha inteira
+                RectangleF r = new RectangleF(6 + (i % 2) * (cw + 6), y + (i / 2) * (ch + 6), last ? width - 12 : cw, ch);
+                RoundRect(g, r, 10, CardFill, CardLine, 1);
+                MiniCard(g, m, cells[i], r);
             }
+            if (cells.Count > 0) y += ((cells.Count + 1) / 2) * (ch + 6);
 
-            // RAM
-            y = SectionHeader(g, Lang.T("Mem\u00F3ria RAM"), "RAM", y, width, out exp);
-            if (exp)
+            // ── O que limita agora, em uma frase ──
             {
-                double pct = m.RamPercent; Color col = BarColor(pct);
-                Label(g, string.Format("{0:N1} GB / {1:N1} GB", m.RamUsedGB, m.RamTotalGB), pad + 4, y, TextC, fSmall);
-                LabelRight(g, string.Format("{0:N1}%", pct), width - pad, y, col, fMono);
-                y += 14;
-                Bar(g, pad + 4, y, w - 8, barH, pct, col);
-                y += barH + 10;
-            }
-
-            // GPU
-            y = SectionHeader(g, Lang.T("GPU (v\u00EDdeo)"), "GPU", y, width, out exp);
-            if (exp)
-            {
-                if (m.GpuName.Length > 0)
-                {
-                    string nm = m.GpuName.Length > 34 ? m.GpuName.Substring(0, 34) + "\u2026" : m.GpuName;
-                    Label(g, nm, pad + 4, y, TextDim, fSmall);
-                    y += 14;
-                }
-                if (m.GpuUsage >= 0)
-                {
-                    double pct = m.GpuUsage; Color col = BarColor(pct);
-                    Label(g, "Uso", pad + 4, y, TextDim, fSmall);
-                    LabelRight(g, m.GpuUsage + "%", width - pad, y, col, fMono);
-                    y += 14;
-                    Bar(g, pad + 4, y, w - 8, barH, pct, col);
-                    y += barH + 6;
-                }
-                if (m.GpuTemp >= 0 || m.GpuPower > 0)
-                {
-                    string info = "";
-                    if (m.GpuTemp >= 0) info += "Temp: " + Deg(m.GpuTemp) + "   ";
-                    if (m.GpuPower > 0) info += Lang.T("Pot\u00EAncia: ") + m.GpuPower + " W";
-                    Label(g, info, pad + 4, y, TextC, fSmall);
-                    y += 16;
-                }
-                if (m.GpuMemTotalMB >= 1024 && m.GpuMemUsedMB >= 0)
-                {
-                    double vp = Math.Min(100, m.GpuMemUsedMB * 100.0 / m.GpuMemTotalMB); Color vc = BarColor(vp);
-                    Label(g, "VRAM", pad + 4, y, TextDim, fSmall);
-                    LabelRight(g, (m.GpuMemUsedMB / 1024.0).ToString("0.0") + " / " + (m.GpuMemTotalMB / 1024.0).ToString("0.0") + " GB", width - pad, y, vc, fMono);
-                    y += 14;
-                    Bar(g, pad + 4, y, w - 8, barH, vp, vc);
-                    y += barH + 6;
-                }
-
-                y += 4;
-            }
-
-            // Disco
-            y = SectionHeader(g, Lang.T("Armazenamento"), "Disk", y, width, out exp);
-            if (exp)
-            {
-                foreach (DiskInfo d in m.Disks)
-                {
-                    Color col = BarColor(d.Pct);
-                    Label(g, string.Format("{0}  {1:N0} GB / {2:N0} GB", d.Letter, d.UsedGB, d.TotalGB), pad + 4, y, TextC, fSmall);
-                    LabelRight(g, string.Format("{0:N1}%", d.Pct), width - pad, y, col, fMono);
-                    y += 14;
-                    Bar(g, pad + 4, y, w - 8, barH - 2, d.Pct, col);
-                    y += barH + 4;
-                }
-                y += 4;
-            }
-
-            // Diagnostico: o que limita o desempenho
-            y = SectionHeader(g, Lang.T("Diagn\u00F3stico"), "Diag", y, width, out exp);
-            if (exp)
-            {
-                if (GameAnalyzer.Active)
-                {
-                    Limit lim = GameAnalyzer.Current;
-                    Label(g, Lang.T("O que limita agora:"), pad + 4, y, TextDim, fSmall);
-                    LabelRight(g, LimitText.Short(lim), width - pad, y, (lim == Limit.None || lim == Limit.Cap) ? Good : (lim == Limit.Gpu ? Accent : (lim == Limit.Temp ? Crit : Warn)), fMono);
-                    y += 16;
-                    g.DrawString(LimitText.Tip(lim, GameAnalyzer.CpuOneCore), fSmall, B(TextC), new RectangleF(pad + 4, y, w - 8, 46));
-                    y += 50;
-                }
-                else { Label(g, Lang.T("Abra um jogo para ver o que limita o desempenho."), pad + 4, y, TextDim, fSmall); y += 20; }
-            }
-
-            // Rede
-            y = SectionHeader(g, Lang.T("Rede"), "Network", y, width, out exp);
-            if (exp)
-            {
-                Label(g, "Download", pad + 4, y, TextDim, fSmall);
-                LabelRight(g, Speed(m.NetDown), width - pad, y - 1, TextC, fMono);
-                y += 16;
-                Label(g, "Upload", pad + 4, y, TextDim, fSmall);
-                LabelRight(g, Speed(m.NetUp), width - pad, y - 1, TextC, fMono);
-                y += 16;
-                if (AppSettings.Bar(512))
-                {
-                    Label(g, m.PingIsGame ? Lang.T("Ping do jogo") : "Ping", pad + 4, y, TextDim, fSmall);
-                    LabelRight(g, m.PingMs >= 0 ? m.PingMs + " ms" : "-- ms", width - pad, y, PingColor(m.PingMs), fMono);
-                    y += 16;
-                    Label(g, m.PingAvg >= 0 ? "m\u00E9dia " + m.PingAvg + Lang.T(" ms  \u00B7  jitter ") + m.PingJitter + Lang.T(" ms  \u00B7  perda ") + m.PingLoss + "%" : Lang.T("medindo..."), pad + 4, y, TextDim, fSmall);
-                    if (!m.PingIsGame && !m.PingBlocked && m.PingNote.Length > 0)
-                    {
-                        y += 14;
-                        Label(g, m.PingNote, pad + 4, y, TextDim, fSmall);
-                    }
-                    if (m.PingIsGame || m.PingBlocked)
-                    {
-                        y += 14;
-                        Label(g, m.PingBlocked ? Lang.T("o servidor do jogo n\u00E3o responde a ping; mostrando o geral") : Lang.T("servidor do jogo: ") + AppSettings.Hide(m.PingTarget), pad + 4, y, TextDim, fSmall);
-                    }
-                    y += 16;
-                }
-                y += 4;
+                bool act = GameAnalyzer.Active;
+                Limit lim = act ? GameAnalyzer.Current : Limit.None;
+                string tip = act ? LimitText.Tip(lim, GameAnalyzer.CpuOneCore) : Lang.T("Abra um jogo para ver o que limita o desempenho.");
+                float tw = width - 12 - 36;
+                float th = g.MeasureString(tip, fSmall, (int)tw).Height;
+                float lh = 20 + (act ? 16 : 0) + th;
+                RoundRect(g, new RectangleF(6, y, width - 12, lh), 10, CardFill, CardLine, 1);
+                Color dc = !act ? TextDim : ((lim == Limit.None || lim == Limit.Cap) ? Good : (lim == Limit.Temp ? Crit : Warn));
+                g.FillEllipse(B(dc), 18, y + 14, 7, 7);
+                float ly = y + 9;
+                if (act) { g.DrawString(Lang.T("O que limita agora: ") + LimitText.Short(lim), fSection, B(TextC), 32, ly); ly += 16; }
+                g.DrawString(tip, fSmall, B(TextDim), new RectangleF(32, ly, tw, th + 2));
+                y += lh + 6;
             }
 
             // Temperaturas
@@ -4175,7 +4161,12 @@ namespace PCMonitor
                 y += 4;
             }
 
-            contentHeight = y + 8;
+            CardEnd(y + 2);
+            contentHeight = y + 10;
+            bool same = cardsCur.Count == cardsPrev.Count;
+            for (int i = 0; same && i < cardsCur.Count; i++) same = cardsCur[i] == cardsPrev[i];
+            List<RectangleF> t = cardsPrev; cardsPrev = cardsCur; cardsCur = t;
+            if (!same) try { BeginInvoke(new MethodInvoker(Invalidate)); } catch { }   // os cartoes mudaram: redesenha ja com o fundo certo
         }
     }
 
@@ -4697,6 +4688,14 @@ namespace PCMonitor
             Label zl = Lbl(p, zt.Value + "%", 340, y + 6, 60, 20);
             zt.Scroll += delegate { AppSettings.Zoom = zt.Value; zl.Text = zt.Value + "%"; hud.ApplySettings(); };
             refreshers.Add(delegate { zt.Value = Math.Max(80, Math.Min(150, AppSettings.Zoom)); zl.Text = zt.Value + "%"; });
+            y += 50;
+
+            Lbl(p, Lang.T("Tamanho da barra compacta"), 8, y, 300, 20); y += 20;
+            TrackBar bzt = new TrackBar(); bzt.Minimum = 80; bzt.Maximum = 180; bzt.TickFrequency = 10; bzt.LargeChange = 10;
+            bzt.Value = Math.Max(80, Math.Min(180, AppSettings.BarZoom)); bzt.SetBounds(8, y, 320, 40); p.Controls.Add(bzt);
+            Label bzl = Lbl(p, bzt.Value + "%", 340, y + 6, 60, 20);
+            bzt.Scroll += delegate { AppSettings.BarZoom = bzt.Value; bzl.Text = bzt.Value + "%"; hud.ApplySettings(); };
+            refreshers.Add(delegate { bzt.Value = Math.Max(80, Math.Min(180, AppSettings.BarZoom)); bzl.Text = bzt.Value + "%"; });
             y += 50;
 
             Section(p, Lang.T("Posi\u00E7\u00E3o e comportamento"), ref y);

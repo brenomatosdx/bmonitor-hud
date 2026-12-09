@@ -1,46 +1,46 @@
-324|nvidia share
-328|-duplicatescheme 
-329|/changename 
-330|/setactive 
-331|/delete 
-333| SUB_PROCESSOR SYSCOOLPOL 1
-334| SUB_PROCESSOR PROCTHROTTLEMIN 100
-335| SUB_VIDEO VIDEOIDLE 0
-336| SUB_SLEEP STANDBYIDLE 0
-337| SUB_PCIEXPRESS ASPM 0
-338| SUB_PROCESSOR PROCTHROTTLEMAX 100
-339| SUB_PROCESSOR PERFBOOSTMODE 2
-340| SUB_PROCESSOR PERFEPP 0
-341| SUB_PROCESSOR CPMINCORES 100
-342| SUB_PROCESSOR CPMAXCORES 100
-343| 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0
-351|-install -silent
-352|-uninstall -silent
-353|GPU Engine
-354|Utilization Percentage
-372|--query-gpu=utilization.gpu,temperature.gpu,power.draw,name --format=csv,noheader,nounits -lms 1500
-414|Segoe UI Symbol
-415|BMonitor HUD
-524|Segoe UI
-531|Windows
-776|★ ProPrayer
-777|ProPrayer ★ tema secreto
-778|⚔ Fatality
-779|FATALITY ⚔ tema secreto
-1199|streamlabs obs
-1612|nvidia overlay
-1613|nvidia app
-1614|dedicated server
-1615|unreal engine
-1718|" --desinstalar
-1719|@echo off
-1720|tasklist /FI "PID eq 
-1721|" 2>nul | find "
-1722|" >nul
-1723|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
-1724|del /f /q "
-1725|" 2>nul
-1726|rmdir "
-1727|start "" "
-1740|rmdir /s /q "
-2240|nvidia display
+339|nvidia share
+343|-duplicatescheme 
+344|/changename 
+345|/setactive 
+346|/delete 
+348| SUB_PROCESSOR SYSCOOLPOL 1
+349| SUB_PROCESSOR PROCTHROTTLEMIN 100
+350| SUB_VIDEO VIDEOIDLE 0
+351| SUB_SLEEP STANDBYIDLE 0
+352| SUB_PCIEXPRESS ASPM 0
+353| SUB_PROCESSOR PROCTHROTTLEMAX 100
+354| SUB_PROCESSOR PERFBOOSTMODE 2
+355| SUB_PROCESSOR PERFEPP 0
+356| SUB_PROCESSOR CPMINCORES 100
+357| SUB_PROCESSOR CPMAXCORES 100
+358| 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0
+366|-install -silent
+367|-uninstall -silent
+368|GPU Engine
+369|Utilization Percentage
+387|--query-gpu=utilization.gpu,temperature.gpu,power.draw,name --format=csv,noheader,nounits -lms 1500
+429|Segoe UI Symbol
+430|BMonitor HUD
+532|Segoe UI
+539|Windows
+787|★ ProPrayer
+788|ProPrayer ★ tema secreto
+789|⚔ Fatality
+790|FATALITY ⚔ tema secreto
+1209|streamlabs obs
+1622|nvidia overlay
+1623|nvidia app
+1624|dedicated server
+1625|unreal engine
+1728|" --desinstalar
+1729|@echo off
+1730|tasklist /FI "PID eq 
+1731|" 2>nul | find "
+1732|" >nul
+1733|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
+1734|del /f /q "
+1735|" 2>nul
+1736|rmdir "
+1737|start "" "
+1750|rmdir /s /q "
+2250|nvidia display
