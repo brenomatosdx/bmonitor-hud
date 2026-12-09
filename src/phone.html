@@ -492,6 +492,9 @@ html.hasbg .dkb{box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -14px 24p
 var K='@@K@@',S=@@S@@,MOODS=@@M@@;
 var PCSH=location.hash;// lido antes de keepUrl() reescrever o endereco
 function ls(k,v){try{if(v===undefined)return localStorage.getItem('bm_'+k);localStorage.setItem('bm_'+k,v)}catch(e){}return null}
+// o navegador guarda os ajustes por endereco: ao trocar de endereco (reconexao, troca de PC) os ajustes vao junto no #ls= e sao copiados aqui, antes de serem lidos
+function lsPack(){var o={},i,k,v;try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(!/^bm(_|Fill_)/.test(k)||k==='bm_verR')continue;v=localStorage.getItem(k);if(v!==null&&v.length<300000)o[k]=v}}catch(e){}return JSON.stringify(o)}
+(function(){var m=/#ls=([^#]+)/.exec(PCSH),o,k;if(!m)return;try{o=JSON.parse(decodeURIComponent(m[1]));for(k in o)if(/^bm(_|Fill_)/.test(k)&&typeof o[k]==='string')localStorage.setItem(k,o[k])}catch(e){}})();
 var defs=[{k:'cpu',n:'sysProc'},{k:'gpu',n:'sysGfx'},{k:'mem',n:'sysMem'},{k:'net',n:'sysNet'}];
 var sh={},hid=(ls('hid2')||'').split(','),hist=[],last=null,fails=0,th='',lastAlert={},cols=['--lo','--mid','--hi','--cr'];
 function $(i){return document.getElementById(i)}
@@ -628,10 +631,10 @@ function pcAny(l,ms){return new Promise(function(ok,no){var n=l.length,f=0;if(!n
 function pcSeek(){var o={},me=location.hostname,c=[],i,m;try{o=JSON.parse(ls('pc')||'{}')}catch(x){}
  if(o.h&&o.h+'.local'!==me)c.push(o.h+'.local');for(i=0;o.a&&i<o.a.length;i++)if(o.a[i]!==me)c.push(o.a[i]);
  seeking=1;$('vd').textContent=S.seek;
- function found(h){seeking=0;if(fails>0)location.replace(pcUrl(h))}
+ function found(h){if(h===me){seeking=0;return}pcProbe(me,2500).then(function(){seeking=0},function(){seeking=0;if(fails>0)location.replace(pcUrl(h)+'#ls='+encodeURIComponent(lsPack()))})}
  function scan(){m=/^(\d+\.\d+\.\d+\.)(\d+)$/.exec(me);if(!m){seeking=0;return}var l=[],b=0;for(i=1;i<255;i++)if(m[1]+i!==me)l.push(m[1]+i);
   (function next(){if(fails===0){seeking=0;return}var p=l.slice(b,b+32);b+=32;if(!p.length){seeking=0;return}pcAny(p,1500).then(found,next)})()}
- pcAny(c,2500).then(found,scan)}
+ pcProbe(me,2500).then(found,function(){pcAny(c,2500).then(found,scan)})}
 function act(a,b){
  var o=b.textContent;
  fetch('/a?k='+K+'&do='+a,{method:'POST'}).then(function(r){return r.json()}).then(function(j){b.textContent=j.ok?S.done:S.fail;setTimeout(function(){b.textContent=o;tick()},1400)}).catch(function(){b.textContent=S.fail;setTimeout(function(){b.textContent=o},1400)});
@@ -1382,7 +1385,7 @@ setInterval(loadApps,4000);
 function fixAddr(){var e=$('fixA'),hn=last&&last.hn;if(!e||!hn)return;var a=hn+'.local';
  if(location.hostname===a){e.innerHTML='<h2>'+S.fixH+'</h2><div class="sub">'+S.fixOn+'</div>';return}
  pcProbe(a,3000).then(function(){var x=$('fixA');if(!x)return;x.innerHTML='<h2>'+S.fixH+'</h2><div class="mt"><div class="sub" style="margin:0 0 10px">'+esc(S.fixT.replace('{0}',a+':8765'))+'</div><button class="btn ok" id="fixG">'+S.fixGo+'</button></div>';
-  $('fixG').onclick=function(){location.href=pcUrl(a)}}).catch(function(){})}
+  $('fixG').onclick=function(){location.href=pcUrl(a)+'#ls='+encodeURIComponent(lsPack())}}).catch(function(){})}
 // varios PCs: cada PC guarda a lista; ao trocar de PC a lista vai junto no endereco (#pcs=) e o outro PC aprende
 function pcsGet(){try{var a=JSON.parse(ls('pcs')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function pcsOk(u){return/^http:\/\/[^\/\s#?]+\/\?k=[^&#\s]+$/.test(u||'')}
