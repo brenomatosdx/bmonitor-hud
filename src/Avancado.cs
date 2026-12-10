@@ -640,7 +640,8 @@ namespace PCMonitor
                 System.Collections.Specialized.NameValueCollection qq = c.Request.QueryString;
                 string sig = (string.IsNullOrEmpty(tk) ? "sem-token" : "com-token") + " nivel=" + RemoteControl.LevelOf(tk)
                     + (qq["s"] != null ? " [app=" + qq["s"] + " token-no-endereco=" + qq["u"] + " token-guardado=" + qq["l"] + " inicio=" + (qq["f"] ?? "") + "]" : "");
-                if (c.Request.HttpMethod == "GET" && path != "/")   // consultas repetidas (numeros, musica, processos...) so entram no registro na primeira vez
+                // consultas repetidas (numeros, musica, processos...) e o arrastar das barras de volume so entram no registro na primeira vez
+                if ((c.Request.HttpMethod == "GET" && path != "/") || path == "/x/vol" || path == "/x/dcvol" || path == "/x/mixset")
                 {
                     lock (seenReq) { string old; if (seenReq.TryGetValue(ip + path, out old) && old == sig) return; seenReq[ip + path] = sig; }
                 }

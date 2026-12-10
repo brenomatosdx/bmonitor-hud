@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.14.6.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.14.6.0")]
+[assembly: System.Reflection.AssemblyVersion("2.14.7.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.14.7.0")]
 
 namespace PCMonitor
 {
@@ -5317,11 +5317,13 @@ namespace PCMonitor
             Label phoneInfo = Lbl(p, "", 228, y + 112, 300, 34); phoneInfo.ForeColor = Theme.Dim; phoneInfo.Font = Fonts.Sans(7.75f);
             ComboBox netPick = new ComboBox(); netPick.DropDownStyle = ComboBoxStyle.DropDownList; netPick.SetBounds(228, y + 150, 300, 24); p.Controls.Add(netPick);
             bool fillingNets = false;
-            string hintText = Lang.T("Aponte a câmera do celular para o código ou copie o endereço para abrir em outra tela, como um segundo monitor. O aparelho precisa estar na mesma rede do PC; se o PC estiver em duas redes, escolha abaixo a certa.");
-            Label qrHint = Lbl(p, "", 228, y, 300, 66); qrHint.ForeColor = Theme.Text;
+            string hintText = Lang.T("Aponte a câmera do celular para o código ou copie o endereço.");
+            Label qrHint = Lbl(p, "", 228, y, 270, 44); qrHint.ForeColor = Theme.Text;
+            HelpMark(p, 504, y, Lang.T("O aparelho precisa estar na mesma rede do PC. Se o PC estiver em duas redes, escolha a certa na lista abaixo."));
             Button phoneCopy = new GamerButton(); phoneCopy.Text = Lang.T("Copiar endereço"); phoneCopy.SetBounds(228, y + 76, 180, 28);   // ao lado: Ver tutorial
             Action refreshPhone = null;
-            Chk(p, Lang.T("Mostrar os números do PC no navegador de outro aparelho ou tela"), 20, y - 30, 480, 24,
+            HelpMark(p, 478, y - 28, Lang.T("Libera a porta 8765 no firewall só para a sua rede local e tira a liberação ao desligar. Quem tiver o link, na sua rede, vê os números do PC."));
+            Chk(p, Lang.T("Mostrar os números do PC em outro aparelho ou tela"), 20, y - 30, 450, 24,
                 delegate { return AppSettings.PhoneOn; }, delegate(bool v) { AppSettings.PhoneOn = v; hud.SyncPhone(); if (refreshPhone != null) refreshPhone(); }, false);
             refreshPhone = delegate
             {
@@ -5349,25 +5351,26 @@ namespace PCMonitor
             y += 186;
             // segunda tela neste PC: endereco que nunca muda, numa janela propria no outro monitor
             GamerButton screen2 = new GamerButton(); screen2.Text = Lang.T("Abrir na segunda tela"); screen2.SetBounds(38, y, 176, 28); p.Controls.Add(screen2);
-            Label screen2Info = Lbl(p, Lang.T("Abre o painel numa janela própria no outro monitor deste PC. O endereço não muda, então a organização fica salva nas atualizações."), 228, y - 2, 300, 34); screen2Info.ForeColor = Theme.Dim; screen2Info.Font = Fonts.Sans(7.75f);
+            new ToolTip().SetToolTip(screen2, Lang.T("Abre o painel numa janela própria no outro monitor deste PC."));
             screen2.Click += delegate { if (!PhoneServer.OpenOnSecondScreen()) MessageBox.Show(this, Lang.T("Ligue o painel acima para abrir a segunda tela."), Lang.T("BMonitor HUD"), MessageBoxButtons.OK, MessageBoxIcon.Information); };
             y += 40;
-            Label phoneNote = Lbl(p, Lang.T("Enquanto o painel estiver ligado, o programa libera sozinho a porta 8765 no firewall do Windows, só para a sua rede local, e remove a liberação ao desligar. A chave no endereço protege o acesso: quem tiver o link, na sua rede, vê os números do PC."), 38, y, 490, 66); phoneNote.ForeColor = Theme.Dim; y += 72;
             // controle pelo mesmo painel (antes era uma secao separada): o aparelho escolhe o nivel ao abrir o QR ou o link
-            Chk(p, Lang.T("Permitir controlar o PC por esses aparelhos (programas, volume, Mesa e energia)"), 20, y, 508, 34,
-                delegate { return AppSettings.RemoteOn; }, delegate(bool v) { AppSettings.RemoteOn = v; }, false); y += 40;
-            Label remNote = Lbl(p, Lang.T("Desligado por padrão. Aberto neste PC (por exemplo, num segundo monitor), o painel entra direto como Administrador. Em outro aparelho, a pessoa escolhe ao abrir: Controlar entra na hora e avisa aqui; Administrar pede o PIN. Desligar, reiniciar, suspender e forçar o fechamento de programas sempre pedem o PIN. Use só em redes em que você confia."), 38, y, 470, 96); remNote.ForeColor = Theme.Dim; y += 100;
+            Chk(p, Lang.T("Permitir controlar o PC por esses aparelhos"), 20, y, 450, 24,
+                delegate { return AppSettings.RemoteOn; }, delegate(bool v) { AppSettings.RemoteOn = v; }, false);
+            HelpMark(p, 478, y + 2, Lang.T("Programas, volume, Mesa e energia. Neste PC o painel entra como Administrador. Em outro aparelho, Controlar entra na hora e avisa aqui, e Administrar pede o PIN. Desligar, reiniciar, suspender e forçar o fechamento sempre pedem o PIN. Use só em redes de confiança."));
+            y += 34;
             GamerButton pinB = new GamerButton(); pinB.Text = RemoteControl.HasPin ? Lang.T("Alterar PIN") : Lang.T("Definir PIN"); pinB.SetBounds(38, y, 140, 30); p.Controls.Add(pinB);
+            new ToolTip().SetToolTip(pinB, Lang.T("O PIN protege as ações de Administrar e de energia."));
             pinB.Click += delegate { if (PinForm.Ask(this)) pinB.Text = Lang.T("Alterar PIN"); };
-            y += 40;
             string wakeMac = WakeInfo.Mac();
             if (wakeMac.Length > 0)
             {
-                Label wakeL = Lbl(p, Lang.T("Para ligar o PC de longe (Wake-on-LAN): ative a opção na BIOS e na placa de rede e use este endereço físico em um app de celular de Wake-on-LAN, na mesma rede: ") + wakeMac, 38, y, 364, 68);
-                GamerButton wakeB = new GamerButton(); wakeB.Text = Lang.T("Copiar o MAC"); wakeB.SetBounds(408, y + 4, 120, 28); p.Controls.Add(wakeB);
+                GamerButton wakeB = new GamerButton(); wakeB.Text = Lang.T("Copiar o MAC"); wakeB.SetBounds(188, y, 140, 30); p.Controls.Add(wakeB);   // ao lado do PIN
+                new ToolTip().SetToolTip(wakeB, Lang.T("Para ligar o PC de longe (Wake-on-LAN)") + ": " + wakeMac);
                 wakeB.Click += delegate { try { Clipboard.SetText(wakeMac); wakeB.Text = Lang.T("Copiado"); } catch { } };
-                y += 68;
+                HelpMark(p, 334, y + 5, Lang.T("Ligar o PC de longe: ative o Wake-on-LAN na BIOS e na placa de rede e use este MAC num app de Wake-on-LAN no celular, na mesma rede."));
             }
+            y += 44;
             Label devsH = Lbl(p, Lang.T("Aparelhos pareados"), 38, y, 470, 20); devsH.ForeColor = Theme.Text; y += 22;
             ListBox devs = new ListBox(); devs.SetBounds(38, y, 470, 84); p.Controls.Add(devs); y += 92;
             Action refreshDevs = delegate

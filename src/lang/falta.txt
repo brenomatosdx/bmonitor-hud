@@ -21,29 +21,27 @@
 387|--query-gpu=utilization.gpu,temperature.gpu,power.draw,name --format=csv,noheader,nounits -lms 1500
 429|Segoe UI Symbol
 430|BMonitor HUD
-532|Segoe UI
-539|Windows
-744|Abrir na segunda tela
-745|Abre o painel numa janela própria no outro monitor deste PC. O endereço não muda, então a organização fica salva nas atualizações.
-746|Ligue o painel acima para abrir a segunda tela.
-790|★ ProPrayer
-791|ProPrayer ★ tema secreto
-792|⚔ Fatality
-793|FATALITY ⚔ tema secreto
-1212|streamlabs obs
-1625|nvidia overlay
-1626|nvidia app
-1627|dedicated server
-1628|unreal engine
-1731|" --desinstalar
-1732|@echo off
-1733|tasklist /FI "PID eq 
-1734|" 2>nul | find "
-1735|" >nul
-1736|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
-1737|del /f /q "
-1738|" 2>nul
-1739|rmdir "
-1740|start "" "
-1753|rmdir /s /q "
-2253|nvidia display
+515|nenhum
+533|Segoe UI
+540|Windows
+794|★ ProPrayer
+795|ProPrayer ★ tema secreto
+796|⚔ Fatality
+797|FATALITY ⚔ tema secreto
+1216|streamlabs obs
+1629|nvidia overlay
+1630|nvidia app
+1631|dedicated server
+1632|unreal engine
+1735|" --desinstalar
+1736|@echo off
+1737|tasklist /FI "PID eq 
+1738|" 2>nul | find "
+1739|" >nul
+1740|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
+1741|del /f /q "
+1742|" 2>nul
+1743|rmdir "
+1744|start "" "
+1757|rmdir /s /q "
+2257|nvidia display
