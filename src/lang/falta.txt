@@ -23,24 +23,27 @@
 430|BMonitor HUD
 532|Segoe UI
 539|Windows
-787|★ ProPrayer
-788|ProPrayer ★ tema secreto
-789|⚔ Fatality
-790|FATALITY ⚔ tema secreto
-1209|streamlabs obs
-1622|nvidia overlay
-1623|nvidia app
-1624|dedicated server
-1625|unreal engine
-1728|" --desinstalar
-1729|@echo off
-1730|tasklist /FI "PID eq 
-1731|" 2>nul | find "
-1732|" >nul
-1733|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
-1734|del /f /q "
-1735|" 2>nul
-1736|rmdir "
-1737|start "" "
-1750|rmdir /s /q "
-2250|nvidia display
+744|Abrir na segunda tela
+745|Abre o painel numa janela própria no outro monitor deste PC. O endereço não muda, então a organização fica salva nas atualizações.
+746|Ligue o painel acima para abrir a segunda tela.
+790|★ ProPrayer
+791|ProPrayer ★ tema secreto
+792|⚔ Fatality
+793|FATALITY ⚔ tema secreto
+1212|streamlabs obs
+1625|nvidia overlay
+1626|nvidia app
+1627|dedicated server
+1628|unreal engine
+1731|" --desinstalar
+1732|@echo off
+1733|tasklist /FI "PID eq 
+1734|" 2>nul | find "
+1735|" >nul
+1736|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
+1737|del /f /q "
+1738|" 2>nul
+1739|rmdir "
+1740|start "" "
+1753|rmdir /s /q "
+2253|nvidia display

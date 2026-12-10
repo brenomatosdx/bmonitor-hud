@@ -489,10 +489,12 @@ html.hasbg .dkb{box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -14px 24p
 <div class="ins" id="ins" hidden><span id="instT"></span><button id="instX"></button></div>
 <div class="foot" id="foot"></div>
 <script>
-var K='@@K@@',S=@@S@@,MOODS=@@M@@;
+var K='@@K@@',S=@@S@@,MOODS=@@M@@,SELF='@@SELF@@'==='1';
 var PCSH=location.hash;// lido antes de keepUrl() reescrever o endereco
 function ls(k,v){try{if(v===undefined)return localStorage.getItem('bm_'+k);localStorage.setItem('bm_'+k,v)}catch(e){}return null}
 // o navegador guarda os ajustes por endereco: ao trocar de endereco (reconexao, troca de PC) os ajustes vao junto no #ls= e sao copiados aqui, antes de serem lidos
+// LOOP: painel aberto pelo endereco local do PC (127.0.0.1), que nunca muda
+var LOOP=/^(127\.\d+\.\d+\.\d+|localhost|\[::1\])$/.test(location.hostname);
 function lsPack(){var o={},i,k,v;try{for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(!/^bm(_|Fill_)/.test(k)||k==='bm_verR')continue;v=localStorage.getItem(k);if(v!==null&&v.length<300000)o[k]=v}}catch(e){}return JSON.stringify(o)}
 (function(){var m=/#ls=([^#]+)/.exec(PCSH),o,k;if(!m)return;try{o=JSON.parse(decodeURIComponent(m[1]));for(k in o)if(/^bm(_|Fill_)/.test(k)&&typeof o[k]==='string')localStorage.setItem(k,o[k])}catch(e){}})();
 var defs=[{k:'cpu',n:'sysProc'},{k:'gpu',n:'sysGfx'},{k:'mem',n:'sysMem'},{k:'net',n:'sysNet'}];
@@ -619,21 +621,21 @@ function dbg(){var sa=(navigator.standalone||(window.matchMedia&&matchMedia('(di
 // o PC atualizou ou foi recompilado: recarrega a pagina para pegar o painel novo (uma vez por versao)
 var VER='';function verCheck(d){if(!d.ver)return;if(!VER){VER=d.ver;return}if(d.ver!==VER&&ls('verR')!==d.ver){ls('verR',d.ver);location.reload()}}
 function tick(){
- fetch('/d?k='+K+dbg(),{cache:'no-store',headers:hd()}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){fails=0;verCheck(d);paint(d)}).catch(function(){fails++;if(fails>=2){$('dot').className='off';$('mood').textContent=S.off;$('vd').textContent=seeking?S.seek:''}if(fails>=4&&!seeking&&fails%20===4)pcSeek()});
+ fetch('/d?k='+K+dbg(),{cache:'no-store',headers:hd()}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){fails=0;scanN=0;scanAt=0;verCheck(d);paint(d)}).catch(function(){fails++;if(fails>=2){$('dot').className='off';$('mood').textContent=S.off;$('vd').textContent=seeking?S.seek:''}if(fails>=4&&!seeking&&fails%20===4)pcSeek()});
 }
 // reconexao: o painel guarda o nome e os IPs do PC; se o PC some (IP mudou), procura pelo nome.local, pelos IPs guardados e pela rede e abre o endereco novo
-var seeking=0;
+var seeking=0,scanN=0,scanAt=0;// scanN/scanAt: a varredura da rede vai se espacando (30 s, 1 min, 2 min... ate 15 min) enquanto o PC nao volta
 function pcRemember(d){if(!d.hn&&!d.ad)return;var v=JSON.stringify({h:d.hn||'',a:d.ad||[]});if(ls('pc')!==v)ls('pc',v)}
 function pcUrl(h){return'http://'+h+':8765/?k='+encodeURIComponent(K)+(TK?'&t='+TK:'')}
 function pcProbe(h,ms){var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort()},ms);
  return fetch('http://'+h+':8765/p?k='+encodeURIComponent(K),{cache:'no-store',mode:'cors',signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j.ok)throw 0;return h})}
 function pcAny(l,ms){return new Promise(function(ok,no){var n=l.length,f=0;if(!n){no();return}l.forEach(function(h){pcProbe(h,ms).then(ok,function(){if(++f>=n)no()})})})}
-function pcSeek(){var o={},me=location.hostname,c=[],i,m;try{o=JSON.parse(ls('pc')||'{}')}catch(x){}
+function pcSeek(){if(LOOP)return;var o={},me=location.hostname,c=[],i,m;try{o=JSON.parse(ls('pc')||'{}')}catch(x){}
  if(o.h&&o.h+'.local'!==me)c.push(o.h+'.local');for(i=0;o.a&&i<o.a.length;i++)if(o.a[i]!==me)c.push(o.a[i]);
  seeking=1;$('vd').textContent=S.seek;
  function found(h){if(h===me){seeking=0;return}pcProbe(me,2500).then(function(){seeking=0},function(){seeking=0;if(fails>0)location.replace(pcUrl(h)+'#ls='+encodeURIComponent(lsPack()))})}
- function scan(){m=/^(\d+\.\d+\.\d+\.)(\d+)$/.exec(me);if(!m){seeking=0;return}var l=[],b=0;for(i=1;i<255;i++)if(m[1]+i!==me)l.push(m[1]+i);
-  (function next(){if(fails===0){seeking=0;return}var p=l.slice(b,b+32);b+=32;if(!p.length){seeking=0;return}pcAny(p,1500).then(found,next)})()}
+ function scan(){if(document.hidden||Date.now()<scanAt){seeking=0;return}m=/^(\d+\.\d+\.\d+\.)(\d+)$/.exec(me);if(!m){seeking=0;return}var l=[],b=0;for(i=1;i<255;i++)if(m[1]+i!==me)l.push(m[1]+i);
+  (function next(){if(fails===0){seeking=0;return}var p=l.slice(b,b+32);b+=32;if(!p.length){seeking=0;scanAt=Date.now()+Math.min(9e5,3e4*Math.pow(2,scanN++));return}pcAny(p,1500).then(found,next)})()}
  pcProbe(me,2500).then(found,function(){pcAny(c,2500).then(found,scan)})}
 function act(a,b){
  var o=b.textContent;
@@ -658,6 +660,8 @@ $('bAw').hidden=false;$('bAw').onclick=function(){wl=!wl;wake(wl);this.style.col
 $('foot').textContent=S.foot;
 // ---------- controle do PC (aparelho pareado) ----------
 var hintInit=0,autoTried=0,TK=(function(){var m=/[?&]t=([0-9a-fA-F]{16,128})/.exec(location.search);if(m){ls('tk',m[1]);return m[1]}return ls('tk')||''})(),LV=0,view='main',pinMem='',pinT=0,cur=null;
+// segunda tela no proprio PC aberta pelo IP da rede: muda uma vez para 127.0.0.1 (o IP pode mudar e o navegador perderia os ajustes), levando os ajustes junto
+if(SELF&&!LOOP)location.replace('http://127.0.0.1:'+(location.port||'8765')+'/?k='+encodeURIComponent(K)+(TK?'&t='+TK:'')+'#ls='+encodeURIComponent(lsPack()));
 function hd(x){var h={},k;if(TK)h['X-Tk']=TK;if(x)for(k in x)h[k]=x[k];return h}
 function api(p,m,x){return fetch(p+(p.indexOf('?')<0?'?':'&')+'k='+K,{method:m||'GET',headers:hd(x),cache:'no-store'}).then(function(r){return r.json().then(function(j){j._s=r.status;return j})})}
 function toast(t){var a=$('al');a.textContent=t;a.className='al show';setTimeout(function(){a.className='al'},3500)}
@@ -1383,14 +1387,16 @@ function loadApps(){
 setInterval(loadApps,4000);
 // endereco fixo: o nome do PC na rede (nome.local) nao muda quando o IP muda; so aparece se o celular consegue abrir por ele
 function fixAddr(){var e=$('fixA'),hn=last&&last.hn;if(!e||!hn)return;var a=hn+'.local';
- if(location.hostname===a){e.innerHTML='<h2>'+S.fixH+'</h2><div class="sub">'+S.fixOn+'</div>';return}
+ if(location.hostname===a||LOOP){e.innerHTML='<h2>'+S.fixH+'</h2><div class="sub">'+S.fixOn+'</div>';return}
  pcProbe(a,3000).then(function(){var x=$('fixA');if(!x)return;x.innerHTML='<h2>'+S.fixH+'</h2><div class="mt"><div class="sub" style="margin:0 0 10px">'+esc(S.fixT.replace('{0}',a+':8765'))+'</div><button class="btn ok" id="fixG">'+S.fixGo+'</button></div>';
   $('fixG').onclick=function(){location.href=pcUrl(a)+'#ls='+encodeURIComponent(lsPack())}}).catch(function(){})}
 // varios PCs: cada PC guarda a lista; ao trocar de PC a lista vai junto no endereco (#pcs=) e o outro PC aprende
 function pcsGet(){try{var a=JSON.parse(ls('pcs')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function pcsOk(u){return/^http:\/\/[^\/\s#?]+\/\?k=[^&#\s]+$/.test(u||'')}
 function pcsMerge(list){var a=pcsGet();(list||[]).forEach(function(p){if(!p||!p.k||!pcsOk(p.u))return;var e={k:String(p.k).slice(0,80),n:String(p.n||'PC').slice(0,24),u:p.u},i=-1;a.forEach(function(x,j){if(x.k===e.k)i=j});if(i<0)a.push(e);else a[i]=e});ls('pcs',JSON.stringify(a.slice(0,8)));pcsDraw()}
-function pcsSelf(d){var me={k:K,n:d.hn||d.title||'PC',u:location.origin+'/?k='+encodeURIComponent(K)},f=pcsGet().filter(function(x){return x.k===K})[0];if(!f||f.n!==me.n||f.u!==me.u)pcsMerge([me])}
+// o endereco deste PC para os outros PCs: aberto por 127.0.0.1, vai o IP da rede (127.0.0.1 em outro PC seria ele mesmo)
+function pcsMine(d){if(!LOOP)return location.origin;d=d||last;return d&&d.ad&&d.ad[0]?'http://'+d.ad[0]+':'+(location.port||'8765'):''}
+function pcsSelf(d){var o=pcsMine(d);if(!o)return;var me={k:K,n:d.hn||d.title||'PC',u:o+'/?k='+encodeURIComponent(K)},f=pcsGet().filter(function(x){return x.k===K})[0];if(!f||f.n!==me.n||f.u!==me.u)pcsMerge([me])}
 function pcsDraw(){var e=$('pcs'),a=pcsGet(),h='';if(!e)return;if(a.length<2){e.hidden=true;return}
  a.forEach(function(p,i){h+='<button type="button" data-i="'+i+'"'+(p.k===K?' class="on"':'')+'>'+esc(p.n)+'</button>'});
  if(e.getAttribute('data-h')!==h){e.setAttribute('data-h',h);e.innerHTML=h}e.hidden=false}
@@ -1401,7 +1407,7 @@ function pcsCopy(t){var x=document.createElement('textarea'),ok=false;x.value=t;
 function pcsSet(){var e=$('pcsA');if(!e)return;var a=pcsGet(),h='<h2>'+S.pcsH+'</h2><div class="sub" style="margin:0 0 10px">'+esc(S.pcsT)+'</div>';
  a.forEach(function(p,i){if(p.k!==K)h+='<div class="cr"><span>'+esc(p.n)+'</span><button class="btn" type="button" data-del="'+i+'">'+S.pcsDel+'</button></div>'});
  h+='<div class="pcr"><button class="btn" type="button" id="pcsC">'+S.pcsCopy+'</button><button class="btn ok" type="button" id="pcsN">'+S.pcsAdd+'</button></div>';e.innerHTML=h;
- $('pcsC').onclick=function(){pcsCopy(location.origin+'/?k='+encodeURIComponent(K))};
+ $('pcsC').onclick=function(){var o=pcsMine();if(o)pcsCopy(o+'/?k='+encodeURIComponent(K))};
  $('pcsN').onclick=function(){var t=prompt(S.pcsAsk);if(!t)return;var u;try{u=new URL(t.trim())}catch(x){toast(S.pcsBad);return}var k=u.searchParams.get('k');if(!k||u.protocol!=='http:'){toast(S.pcsBad);return}if(k===K){toast(S.pcsSame);return}pcsMerge([{k:k,n:u.hostname,u:u.origin+'/?k='+encodeURIComponent(k)}]);pcsSet();toast(S.pcsDone)};
  e.onclick=function(ev){var b=ev.target.closest('[data-del]');if(!b)return;var a2=pcsGet();a2.splice(+b.getAttribute('data-del'),1);ls('pcs',JSON.stringify(a2));pcsDraw();pcsSet()}}
 // Painel: musica tocando agora (capa, nome e pausar) e botoes rapidos

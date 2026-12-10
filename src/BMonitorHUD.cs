@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.14.5.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.14.5.0")]
+[assembly: System.Reflection.AssemblyVersion("2.14.6.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.14.6.0")]
 
 namespace PCMonitor
 {
@@ -26,11 +26,31 @@ namespace PCMonitor
 
     public static class Log
     {
+        static readonly object sync = new object();
+        static int writes;
+        const int MaxBytes = 2 * 1024 * 1024, KeepBytes = 1024 * 1024;   // o registro nunca passa de ~2 MB: ao passar, fica so o ultimo 1 MB
         public static void Write(string msg)
         {
             string line = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + msg + "\r\n";
-            try { File.AppendAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "BMonitorHUD.log"), line); return; } catch { }
-            try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "BMonitorHUD.log"), line); } catch { }
+            lock (sync)
+            {
+                bool check = writes++ % 200 == 0;   // confere o tamanho ao abrir o programa e a cada 200 linhas
+                foreach (string p in new string[] { Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "BMonitorHUD.log"), Path.Combine(Path.GetTempPath(), "BMonitorHUD.log") })
+                    try { if (check) Trim(p); File.AppendAllText(p, line); return; } catch { }
+            }
+        }
+        static void Trim(string p)
+        {
+            try
+            {
+                FileInfo fi = new FileInfo(p); if (!fi.Exists || fi.Length <= MaxBytes) return;
+                byte[] all = File.ReadAllBytes(p); int from = all.Length - KeepBytes;
+                while (from < all.Length && all[from] != (byte)'\n') from++;   // comeca numa linha inteira
+                from++; if (from >= all.Length) return;
+                byte[] keep = new byte[all.Length - from]; Buffer.BlockCopy(all, from, keep, 0, keep.Length);
+                File.WriteAllBytes(p, keep);
+            }
+            catch { }
         }
 
         // Ultimas linhas do log (ele fica ao lado do programa, ou em Temp quando a pasta nao aceita gravacao)
@@ -2356,7 +2376,7 @@ namespace PCMonitor
 
         // ── Barra compacta ──
         const int TopBarWidth = 740;
-        const int TopBarHeight = 34;   // estilo Cockpit: barra mais alta, com celulas (em 100%)
+        const int TopBarHeight = 26;   // estilo Cockpit: barra mais alta, com celulas (em 100%)
         static float BZ { get { return AppSettings.BarZoom / 100f; } }          // tamanho da barra compacta escolhido nos Ajustes
         static int BarH { get { return (int)Math.Round(TopBarHeight * BZ); } }
         const int TopBarY = 0;
@@ -3589,7 +3609,7 @@ namespace PCMonitor
                 else if (m.GpuUsage >= 0) { big = m.GpuUsage.ToString(); unit = "%"; bc = BarColor(m.GpuUsage); }
                 if (m.GpuUsage >= 0) { meter = m.GpuUsage; mc = GameAnalyzer.Active && GameAnalyzer.Current == Limit.Gpu ? Good : MeterColor(m.GpuUsage); }
                 if (m.GpuMemTotalMB >= 1024 && m.GpuMemUsedMB >= 0) sub = "VRAM " + (m.GpuMemUsedMB / 1024.0).ToString("0.0") + Lang.T(" de ") + (m.GpuMemTotalMB / 1024.0).ToString("0") + " GB";
-                if (m.GpuPower > 0) sub += (sub.Length > 0 ? " \u00B7 " : "") + m.GpuPower + " W";
+                if (m.GpuPower > 0) sub += (sub.Length > 0 ? "\n" : "") + m.GpuPower + " W";
             }
             else if (kind == 1)
             {
@@ -3599,7 +3619,7 @@ namespace PCMonitor
                 meter = m.CpuTotal; mc = GameAnalyzer.Active && GameAnalyzer.Current == Limit.Cpu ? Good : MeterColor(m.CpuTotal);
                 int n = m.CpuCores != null ? m.CpuCores.Length : 0;
                 if (n > 0) sub = n + Lang.T(" n\u00FAcleos ativos");
-                if (m.CpuPower > 0) sub += (sub.Length > 0 ? " \u00B7 " : "") + m.CpuPower + " W";
+                if (m.CpuPower > 0) sub += (sub.Length > 0 ? "\n" : "") + m.CpuPower + " W";
             }
             else if (kind == 2)
             {
@@ -3611,9 +3631,9 @@ namespace PCMonitor
             else
             {
                 title = m.PingIsGame ? Lang.T("Ping do jogo") : "Ping";
-                big = m.PingMs >= 0 ? m.PingMs.ToString() : "--"; unit = "ms"; bc = m.PingMs >= 0 ? PingColor(m.PingMs) : TextDim;
+                big = m.PingMs >= 0 ? m.PingMs.ToString() : "--"; unit = "ms"; bc = m.PingMs < 0 ? TextDim : (m.PingMs < 80 ? TextC : PingColor(m.PingMs));   // neutro ate 80 ms, como na barra
                 if (m.PingAvg >= 0) right = Lang.T("perda ") + m.PingLoss + "%";
-                sub = (m.PingAvg >= 0 ? "jitter " + m.PingJitter + " ms \u00B7 " : "") + "\u2193 " + Speed(m.NetDown) + "  \u2191 " + Speed(m.NetUp);
+                sub = (m.PingAvg >= 0 ? "jitter " + m.PingJitter + " ms\n" : "") + "\u2193 " + Speed(m.NetDown) + "\n\u2191 " + Speed(m.NetUp);
             }
             g.DrawString(title, fNormal, B(TextDim), ix, ty);
             float vy = ty + 17;
@@ -3715,9 +3735,9 @@ namespace PCMonitor
                     try
                     {
                         AppSettings.Colors[6] = Color.Black;
-                        using (Graphics g = Graphics.FromImage(full)) { g.Clear(Color.Transparent); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias; g.ScaleTransform(BZ, BZ); PaintCompact(g, w / BZ, h / BZ); }
+                        using (Graphics g = Graphics.FromImage(full)) { g.Clear(Color.Transparent); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; g.ScaleTransform(BZ, BZ); PaintCompact(g, w / BZ, h / BZ); }
                         AppSettings.Colors[6] = Color.White;
-                        using (Graphics g2 = Graphics.FromImage(bg)) { g2.Clear(Color.Transparent); g2.SmoothingMode = SmoothingMode.AntiAlias; g2.TextRenderingHint = TextRenderingHint.AntiAlias; g2.ScaleTransform(BZ, BZ); PaintCompact(g2, w / BZ, h / BZ); }
+                        using (Graphics g2 = Graphics.FromImage(bg)) { g2.Clear(Color.Transparent); g2.SmoothingMode = SmoothingMode.AntiAlias; g2.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; g2.ScaleTransform(BZ, BZ); PaintCompact(g2, w / BZ, h / BZ); }
                     }
                     finally { AppSettings.Colors[6] = keep; }
                     Rectangle r = new Rectangle(0, 0, w, h);
@@ -3826,15 +3846,15 @@ namespace PCMonitor
         float CW(string t, Font f) { return t.Length == 0 ? 0 : g0W(t, f); }
         Graphics mg;
         float g0W(string t, Font f) { return mg.MeasureString(t, f, 0, sfTight).Width; }
-        float LblDy { get { return (fCompact.GetHeight() - fCompactLabel.GetHeight()) * 0.78f; } }   // rotulo pequeno na mesma linha de base do numero
+        float LblDy { get { return (float)Math.Round((fCompact.GetHeight() - fCompactLabel.GetHeight()) * 0.78f); } }   // rotulo pequeno na mesma linha de base do numero
         void CCell(Graphics g, ref bool any)
         {
-            if (any) { cx += 6; g.DrawLine(P(CellLine, 1), cx, 0, cx, TopBarHeight); cx += 12; }   // 12 px de cada lado (6 ja vem do ultimo valor)
+            if (any) { cx = (float)Math.Round(cx + 6) + 0.5f; g.DrawLine(P(CellLine, 1), cx, 0, cx, TopBarHeight); cx += 11.5f; }   // linha no centro do pixel: nitida   // 12 px de cada lado (6 ja vem do ultimo valor)
             any = true;
         }
-        void CLbl(Graphics g, string t) { mg = g; g.DrawString(t, fCompactLabel, B(TextDim), cx, cy + LblDy, sfTight); cx += CW(t, fCompactLabel) + 6; }
-        void CVal(Graphics g, string t, string sample, Color c) { mg = g; g.DrawString(t, fCompact, B(c), cx, cy, sfTight); cx += Math.Max(CW(t, fCompact), CW(sample, fCompact)) + 6; }
-        void CSuf(Graphics g, string t, string sample, Color c) { mg = g; g.DrawString(t, fCompactLabel, B(c), cx, cy + LblDy, sfTight); cx += Math.Max(CW(t, fCompactLabel), CW(sample, fCompactLabel)) + 6; }
+        void CLbl(Graphics g, string t) { mg = g; g.DrawString(t, fCompactLabel, B(TextDim), (float)Math.Round(cx), cy + LblDy, sfTight); cx += CW(t, fCompactLabel) + 6; }
+        void CVal(Graphics g, string t, string sample, Color c) { mg = g; g.DrawString(t, fCompact, B(c), (float)Math.Round(cx), cy, sfTight); cx += Math.Max(CW(t, fCompact), CW(sample, fCompact)) + 6; }
+        void CSuf(Graphics g, string t, string sample, Color c) { mg = g; g.DrawString(t, fCompactLabel, B(c), (float)Math.Round(cx), cy + LblDy, sfTight); cx += Math.Max(CW(t, fCompactLabel), CW(sample, fCompactLabel)) + 6; }
         // Primeiro valor da celula em destaque; os seguintes pequenos (com cor so quando passam do limite)
         void CPart(Graphics g, string t, string sample, Color c, ref bool first)
         {
@@ -3849,7 +3869,7 @@ namespace PCMonitor
             RoundRect(g, new RectangleF(0, 0, width, height), 10, BgDark, Color.FromArgb(255, 24, 27, 30), 1);
             SecretThemes.PaintWatermark(g, width, height, true);
             hit.Clear();
-            cx = 10; cy = (height - fCompact.GetHeight()) / 2f + 0.5f;
+            cx = 10; cy = (float)Math.Round((height - fCompact.GetHeight()) / 2f);
             bool any = false;
             bool tst = DateTime.Now < toastUntil;   // com aviso na tela, ele ocupa o lugar dos numeros (a barra nao muda de tamanho)
             float iconsW = 4 * 24 + (pendingUpdate != null ? 24 : 0);
@@ -4010,7 +4030,7 @@ namespace PCMonitor
             string gst = gameBusy ? Lang.T("aguarde") : (gon ? Lang.T("ligado") : Lang.T("desligado"));
             g.DrawString(Lang.T("Modo Gamer") + "  \u00B7  " + gst, fNormal, B(gon ? TextC : TextDim), gb.X + 22, gb.Y + 6);
             string hk = ""; try { hk = HotkeyUtil.Describe(AppSettings.HkMods[0], AppSettings.HkKeys[0]); } catch { }
-            if (hk.Length > 0) Keycap(g, hk, gb.Right - 8, gb.Y + 5);
+            if (hk.Length > 0 && hk.IndexOf("(") < 0 && hk.IndexOf(Lang.T("nenhum")) < 0) Keycap(g, hk, gb.Right - 8, gb.Y + 5);   // sem atalho: nao desenha a tecla
             hit["_game"] = gb;
             y += 32;
 
@@ -4041,8 +4061,9 @@ namespace PCMonitor
             if ((AppSettings.HideMask & 128) == 0)
             {
                 bool fstat = m.Fps > 0 && AppSettings.ShowFpsStats;
+                string cnt = m.Fps <= 0 ? "" : (m.FpsAvg <= 0 ? Lang.T("iniciando a contagem...") : (m.FpsSeconds < FpsWindowShown ? string.Format(Lang.T("contando h\u00E1 {0} de {1} (desde que o jogo come\u00E7ou)"), Mmss(m.FpsSeconds), Mmss(FpsWindowShown)) : Lang.T("tempo de quadro dos \u00FAltimos 60 s")));
                 bool fspark = m.Fps > 0 && m.FrameAvgMs > 0 && ftHist.Count >= 2;
-                float fh = 10 + 16 + (m.Fps > 0 ? 36 : 26) + (fstat ? 18 : 0) + (fspark ? 24 : 0) + 28;
+                float fh = 10 + 16 + (m.Fps > 0 ? 36 : 26) + (fstat ? 18 : 0) + (fspark ? 24 : 0) + (cnt.Length > 0 ? 28 : 4);
                 RoundRect(g, new RectangleF(6, y, width - 12, fh), 10, CardFill, CardLine, 1);
                 float fy = y + 10;
                 Label(g, Lang.T("Taxa de quadros"), pad, fy, TextDim, fNormal);
@@ -4074,8 +4095,7 @@ namespace PCMonitor
                         if (stkHist[i] > 0) g.FillRectangle(B(Crit), fr.X + fr.Width * i / Math.Max(1, ftHist.Count - 1) - 1, fr.Bottom - 3, 2, 3);
                     fy += 24;
                 }
-                string cnt = m.Fps <= 0 ? "" : (m.FpsAvg <= 0 ? Lang.T("iniciando a contagem...") : (m.FpsSeconds < FpsWindowShown ? string.Format(Lang.T("contando h\u00E1 {0} de {1} (desde que o jogo come\u00E7ou)"), Mmss(m.FpsSeconds), Mmss(FpsWindowShown)) : Lang.T("tempo de quadro dos \u00FAltimos 60 s")));
-                g.DrawString(cnt, fSmall, B(TextDim), new RectangleF(pad, fy, w, 26));
+                if (cnt.Length > 0) g.DrawString(cnt, fSmall, B(TextDim), new RectangleF(pad, fy, w, 26));
                 y += fh + 6;
             }
 
@@ -5327,6 +5347,11 @@ namespace PCMonitor
             new ToolTip().SetToolTip(tutB, Lang.T("Vídeo curto mostrando como conectar o celular, o tablet ou um segundo monitor."));
             tutB.Click += delegate { Tutorial.Open(this, Tutorial.Pairing); };
             y += 186;
+            // segunda tela neste PC: endereco que nunca muda, numa janela propria no outro monitor
+            GamerButton screen2 = new GamerButton(); screen2.Text = Lang.T("Abrir na segunda tela"); screen2.SetBounds(38, y, 176, 28); p.Controls.Add(screen2);
+            Label screen2Info = Lbl(p, Lang.T("Abre o painel numa janela própria no outro monitor deste PC. O endereço não muda, então a organização fica salva nas atualizações."), 228, y - 2, 300, 34); screen2Info.ForeColor = Theme.Dim; screen2Info.Font = Fonts.Sans(7.75f);
+            screen2.Click += delegate { if (!PhoneServer.OpenOnSecondScreen()) MessageBox.Show(this, Lang.T("Ligue o painel acima para abrir a segunda tela."), Lang.T("BMonitor HUD"), MessageBoxButtons.OK, MessageBoxIcon.Information); };
+            y += 40;
             Label phoneNote = Lbl(p, Lang.T("Enquanto o painel estiver ligado, o programa libera sozinho a porta 8765 no firewall do Windows, só para a sua rede local, e remove a liberação ao desligar. A chave no endereço protege o acesso: quem tiver o link, na sua rede, vê os números do PC."), 38, y, 490, 66); phoneNote.ForeColor = Theme.Dim; y += 72;
             // controle pelo mesmo painel (antes era uma secao separada): o aparelho escolhe o nivel ao abrir o QR ou o link
             Chk(p, Lang.T("Permitir controlar o PC por esses aparelhos (programas, volume, Mesa e energia)"), 20, y, 508, 34,

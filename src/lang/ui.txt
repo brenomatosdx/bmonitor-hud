@@ -742,1538 +742,1541 @@
 741|Endereço copiado
 742|Ver tutorial
 743|Vídeo curto mostrando como conectar o celular, o tablet ou um segundo monitor.
-744|Enquanto o painel estiver ligado, o programa libera sozinho a porta 8765 no firewall do Windows, só para a sua rede local, e remove a liberação ao desligar. A chave no endereço protege o acesso: quem tiver o link, na sua rede, vê os números do PC.
-745|Permitir controlar o PC por esses aparelhos (programas, volume, Mesa e energia)
-746|Desligado por padrão. Aberto neste PC (por exemplo, num segundo monitor), o painel entra direto como Administrador. Em outro aparelho, a pessoa escolhe ao abrir: Controlar entra na hora e avisa aqui; Administrar pede o PIN. Desligar, reiniciar, suspender e forçar o fechamento de programas sempre pedem o PIN. Use só em redes em que você confia.
-747|Alterar PIN
-748|Definir PIN
-749|Para ligar o PC de longe (Wake-on-LAN): ative a opção na BIOS e na placa de rede e use este endereço físico em um app de celular de Wake-on-LAN, na mesma rede: 
-750|Copiar o MAC
-751|Copiado
-752|Aparelhos pareados
-753|último acesso 
-754|Mudar permissão
-755|Permissão de {0} alterada para {1}.
-756|Remover todos
-757|Remover todos os aparelhos pareados?
-758|Controle do OBS (aba Stream)
-759|Ligar o controle do OBS pelo celular
-760|No OBS, ligue o servidor WebSocket (Ferramentas > Configurações do servidor WebSocket). Aqui você informa o endereço, a porta e a senha dele. A senha fica só neste PC.
-761|Endereço
-762|Porta
-763|Senha
-764|Testar conexão
-765|Salvar e conectar
-766|Editar os widgets da aba Stream...
-767|Porta inválida.
-768|Testando...
-769|Conectado ao OBS.
-770|Salvo. Conectando ao OBS...
-771|Salvo. Controle do OBS desligado.
-772|BMonitor HUD  –  versão 
-773|Iniciar o BMonitor HUD com o Windows
-774|Não foi possível alterar a inicialização com o Windows:\n
-775|Iniciar com o Windows
-776|Abre automaticamente quando você entrar no Windows, sem pedir confirmação de administrador. Se mover a pasta do programa, desligue e ligue de novo.
-777|Verificar atualizações agora
-778|Idioma / Language:
-779|Auto (Windows)
-780|Idioma alterado. Para aplicar em todo o programa (menu da bandeja e janelas abertas), feche e abra o BMonitor HUD de novo.
-781|Modo portátil (guardar os dados ao lado do programa)
-782|Não foi possível alterar o modo portátil (a pasta do programa precisa aceitar gravação):\n
-783|Modo portátil
-784|Modo portátil ligado. O histórico atual foi copiado para a pasta Dados, ao lado do programa. Feche e abra o BMonitor HUD de novo para valer.
-785|Modo portátil desligado. Feche e abra o BMonitor HUD de novo; os dados voltam para a pasta do Windows (a pasta Dados fica onde está).
-786|Para levar o programa num pen drive: copie a pasta inteira. O histórico, os relatórios e as configurações vão junto, sem deixar nada no computador onde você usar.
-787|★ ProPrayer
-788|ProPrayer ★ tema secreto
-789|⚔ Fatality
-790|FATALITY ⚔ tema secreto
-791|Voltar ao normal
-792|Copiar link para compartilhar
-793|Link copiado. Obrigado por divulgar
-794|Não consegui copiar
-795|Desinstalar o programa...
-796|Instalar no computador...
-797|Mais opções
-798|Mostrar o botão na barra de tarefas (desmarcado: fica só na bandeja, perto do relógio)
-799|Regras de automação...
-800|Quando um número passar do limite, o programa faz uma ação sozinho, como limpar a memória ou abrir um programa.
-801|Assistente de configuração...
-802|Refaz as perguntas iniciais e ajusta o programa ao seu jeito de jogar.
-803|Temperatura do processador e ventoinhas da placa-mãe
-804|O Windows só libera esses dados através de um driver. O programa já traz tudo dentro dele (componente LibreHardwareMonitor + driver PawnIO assinado). Basta instalar o driver uma vez.
-805|Usar leitura avançada de sensores
-806|Instalar driver de sensores
-807|O modo compatível com anti-cheat está ativo. Desative-o (mais abaixo) para instalar o driver.
-808|Driver de sensores
-809|Instalar o driver PawnIO agora?\n\nEle já está dentro do programa. Pode ser desinstalado aqui mesmo.
-810|Desinstalar driver
-811|Desinstalar o driver PawnIO? A temperatura da CPU e o controle das ventoinhas da placa-mãe deixam de funcionar.
-812|Atenção: alguns jogos com anti-cheat rígido podem não abrir com drivers de sensores instalados. Se isso acontecer, clique em Desinstalar driver.
-813|Créditos: LibreHardwareMonitor (MPL 2.0) e PawnIO. Detalhes no arquivo LICENCAS.txt.
-814|Modo compatível com anti-cheat
-815|Para jogos com anti-cheat rígido (FACEIT, Vanguard...): desinstala o driver, desliga a leitura avançada e a prioridade alta do jogo. 
-816|O HUD segue mostrando GPU NVIDIA, RAM, rede e FPS; ficam sem leitura a temperatura da CPU e as ventoinhas da placa-mãe.
-817|Desativar modo anti-cheat
-818|Ativar modo compatível com anti-cheat
-819|ativado
-820|desativado
-821|Ativar o modo compatível com anti-cheat?\n\nIsso vai desinstalar o driver de sensores (PawnIO), desligar a leitura avançada e a prioridade alta do jogo. Você pode reverter aqui quando quiser.\n\nSe o jogo já estiver aberto, feche-o e abra de novo depois.
-822|Desativar o modo anti-cheat?\n\nA leitura avançada volta e o driver de sensores será instalado de novo. Não faça isso com um jogo de anti-cheat rígido aberto.
-823|Modo anti-cheat
-824|Atalhos de teclado (funcionam com o jogo aberto)
-825|Clique na caixa e pressione a combinação (Ctrl, Alt ou Shift + uma tecla). Para apagar, use o botão Limpar.
-826|Ligar/desligar Modo Gamer
-827|Limpar memória RAM
-828|Mostrar/ocultar o HUD
-829|Barra compacta / janela completa
-830|Média e 1% low do FPS (ligar/desligar)
-831|Dica: evite combinações que o jogo já usa. O atalho funciona mesmo com o HUD oculto.
-832|Programas para fechar
-833|Marque os programas que você quer fechar. Janelas abertas recebem um pedido de fechamento (salve seu trabalho antes).
-834|Mostrar também programas em segundo plano (sem janela). Serão encerrados à força.
-835|Forçar o fechamento dos que não responderem (pode perder dados não salvos)
-836|Atualizar
-837|Fechar selecionados agora
-838|Salvar seleção
-839|Fechar janela
-840|(segundo plano)
-841|(não está aberto agora)
-842|Seleção salva (
-843| programa(s)).\nEla será usada pelo Modo Gamer se a opção estiver marcada.
-844|Nenhum programa marcado.
-845|Fechar 
-846| programa(s) agora?\nDados não salvos podem ser perdidos.
-847|O BMonitor HUD encontrou um erro e precisa fechar.\n\nDetalhes salvos em BMonitorHUD.log\n\n
-848|O BMonitor HUD está aberto. Feche-o (ícone da bandeja > Sair) e tente desinstalar de novo.
-849|Desinstalar
-850|Erro ao iniciar:\n
-851|\n\nDetalhes em BMonitorHUD.log
-852|Tela 
-853|Não foi possível ler a tela.
-854|O Windows recusou a mudança (código 
-855|{0} passou de {1} Hz para {2} Hz
-856|{0} está em {1} Hz, mas aceita {2} Hz em {3}×{4}. Usar a taxa máxima deixa o jogo mais fluido e reduz o atraso.
-857|A memória roda a {0} MT/s, mas aceita {1} MT/s. Ative o perfil XMP (Intel) ou EXPO/DOCP (AMD) na BIOS: costuma dar mais FPS em jogos que pesam na CPU.
-858|A memória roda a {0} MT/s, a velocidade de fábrica.
-859|Não foi possível ler a velocidade da memória.
-860|O Windows recusou a mudança.
-861|Não foi possível ler o mouse.
-862|Precisão do ponteiro do mouse desligada
-863|Sem dados para desfazer.
-864|Precisão do ponteiro do mouse: ligada
-865|Precisão do ponteiro do mouse: desligada
-866|Esse recurso do Windows muda a distância que o cursor anda conforme a velocidade da mão, e atrapalha a mira em jogos. Desligar deixa o movimento 1 para 1.
-867|O movimento do mouse é 1 para 1, o ideal para jogos.
-868|Pronto. A precisão do ponteiro foi desligada.
-869|Mouse
-870|Encaixe PCIe da placa de vídeo: x{0}
-871|A placa aceita x{0}, mas está em x{1}. Isso costuma ser a placa mal encaixada, no slot errado da placa-mãe ou dividindo linhas com um SSD. Desligue o PC, reencaixe a placa e confira o manual da placa-mãe.
-872|A placa roda na largura máxima (x{0}).
-873|Limite de FPS sugerido: {0}
-874|Com G-Sync ou FreeSync, limitar o jogo a {0} FPS (3 abaixo dos {1} Hz do monitor) evita o travamento do V-Sync e reduz o atraso. Sem eles, use {1} FPS.
-875|As partidas gravadas ficaram equilibradas: nenhuma peça limitou o desempenho por muito tempo. Um upgrade agora daria pouco ganho.
-876|Trocar a placa de vídeo rende mais que trocar o processador.
-877|Um processador melhor rende mais que uma placa nova.
-878|Mais memória RAM (ou ativar o XMP/EXPO) é o upgrade mais barato.
-879|Uma placa com mais memória de vídeo resolve; antes disso, baixe a qualidade das texturas.
-880|Antes de trocar peças, melhore a refrigeração e a limpeza do PC.
-881|Antes de comprar peças, aumente ou tire o limite de FPS.
-882|Em {0} partidas, {1} limitou o desempenho em {2}% do tempo. {3}
-883|Ping
-884|de {0} GB
-885|Antes
-886|Depois
-887|Escolher cor
-888|Código HEX
-889|Cores rápidas
-890|Aplicar
-891|Ativar o XMP/EXPO na BIOS
-892|A memória está rodando abaixo da velocidade de fábrica. Ligar o perfil XMP (Intel) ou EXPO/DOCP (AMD) na BIOS é de graça e ajuda nos jogos que pesam no processador.
-893|Limpar o PC e melhorar a refrigeração
-894|As peças esquentaram a ponto de perder velocidade em {0}% do tempo. Limpar a poeira, trocar a pasta térmica ou melhorar o fluxo de ar devolve esse desempenho antes de qualquer compra.
-895|Tirar ou aumentar o limite de FPS
-896|Em {0}% do tempo o FPS ficou preso num limite (V-Sync ou limitador do jogo). Nesse tempo nenhuma peça nova muda nada: confira o limite antes de comprar.
-897|Segundo pente de {0} GB (dois canais)
-898|Com um pente só, a memória trabalha em um canal e o processador espera por ela. Um segundo pente igual ao seu ativa os dois canais.
-899|32 GB de memória {0} (2 × 16 GB)
-900|A memória ficou cheia em {0}% do tempo das partidas, e aí o jogo engasga esperando o disco.
-901|Não reconheci a sua placa de vídeo na tabela, então não sugiro placas. 
-902|Placa de vídeo {0}
-903|{0}% mais rápida que a sua {1}.
-904|Memória de vídeo: {0} GB (a sua tem {1} GB).
-905|Consome mais: confira se a sua fonte tem pelo menos {0} W.
-906|Não reconheci o seu processador na tabela, então não sugiro processadores. 
-907|Processador {0}
-908|A sua placa-mãe ({0}) não aceita processadores bem mais rápidos: este conjunto troca processador, placa-mãe e memória. {1}% mais rápido em jogos que o seu {2}.
-909|Encaixa na sua placa-mãe ({0}). {1}% mais rápido em jogos que o seu {2}; pode precisar atualizar a BIOS antes.
-910|Nenhuma peça à venda na tabela daria um ganho que valha a compra nos jogos que você jogou. 
-911|de FPS em média
-912| (até {0} no {1})
-913|Consultor de upgrade
-914|Lendo as peças do seu PC...
-915|O que fazer
-916|Ganho estimado
-917|Preço
-918|FPS por R$ 1.000
-919|Ver na Kabum
-920|Ver na Pichau
-921|Ver no Mercado Livre
-922|Seu PC: 
-923|{0} pente(s)
-924|Nas suas últimas {0} partidas, a placa de vídeo limitou o FPS em {1}% do tempo e o processador em {2}%. O ganho estimado vale para os jogos que você jogou.
-925|Jogue pelo menos 3 partidas de 3 minutos com o programa aberto: o consultor usa o que limitou o FPS nelas para estimar o ganho de cada peça.
-926|grátis
-927|melhor de todos
-928|Preços de referência de {0} em lojas brasileiras: confira o valor do dia na loja. O ganho é uma estimativa a partir de tabelas de desempenho e do que limitou as suas partidas.
-929|Aparelho
-930|Este PC
-931|Novo aparelho pareado
-932|Reiniciando em 20 segundos
-933|Pedido pelo celular: 
-934|Desligando em 20 segundos
-935|Desligamento cancelado
-936|Cancelado pelo celular: 
-937|PIN do controle pelo celular
-938|Crie um PIN de 4 a 8 números. Ele é pedido para parear um aparelho como Administrador e para desligar, reiniciar, suspender ou forçar o fechamento de programas.
-939|Novo PIN:
-940|Repita:
-941|Salvar PIN
-942|Use de 4 a 8 números.
-943|Os dois PINs são diferentes.
-944|Permissão atual: 
-945|Programas abertos, aparência e bloquear o PC. Não desliga nem reinicia.
-946|Também desliga, reinicia e suspende o PC e força o fechamento de programas, sempre com o PIN.
-947|Defina um PIN antes de criar um aparelho Administrador.
-948|Modo ambiente
-949|Valor de outro programa
-950|Tocar um som
-951|Macro
-952|Player de música
-953|Caixa de avisos
-954|Próximo compromisso
-955|Previsão do tempo
-956|Progresso do dia
-957|Página web
-958|Silêncio de emergência
-959|Temporizador
-960|Minutos (ex.: 10):
-961|Pomodoro (foco e pausa)
-962|Minutos de foco e de pausa (ex.: 25,5):
-963|Cronômetro
-964|Relógio de outro fuso
-965|Fuso (ex.: America/New_York ou Europe/Lisbon):
-966|Clima e previsão
-967|Cidade (ex.: São Paulo):
-968|Contador
-969|Nome do contador:
-970|Nota rápida
-971|Título da nota:
-972|Modo ambiente (relógio grande na tela)
-973|Discos do PC
-974|Velocidade da rede
-975|Valor enviado por outro programa (webhook)
-976|Nome do valor (letras e números):
-977|Jogo aberto na Steam
-978|Tocar um som (arquivo .wav)
-979|Arquivo .wav a tocar:
-980|Macro (várias ações em sequência)
-981|Passos separados por ; (ex.: ctrl+c;espera:300;abrir:notepad.exe;texto:oi):
-982|Digitar um texto pronto
-983|Texto a digitar:
-984|Mixer de áudio por programa e saída de som
-985|Player de música (capa, progresso e controles)
-986|Caixa de avisos (scripts, Home Assistant, regras)
-987|Agenda: próximo compromisso
-988|Endereço do calendário .ics (Google, Outlook ou iCloud):
-989|Previsão por hora e 7 dias, sol, lua e ar
-990|Contagem regressiva
-991|Data e nome (ex.: 2026-12-25=Natal):
-992|Progresso do dia, da semana e do ano
-993|Frase do dia
-994|Placa de vídeo em detalhe
-995|Página web própria (painel, Grafana, Home Assistant)
-996|Endereço da página (https://...):
-997|Silêncio de emergência (som e microfones)
-998|Digitar no PC pelo celular
-999|Toca ou pausa a música ou o vídeo que está tocando no PC.
-1000|Volta para a faixa anterior no player do PC.
-1001|Pula para a próxima faixa no player do PC.
-1002|Liga ou desliga o som do PC. Fica aceso quando está mudo.
-1003|Abaixa o volume do PC. Segure para abaixar sem parar.
-1004|Aumenta o volume do PC. Segure para aumentar sem parar.
-1005|Barra do volume do PC: arraste o dedo para os lados para mudar.
-1006|Anel com um valor ao vivo do PC, como CPU, GPU, RAM, temperatura, FPS ou ping.
-1007|Relógio grande com a data de hoje.
-1008|Bloqueia o PC na hora, como Windows+L.
-1009|Liga ou desliga o Modo Gamer do programa.
-1010|Libera memória RAM parada de programas abertos.
-1011|Mostra ou esconde a barra compacta do HUD no PC.
-1012|Abre um programa, uma pasta ou um site no PC.
-1013|Aperta um atalho de teclado no PC, como Ctrl+C ou Alt+Tab.
-1014|Mostra se a transmissão do OBS está no ar e há quanto tempo.
-1015|Mostra o tempo da gravação do OBS.
-1016|Troca para uma cena do OBS.
-1017|Mostra qual cena do OBS está no ar.
-1018|Inicia ou para a transmissão no OBS.
-1019|Inicia ou para a gravação no OBS.
-1020|Pausa ou continua a gravação do OBS.
-1021|Salva os últimos segundos do buffer de replay do OBS.
-1022|Muta ou desmuta uma entrada de áudio do OBS.
-1023|Muta o seu microfone no Discord pelo atalho Ctrl+Alt+Shift+M (cadastre no Discord).
-1024|Ensurdece no Discord pelo atalho Ctrl+Alt+Shift+D (cadastre no Discord).
-1025|Barra do volume do Discord no Windows: arraste para mudar só o som do Discord.
-1026|Silencia só o som do Discord, sem mexer no resto do PC.
-1027|Abaixa só o volume do Discord.
-1028|Aumenta só o volume do Discord.
-1029|Muta ou desmuta o microfone no Windows, para todos os programas.
-1030|Troca o perfil do Modo Foco: Economia, Equilibrado ou Máximo.
-1031|Mostra a nota da saúde do PC. Toque para checar de novo.
-1032|Gráfico do FPS do último minuto, com o valor de agora.
-1033|Apaga a tela do monitor; ela volta ao mexer o mouse.
-1034|Suspende o PC. Segure o botão para confirmar.
-1035|Reinicia o PC. Segure o botão para confirmar.
-1036|Desliga o PC. Segure o botão para confirmar.
-1037|Mostra os programas que mais pesam agora e deixa encerrar.
-1038|Temporizador que avisa quando o tempo acaba. Toque para iniciar ou pausar.
-1039|Alterna blocos de foco e de pausa (ex.: 25 e 5 minutos).
-1040|Cronômetro: toque para iniciar ou pausar; no lado esquerdo, zera.
-1041|Mostra a hora em outra cidade ou fuso.
-1042|Temperatura de agora e o tempo na cidade escolhida.
-1043|Contador: toque para somar; no lado esquerdo, diminui.
-1044|Uma nota curta que fica guardada no widget.
-1045|Deixa a tela do celular com um relógio grande, bom para deixar na mesa.
-1046|Bateria do celular e se está carregando.
-1047|Espaço livre dos discos do PC.
-1048|Velocidade de download e upload do PC agora.
-1049|Mostra um valor que outro programa envia para o BMonitor.
-1050|Mostra o jogo aberto na Steam.
-1051|Toca um arquivo de som .wav no PC.
-1052|Faz várias ações em sequência no PC, como atalhos e esperas.
-1053|Digita um texto pronto no PC, onde estiver o cursor.
-1054|Volume de cada programa aberto e troca da saída de som.
-1055|Mostra a música que está tocando no PC, com os controles.
-1056|Recebe avisos de scripts e regras e mostra aqui.
-1057|Mostra o próximo compromisso do seu calendário.
-1058|Previsão por hora e dos próximos 7 dias, com sol, lua e qualidade do ar.
-1059|Conta os dias até uma data, como um aniversário ou lançamento.
-1060|Quanto já passou do dia, da semana e do ano.
-1061|Uma frase diferente a cada dia.
-1062|Uso, temperatura, clock e memória da placa de vídeo.
-1063|Abre uma página da web sua dentro do painel.
-1064|Silencia de uma vez o som e os microfones do PC.
-1065|Abre um teclado no celular para digitar no PC.
-1066|antivírus do Windows (Defender)
-1067|indexação de arquivos do Windows
-1068|telemetria do Windows
-1069|Windows (drivers)
-1070|serviço do Windows (svchost)
-1071|compressão de memória do Windows
-1072|calor
-1073|memória de vídeo cheia
-1074|memória RAM cheia
-1075|cena pesada para a CPU
-1076|cena pesada para a GPU
-1077|conexão
-1078|causa não identificada
-1079|ping subiu para {0} ms
-1080|travada de {0} ms
-1081|FPS caiu de {0} para {1}
-1082|calor: o PC chegou a {0} °C e reduziu o clock
-1083|memória de vídeo cheia: o jogo precisou buscar texturas na RAM
-1084|memória RAM cheia: o Windows passou a usar o disco como memória
-1085|{0} usou {1}% da CPU nesse momento
-1086| e {0} MB/s do disco
-1087|{0} usou o disco a {1} MB/s nesse momento
-1088|cena pesada para o processador (o próprio jogo)
-1089|cena pesada para a placa de vídeo (o próprio jogo)
-1090|a conexão oscilou (Wi-Fi, roteador, provedor ou servidor do jogo)
-1091|causa não identificada: o jogo pode estar carregando mapa ou texturas
-1092|Pause as atualizações do Windows antes de jogar. O botão Resolver abre o Windows Update.
-1093|O antivírus fez uma verificação durante o jogo. Coloque a pasta do jogo nas exclusões ou agende a verificação para outro horário. O botão Resolver abre as configurações do antivírus.
-1094|A pesquisa do Windows estava indexando arquivos. O Modo leve pode desligar esse serviço (botão Resolver).
-1095|O OneDrive estava sincronizando. Pause a sincronização enquanto joga (ícone da nuvem na bandeja > Pausar).
-1096|Feche esse programa antes de jogar, ou coloque ele na lista que o Modo Gamer fecha sozinho. O botão Resolver abre Programas pesados.
-1097|Limpe a poeira e melhore a ventilação do gabinete. O botão Resolver abre a Checagem de saúde.
-1098|Baixe a qualidade das texturas no jogo.
-1099|Feche programas abertos antes de jogar. O botão Resolver abre Programas pesados.
-1100|Reduza distância de visão, quantidade de NPCs e sombras.
-1101|Reduza resolução, sombras e efeitos, ou use DLSS/FSR se o jogo tiver.
-1102|Se for Wi-Fi, use cabo ou chegue mais perto do roteador. O botão Resolver abre o Diagnóstico de rede.
-1103|Se acontece sempre no mesmo ponto do jogo, é o próprio jogo carregando. Jogo instalado num SSD ajuda.
-1104|1 engasgo
-1105|{0} engasgos
-1106| por 
-1107|Ainda não há partidas analisadas pelo Detetive de engasgos. Jogue por mais de 1 minuto com o programa aberto e a análise aparece aqui sozinha.
-1108|Detetive de engasgos
-1109|{0} – {1}, {2} min
-1110|Momento
-1111|Hora
-1112|O que aconteceu
-1113|Causa provável
-1114|Resolver...
-1115|Nenhum engasgo nesta partida: o FPS não caiu de repente, nenhum quadro travou feio e o ping ficou estável.
-1116|Selecione um momento para ver o que fazer.
-1117| ({0} s)
-1118|o processador (CPU)
-1119|a placa de vídeo (GPU)
-1120|a memória RAM
-1121|a memória de vídeo (VRAM)
-1122|um limite de FPS (V-Sync ou limitador do jogo)
-1123|a temperatura
-1124|nada em especial (equilibrado)
-1125|Um único núcleo da CPU está no limite (o jogo usa mal os outros) e a GPU está sobrando. Reduza distância de visão, NPCs e sombras; mais núcleos não ajudam, o que ajuda é uma CPU com mais desempenho por núcleo.
-1126|O FPS está preso num valor fixo (V-Sync ou limitador de FPS) e a CPU e a GPU estão sobrando. Para mais FPS, desligue o V-Sync ou aumente o limitador do jogo; se está bom assim, ótimo: o PC trabalha menos e esquenta menos.
-1127|A CPU está no limite e a GPU está sobrando. Reduza distância de visão, quantidade de NPCs e sombras; feche programas em segundo plano e ligue o Modo Gamer.
-1128|A placa de vídeo está no limite (normal em jogos pesados). Para ganhar FPS: reduza resolução, sombras, anti-aliasing e efeitos, ou use DLSS/FSR se o jogo tiver.
-1129|A memória RAM está quase cheia. Feche navegador e outros programas e use Limpar memória. Se acontecer sempre, mais RAM resolve.
-1130|A memória de vídeo está cheia. Baixe a qualidade das texturas ou a resolução.
-1131|Temperatura no limite: o PC está reduzindo o desempenho para não esquentar. Limpe a poeira e melhore a ventilação.
-1132|Sem gargalo claro: o desempenho está equilibrado.
-1133|Notebook na bateria: o desempenho cai fora do carregador. Ligue o carregador.
-1134|A placa de vídeo está reduzindo o clock por calor, e o FPS cai sem aviso. Limpe a poeira, melhore a ventilação ou use uma curva de ventoinha mais forte.
-1135|O processador está a {0} °C, perto do limite, e deve reduzir o clock. Confira o cooler, a pasta térmica e a ventilação do gabinete.
-1136|Temperatura alta ({0} °C). Verifique a ventilação do PC.
-1137|Memória de vídeo cheia. Baixe a qualidade das texturas.
-1138|Memória RAM quase cheia. Feche outros programas.
-1139|Ping alto: {0} ms. A conexão pode estar instável.
-1140|Perda de pacotes de {0}%. No Wi-Fi, chegue mais perto do roteador ou use cabo; abra Wi-Fi e internet para testar.
-1141|A conexão está oscilando (jitter de {0} ms). Isso causa rubber-banding; cabo de rede costuma resolver.
-1142|Queda forte de FPS: de {0} para {1}.
-1143|Travadas frequentes ({0} nos últimos 10 s).
-1144|Selecione uma partida na lista para ver o gráfico
-1145|faixa de baixo: cinza ok, laranja CPU, ciano GPU, roxo RAM, rosa VRAM, vermelho temp. | amarelo = travada, faixa vermelha = engasgo
-1146|Relatórios das partidas
-1147|Cada partida (1 min ou mais) é gravada sozinha. Selecione uma para ver o diagnóstico, ou selecione DUAS (ex.: sem e com o Modo Gamer) e clique em Comparar.
-1148|Data
-1149|Duração
-1150|Limitou
-1151|Travadas
-1152|Clique no gráfico para ver o que acontecia naquele segundo.
-1153|{0}: FPS {1} · CPU {2}% · GPU {3}% · RAM {4}% · temp. CPU {5} °C, GPU {6} °C · ping {7} ms · limite: {8}{9}
-1154| · {0} travada(s)
-1155|Engasgo: 
-1156|Comparar as 2 selecionadas
-1157|Abrir pasta
-1158|Recomendações
-1159|Exportar ▾
-1160|Salvar como imagem (PNG)...
-1161|Não foi possível salvar: 
-1162|Copiar resumo (para colar no Discord ou no suporte)
-1163|Resumo copiado. Cole onde quiser (Ctrl+V).
-1164|Engasgos...
-1165|Esta partida foi gravada antes do Detetive de engasgos existir. As próximas partidas já vêm com a análise.
-1166|sim
-1167|não
-1168|Ainda não há partidas gravadas. Jogue por mais de 1 minuto com o programa aberto e a partida aparece aqui sozinha.
-1169|Selecione uma partida.
-1170|{0} – {1}, {2} min {3} s   (Modo Gamer: {4})
-1171|   ·   FPS mínimo típico (1% dos segundos) 
-1172|%   ·   GPU média 
-1173|%   ·   RAM média 
-1174|Temperatura máx.: CPU 
-1175| °C, GPU 
-1176|   ·   Ping médio 
-1177|Tempo por limite: CPU 
-1178|%, GPU 
-1179|%, RAM 
-1180|%, VRAM 
-1181|%, temperatura 
-1182|%, equilibrado 
-1183|Travadas (quadros muito lentos): 
-1184| por minuto, a pior de 
-1185|algumas travadas
-1186|muitas travadas
-1187|Diagnóstico: o que mais limitou foi 
-1188|Detetive de engasgos: 
-1189|nenhum engasgo nesta partida.
-1190|. Clique em Engasgos... para ver a linha do tempo e o que fazer.
-1191|melhor
-1192|pior
-1193|Selecione exatamente 2 partidas (segure Ctrl e clique).
-1194|Comparar
-1195|ANTES:  {0}, {1}, {2} min, Modo Gamer {3}
-1196|DEPOIS: {0}, {1}, {2} min, Modo Gamer {3}
-1197|Atenção: são jogos diferentes, a comparação não é justa.
-1198|FPS médio:      
-1199|FPS mínimo:     
-1200|Temp. CPU máx.: 
-1201|Temp. GPU máx.: 
-1202|Ping médio:     
-1203|Travadas por minuto: 
-1204|Tempo limitado pela CPU: 
-1205|Resumo: 
-1206|FPS praticamente igual (diferença menor que 3%, pode ser só variação da cena).
-1207|FPS médio subiu 
-1208|FPS médio caiu 
-1209|streamlabs obs
-1210|Segundo plano: nenhum programa pesado encontrado
-1211|Segundo plano: prioridade reduzida em 
-1212| programa(s) (
-1213|Pasta Inicializar
-1214|Pasta Inicializar (todos)
-1215|Programas que iniciam com o Windows
-1216|Marcados = iniciam com o Windows. Desmarque o que você não precisa logo ao ligar o PC (menos programas = boot mais rápido e mais memória livre). Nada é apagado: você pode marcar de novo a qualquer momento. Itens de sistema e drivers ficam em cinza.
-1217|Fabricante
-1218|Origem
-1219| item(ns) alterado(s).
-1220| não puderam ser alterados.
-1221|\nO efeito vale a partir do próximo início do Windows.
-1222|Inicialização
-1223|Ainda coletando: o programa registra a temperatura em repouso e o espaço em disco 1 vez por dia. Em cerca de 2 semanas aparecem tendências aqui.
-1224|Temperatura em repouso (média recente): CPU 
-1225|Temperatura em repouso (média recente): 
-1226|Histórico de 
-1227| dia(s) com dados; tendências aparecem com 2 semanas ou mais.
-1228| dias.  
-1229|A temperatura da CPU em repouso subiu de {0} para {1} °C em {2} dias. Pode ser poeira ou pasta térmica ressecada: limpe o PC e confira os coolers.
-1230|A temperatura da GPU em repouso subiu de {0} para {1} °C em {2} dias. Limpe a poeira da placa de vídeo e confira os ventiladores.
-1231|O disco do sistema perdeu 
-1232| GB livres em 
-1233| dias e restam 
-1234|%). Libere espaço antes que falte.
-1235|Nenhuma piora detectada.
-1236|O disco do sistema está com menos de 10% livre (
-1237| GB). Libere espaço.
-1238|Em {0} das {1} últimas partidas, o que mais limitou foi {2}. {3}
-1239|Travadas frequentes (
-1240| por minuto em média). Se o jogo está em HD comum, instalar em SSD, atualizar o driver da placa de vídeo e limpar o cache de shaders costumam ajudar.
-1241| A RAM média está alta (
-1242|%): feche outros programas.
-1243|Temperaturas altas nas partidas (CPU até 
-1244| °C). Limpe a poeira, melhore o fluxo de ar e evite jogar com o PC em local fechado.
-1245|Ping médio alto (
-1246| ms). Prefira cabo de rede ao Wi-Fi, feche downloads e testes de velocidade, e escolha o servidor mais próximo do jogo.
-1247|Com o Modo Gamer o FPS médio é 
-1248|% maior (
-1249|). Vale ligar sempre neste jogo (ative o automático na aba Jogos).
-1250|Com o Modo Gamer o FPS médio ficou 
-1251|% menor (
-1252|). Neste jogo é melhor deixá-lo desligado (em Perfis por jogo).
-1253|O Modo Gamer não mudou o FPS neste jogo (diferença menor que 5%).
-1254| partidas analisadas, FPS médio 
-1255|   Nada a corrigir: desempenho equilibrado e sem travadas frequentes.
-1256|DRIVER DA PLACA DE VÍDEO
-1257|Ainda não há dados suficientes. As recomendações aparecem quando um mesmo jogo tem 2 ou mais partidas gravadas (cada uma com mais de 1 minuto).
-1258|GPU uso
-1259|GPU temperatura
-1260|GPU consumo (W)
-1261|CPU uso
-1262|CPU temperatura
-1263|CPU consumo (W)
-1264|Gargalo (LIMITE)
-1265|Perfis por jogo
-1266|Escolha um jogo e defina o que muda enquanto ele estiver aberto. Ao sair do jogo, tudo volta ao normal. Jogos aparecem aqui se estiverem na sua lista (aba Jogos) ou já tiverem partidas gravadas.
-1267|Usar uma barra compacta própria neste jogo
-1268|Ligar o Modo Gamer sozinho neste jogo
-1269|Mostrar alertas durante este jogo
-1270|Perfil de desempenho enquanto este jogo estiver aberto
-1271|Não mudar
-1272|Salvar perfil
-1273|Remover perfil
-1274|Nenhum jogo ainda. Adicione jogos na aba Jogos (Escolher jogos...) ou jogue uma partida de mais de 1 minuto.
-1275|Este jogo ainda não tem perfil: usa as configurações normais.
-1276|Perfil salvo: vale só enquanto este jogo estiver em foco.
-1277|Perfil salvo.
-1278|Perfil removido.
-1279|ótima
-1280|boa, dá para melhorar
-1281|precisa de atenção
-1282|Checagem de saúde para jogos
-1283|Itens do Windows que influenciam o desempenho em jogos. Os botões Corrigir só mudam configurações simples, que você pode reverter em Configurações do Windows.
-1284|Verificar de novo
-1285|Modo de Jogo do Windows
-1286|Ligado: o Windows prioriza o jogo e evita atualizações durante a partida.
-1287|Desligado: ligue para o Windows priorizar o jogo.
-1288|Gravação de tela em segundo plano (Xbox Game Bar)
-1289|Ligada: grava o jogo o tempo todo e pode custar FPS. Desligue se não usa.
-1290|Desligada: sem custo de desempenho.
-1291|não identificado
-1292|Plano de energia: 
-1293|Alta performance ligada: processador no máximo, refrigeração ativa e sem economia de energia. Em notebook gasta mais bateria e esquenta mais. Desligue para voltar ao plano de antes.
-1294|Economia de energia reduz o desempenho. Ligue a alta performance para o programa criar e usar um plano próprio, sem mexer nos seus planos.
-1295|Liga um plano de alta performance criado pelo programa (CPU no máximo, refrigeração ativa). Os seus planos não são alterados e você desliga quando quiser.
-1296|Ligar alta performance
-1297|Plano de energia normal
-1298|Plano de energia de alto desempenho
-1299|Plano de energia
-1300|Agendamento de GPU acelerado por hardware: 
-1301|não disponível
-1302|Este PC ou o driver da placa de vídeo não oferece esse recurso.
-1303|Pode ajudar ou atrapalhar conforme a placa e o jogo; teste os dois e compare nos Relatórios. A mudança só vale depois de reiniciar o PC.
-1304|Ligar
-1305|Não foi possível mudar essa configuração.
-1306|Agendamento de GPU
-1307|Agendamento de GPU ligado
-1308|Agendamento de GPU desligado
-1309|Pronto. A mudança só vale depois de reiniciar o PC.\n\nReiniciar agora? Salve o que estiver aberto antes.
-1310| programa(s) iniciam com o Windows
-1311|Muitos programas na inicialização consomem memória e CPU o tempo todo. Desative os que não precisa.
-1312|Quantidade razoável.
-1313|Gerenciar...
-1314|Espaço livre no disco do sistema: 
-1315|Pouco espaço deixa o Windows e os jogos mais lentos. Libere espaço (jogos que não usa, arquivos temporários).
-1316|Espaço suficiente.
-1317|Arquivos temporários antigos: 
-1318|Arquivos da pasta Temp com mais de 1 dia. Apagar é seguro; os que estão em uso são ignorados. A limpeza completa também cobre lixeira, cache do Windows Update e relatórios de erro.
-1319|Limpeza de disco...
-1320|Programas pesados em segundo plano
-1321|Mostra o que mais usa memória e CPU agora. Marque e encerre o que você não precisa antes de jogar; a memória é liberada na hora.
-1322|Encerrar apps...
-1323|Efeitos visuais do Windows: 
-1324|reduzidos
-1325|padrão
-1326|Transparência e animações desligadas para liberar GPU e memória. Restaure quando quiser: o programa guardou como estava antes.
-1327|Desliga transparência e animações do Windows, que usam GPU e memória. Ajuda em PCs mais fracos e é reversível.
-1328|Restaurar efeitos
-1329|Reduzir efeitos
-1330|Efeitos visuais
-1331|Rede e DNS
-1332|: trocado pelo programa
-1333|Limpa o cache DNS, mede a resposta de 4 servidores e troca para o mais rápido com um clique (dá para voltar ao anterior).
-1334|Memória RAM instalada: 
-1335|Com 8 GB ou menos, feche o navegador e outros programas ao jogar e use Limpar memória. Mais RAM é a melhoria mais barata.
-1336|Boa quantidade para jogos atuais.
-1337|Atenção: piora ao longo do tempo
-1338|Tendência ao longo do tempo
-1339|Verificando o hardware...
-1340|Monitor, memória, driver, discos e bateria.
-1341|Possível regressão após trocar o driver
-1342|Não consegui ler o plano de energia atual.
-1343|Não foi possível criar o plano de alta performance neste PC.
-1344|O Windows não aceitou trocar o plano de energia.
-1345|o Windows está instalando atualizações agora; o PC pode pesar até terminar
-1346|Windows Update pausado
-1347|OneDrive pausado
-1348|memória limpa (estava em {0}%)
-1349|Atenção: 
-1350|tudo certo para jogar
-1351|Escudo: 
-1352|disco {0} quase cheio ({1} GB livres)
-1353|processador já a {0} °C
-1354|placa de vídeo já a {0} °C
-1355|Wi-Fi fraco ({0}%)
-1356|o antivírus está fazendo uma verificação agora
-1357|{0} usando {1}% da CPU
-1358|{0} causou {1} engasgos nas suas últimas partidas deste jogo e está aberto
-1359|BMonitor HUD – {0} ({1}, {2} min)
-1360|FPS médio {0} | FPS mínimo {1} | travadas {2} ({3}/min)
-1361|% | GPU 
-1362|% | RAM 
-1363|% | temp. máx. CPU 
-1364| | ping 
-1365|Limitou: 
-1366| | Modo Gamer: 
-1367|{0}  ·  {1} min {2} s  ·  Modo Gamer {3}
-1368|FPS MÉDIO
-1369|FPS MÍNIMO
-1370|TRAVADAS / MIN
-1371|LIMITOU
-1372|CPU média 
-1373|%   ·   Temp. máx. CPU 
-1374| °C / GPU 
-1375|   ·   Ping 
-1376|Gerado pelo BMonitor HUD
-1377|vermelho = temperatura da CPU, ciano = clock (100% = início do teste)
-1378|Teste de estabilidade
-1379|Coloca a CPU em 100% por alguns minutos e mostra se a temperatura e o clock se mantêm. Serve para quem fez overclock, trocou o cooler ou desconfia que o PC esquenta e perde desempenho.
-1380|Atenção: o PC fica pesado durante o teste. Feche jogos e salve seu trabalho. O teste para sozinho se a CPU passar de 98 °C.
-1381|Duração:
-1382|30 segundos
-1383|1 minuto
-1384|2 minutos
-1385|5 minutos
-1386|Iniciar teste
-1387|Pronto para iniciar.
-1388|Há um jogo em andamento. Feche o jogo antes de fazer o teste.
-1389|Tempo 
-1390| s   ·   CPU 
-1391|%   ·   Temperatura 
-1392|   ·   Clock 
-1393|Teste interrompido por você. Para um resultado confiável, deixe terminar.
-1394|INTERROMPIDO POR SEGURANÇA: a CPU passou de 98 °C. Pare, limpe o PC e revise o cooler e a pasta térmica antes de repetir.
-1395|SEM LEITURA DE TEMPERATURA: não dá para avaliar o calor. Abra o programa como administrador e ative o driver de sensores (Configurações > Geral).
-1396|QUENTE DEMAIS: a CPU chegou a 
-1397| °C. Melhore a refrigeração (limpeza, fluxo de ar, cooler ou pasta térmica).
-1398|THROTTLING POR CALOR: o clock caiu 
-1399|% com a CPU a 
-1400| °C. O PC reduz o desempenho para não esquentar.
-1401|CLOCK CAIU 
-1402|% sem calor excessivo: provavelmente limite de energia/BIOS ou plano de energia. Confira o plano em Alto desempenho.
-1403|AINDA ESQUENTANDO: a temperatura ainda estava subindo no fim. Repita com 5 minutos para ter certeza.
-1404|ESTÁVEL: temperatura e clock se mantiveram durante a carga total.
-1405|RESULTADO: 
-1406|Duração: 
-1407|   ·   Temperatura: início 
-1408| °C, pico 
-1409| °C, final 
-1410|Clock médio: primeiros 10 s 
-1411| MHz, últimos 10 s 
-1412| MHz (
-1413|Temperatura máx. da GPU durante o teste: 
-1414| °C (a GPU não recebe carga neste teste)
-1415|Este teste usa só a CPU. Para testar a placa de vídeo, jogue ou rode um benchmark e veja o relatório da partida.
-1416|Bem-vindo ao BMonitor HUD
-1417|O que você quer ver na barra compacta?
-1418|A barra fica no topo da tela mostrando o desempenho do PC. Você muda tudo depois nas Configurações.
-1419|Completo para jogos: FPS, GPU, CPU, RAM, temperaturas, ping e aviso de gargalo
-1420|Básico: FPS, uso da GPU, da CPU e da RAM
-1421|Mínimo: só FPS e uso da GPU
-1422|Como você joga?
-1423|Isso ajusta os avisos que aparecem durante o jogo.
-1424|Competitivo (tiro, MOBA, corrida online): ping sempre visível e todos os avisos
-1425|Jogos pesados (gráficos altos): temperaturas e aviso de gargalo, sem avisos de ping
-1426|Casual: só avisos importantes (calor e memória cheia)
-1427|Últimos ajustes
-1428|Tudo isso pode ser mudado depois.
-1429|Abrir o BMonitor HUD junto com o Windows
-1430|Ligar o Modo Gamer sozinho quando eu abrir um jogo
-1431|Escolher meus jogos...
-1432|O Modo Gamer automático só funciona para os jogos escolhidos. Se pular, você escolhe depois na aba Jogos.
-1433|Seu PC
-1434|O programa olhou o seu PC. Se algo estiver limitando o desempenho, dá para corrigir já.
-1435|Verificando...
-1436|Voltar
-1437|Avançar
-1438|Passo {0} de 4
-1439|Está em {0} Hz e aceita {1} Hz.
-1440|Ative o XMP/EXPO na BIOS.
-1441|Precisão do ponteiro do mouse ligada
-1442|Atrapalha a mira em jogos.
-1443|Tudo certo
-1444|Tela, memória e mouse já estão bem configurados.
-1445|Ligar o Modo de Jogo do Windows
-1446|Desligado: o Windows não prioriza o jogo nem evita atualizações durante a partida.
-1447|Modo de Jogo ligado.
-1448|Modo de Jogo voltou ao que era.
-1449|Desligar a gravação de tela em segundo plano
-1450|Ligada: o Xbox Game Bar grava o jogo o tempo todo e pode custar FPS.
-1451|Gravação em segundo plano desligada.
-1452|Gravação em segundo plano voltou ao que era.
-1453|Sair do plano de energia Economia de energia
-1454|Usar Equilibrado
-1455|O plano Economia de energia reduz o desempenho. O Equilibrado já resolve; o Modo Gamer usa Alto desempenho só durante o jogo.
-1456|Plano de energia trocado para Equilibrado.
-1457|Plano de energia anterior restaurado.
-1458|Baixar a prioridade dos programas pesados ao ligar o Modo Gamer
-1459|Desligado: programas em segundo plano continuam disputando a CPU com o jogo.
-1460|Opção ligada.
-1461|Opção desligada.
-1462|Ligar os alertas durante o jogo
-1463|Desligados: você não é avisado de calor, memória cheia, ping alto ou travadas.
-1464|Alertas ligados.
-1465|Alertas desligados.
-1466|Limpar arquivos temporários ({0} MB)
-1467|Arquivos antigos da pasta Temp. Apagar é seguro, mas não dá para desfazer.
-1468|Liberados cerca de {0} MB.
-1469|Escolher...
-1470|{0} programas iniciam com o Windows
-1471|Muitos programas na inicialização consomem memória e CPU o tempo todo. Você escolhe quais desativar.
-1472|Ligar sozinho
-1473|Ligar o Modo Gamer sozinho em {0}
-1474|Nas suas partidas, o FPS médio é {0}% maior com o Modo Gamer. Hoje ele não liga sozinho neste jogo.
-1475|O Modo Gamer vai ligar sozinho em {0}.
-1476|Desfeito.
-1477|Correções rápidas
-1478|Ajustes simples que costumam ajudar nos jogos. Cada um muda só uma configuração e quase todos têm o botão Desfazer. Nada é aplicado sem o seu clique.
-1479|Aplicar todas as sugeridas
-1480|Nada para aplicar.
-1481|{0} correção(ões) aplicada(s). Para limpar os temporários, use o botão da própria linha.
-1482|Aplicado.
-1483|Desfazer
-1484|Correção: 
-1485|Nenhuma correção necessária agora: as configurações que influenciam os jogos já estão boas.
-1486|Problema na rede local, entre o PC e o roteador (perda {0}%, variação {1} ms).
-1487|O sinal do Wi-Fi está fraco ({0}%). Aproxime-se do roteador ou use um cabo de rede.
-1488|Você está no Wi-Fi: com cabo de rede a conexão costuma ficar bem mais estável.
-1489|Confira o cabo de rede e a porta do roteador, e reinicie o roteador.
-1490|A rede local está boa, mas a internet apresenta problema (perda {0}%, ping {1} ms, variação {2} ms). O problema está além do seu roteador: provedor ou horário de pico.
-1491|Reinicie o modem e o roteador. Se continuar, fale com o provedor.
-1492|O DNS está lento ({0} ms). Troque o DNS do Windows para 1.1.1.1 ou 8.8.8.8 (Configurações > Rede > propriedades da conexão > servidor DNS).
-1493|O servidor do jogo ({0}) tem perda de pacotes ou variação alta (perda {1}%, variação {2} ms).
-1494|O servidor do jogo está bem mais longe que a internet em geral ({0} ms contra {1} ms). Escolha no jogo um servidor ou região mais próximo.
-1495|Rede boa: sem perda de pacotes e com ping e variação baixos.
-1496|Diagnóstico de rede
-1497|Mede o roteador, a internet, o DNS e o servidor do jogo (se houver um jogo aberto) e diz de onde vem o problema. Leva cerca de 40 segundos.
-1498|Iniciar diagnóstico
-1499|Medir também o envio (upload)
-1500|Envia alguns MB de dados aleatórios ao teste público da Cloudflare (sem conta; nada seu é enviado) e gasta um pouco da sua internet. Útil para quem faz live.
-1501|{0}: ping médio {1} ms, variação {2} ms, perda {3}% ({4} de {5})
-1502|Conexão: sem roteador detectado (sem rede?)
-1503|Conexão: {0} ({1}){2}
-1504|cabo
-1505|, sinal {0}%
-1506|Testando o roteador...
-1507|Roteador
-1508|Testando a internet...
-1509|Internet (1.1.1.1)
-1510|Testando o DNS...
-1511|DNS: {0} ms por consulta
-1512|Testando o servidor do jogo...
-1513|Servidor do jogo
-1514|Servidor do jogo: nenhum jogo detectado agora (abra o jogo e repita para testar o servidor dele).
-1515|Testando a velocidade de envio (upload)...
-1516|Velocidade de envio (upload): {0} Mbps
-1517|Velocidade de envio (upload): não foi possível medir (sem acesso ao teste).
-1518|Analisando o Wi-Fi...
-1519|WI-FI:
-1520|DIAGNÓSTICO:
-1521|O envio está lento ({0} Mbps). Para transmitir (live) ou enviar vídeos, o ideal é pelo menos 5 a 10 Mbps; feche programas que estejam enviando arquivos (nuvem, backup) e confira o plano do provedor.
-1522|Concluído.
-1523|Erro no diagnóstico: 
-1524|Benchmark: {0}{1} – {2}, {3} s
-1525|FPS médio {0}  ·  1% low {1}  ·  mínimo {2}
-1526|CPU média {0}%  ·  GPU média {1}%  ·  temp. máx. CPU {2} °C, GPU {3} °C
-1527|Travadas: {0} ({1} por minuto)  ·  limitou: {2}
-1528|ANTES:  {0} {1}, {2}
-1529|DEPOIS: {0} {1}, {2}
-1530|FPS médio:  
-1531|1% low:      
-1532|FPS mínimo: 
-1533|Travadas/min: 
-1534|Temp. CPU:    
-1535|Temp. GPU:    
-1536|FPS médio subiu {0}%.
-1537|FPS médio caiu {0}%.
-1538|Modo benchmark
-1539|Grava um trecho fixo do jogo (FPS médio, 1% low, travadas e temperaturas) para você comparar antes e depois de mudar algo. Clique em Iniciar, volte ao jogo e faça sempre o mesmo trecho: o teste começa depois de 5 segundos.
-1540|Nome do teste (opcional):
-1541|3 minutos
-1542|Iniciar benchmark
-1543|Ainda não há testes. Clique em Iniciar benchmark, volte ao jogo e faça o trecho que quer medir.
-1544|Selecione um teste para ver os detalhes, ou dois para comparar.
-1545|Selecione exatamente 2 testes (segure Ctrl e clique).
-1546|Benchmark começa em {0} s: volte ao jogo.
-1547|Gravando {0} s...
-1548|Benchmark cancelado: o jogo ficou mais de 10 segundos sem aparecer (minimizado ou fechado). Mantenha o jogo em primeiro plano durante o teste.
-1549|Benchmark concluído: {0} FPS em média.
-1550|Estado das leituras
-1551|Log (últimas linhas)
-1552|Estado do programa
-1553|De onde vem cada leitura do programa e o que está sem dados. Se algo não funcionar no seu PC, copie o relatório de suporte e envie para quem está ajudando: endereços de rede e o seu nome de usuário são ocultados.
-1554|Copiar relatório de suporte
-1555|Relatório copiado. Cole (Ctrl+V) onde quiser.
-1556|Nenhuma partida gravada neste período. Jogue por mais de 1 minuto com o programa aberto e o resumo aparece aqui.
-1557|Você jogou {0} em {1} partida(s), com FPS médio de {2}.
-1558|O jogo mais jogado foi {0}, com {1} ({2}% do tempo).
-1559|O que mais limitou o desempenho foi {0}, em {1}% do tempo. {2}
-1560|Nenhum limite dominante: o desempenho ficou equilibrado na maior parte do tempo.
-1561|Muitas travadas: {0} por minuto em média. Veja as recomendações no relatório das partidas.
-1562|Temperaturas altas: CPU até {0} °C e GPU até {1} °C. Vale limpar a poeira e melhorar o fluxo de ar.
-1563|Ping médio alto: {0} ms. Rode o diagnóstico de rede.
-1564|Resumo dos últimos {0} dias (BMonitor HUD)
-1565|horas jogadas por dia
-1566|Resumo dos últimos {0} dias
-1567|TEMPO JOGADO
-1568|PARTIDAS
-1569|Resumo do período
-1570|Período:
-1571|Últimos 7 dias
-1572|Últimos 30 dias
-1573|Tempo
-1574|Copiar resumo
-1575|Exportar imagem...
-1576|Alta
-1577|Acima do normal
-1578|Normal
-1579|Só núcleos físicos
-1580|Evitar o núcleo 0
-1581|Todos os núcleos
-1582|Modo Foco ligado: 
-1583| programa(s) fechado(s), alta performance, efeitos reduzidos e memória limpa.
-1584|Perfil Economia: plano de economia de energia ligado, tudo o mais voltou ao normal.
-1585|Este PC não tem plano de economia de energia; o resto voltou ao normal.
-1586|Perfil Equilibrado: plano de energia equilibrado, tudo o mais voltou ao normal.
-1587|Perfil Máximo
-1588|Perfil Economia
-1589|Perfil Equilibrado
-1590|Modo Foco desligado: tudo voltou ao normal.
-1591|Memória quase cheia: limpei a RAM para você.
-1592|Gargalo na CPU: liguei o Modo Foco (fecha apps de fundo e usa alta performance).
-1593|CPU no limite: baixe a distância de visão ou a simulação no jogo.
-1594|GPU no limite: baixe a resolução ou as sombras para ganhar FPS.
-1595|Memória de vídeo cheia: baixe a qualidade das texturas.
-1596|Sinal Wi-Fi fraco (
-1597|%): aproxime-se do roteador ou use a banda de 5 GHz.
-1598|Modo Foco e perfis
-1599|O Modo Foco prepara o PC para jogar com um clique: fecha os programas que você escolher, liga a alta performance, reduz os efeitos do Windows e limpa a memória. Ao desligar, tudo volta ao que era antes.
-1600|Limpar a lista
-1601|Ligar sozinho quando um jogo abrir e desligar quando fechar
-1602|Corrigir gargalos sozinho durante o jogo (limpa a RAM; se a CPU for o limite, liga o Modo Foco)
-1603|Perfis de desempenho
-1604|Economia: plano de energia econômico, para notebook na bateria. Equilibrado: o padrão do Windows. Máximo: Modo Foco + internet no máximo, para jogar.
-1605|Modo Foco: ligado
-1606|Modo Foco: desligado
-1607|Desligar o Modo Foco
-1608|Ligar o Modo Foco
-1609|Nenhum programa escolhido para fechar. Só a alta performance, os efeitos e a memória serão ajustados.
-1610|Serão fechados: 
-1611|Modo Foco ligado
-1612|Prioridade por jogo
-1613|Escolha um programa e como o Windows deve tratá-lo. A prioridade e os núcleos são aplicados sozinhos toda vez que ele abrir (enquanto o BMonitor HUD estiver rodando). Prioridade alta dá mais tempo de CPU ao jogo; evitar o núcleo 0 tira o jogo do núcleo mais usado pelo sistema.
-1614|Prioridade
-1615|Núcleos
-1616|Programa (nome do processo, sem .exe)
-1617|Adicionar / atualizar
-1618|Aplicar agora aos que estão abertos
-1619|Digite ou escolha o nome do programa.
-1620|Salvo. Vale sempre que o programa abrir.
-1621| processo(s) ajustado(s).
-1622|nvidia overlay
-1623|nvidia app
-1624|dedicated server
-1625|unreal engine
-1626|Aberto agora
-1627|Escolher jogos
-1628|Marque os jogos que devem ligar o Modo Gamer quando abrirem (e desligar quando fecharem). A lista vem das suas lojas instaladas (Steam, Epic, GOG, Riot) e dos programas abertos agora.
-1629|Atualizar lista
-1630|Procurando jogos instalados...
-1631|Manual
-1632|Nenhum jogo encontrado. Use "Procurar .exe..." para escolher o programa do jogo.
-1633| jogo(s) marcado(s). "Aberto agora" mostra programas com janela aberta; marque só os jogos.
-1634|Programas (*.exe)|*.exe
-1635|Escolha o programa do jogo
-1636|Esse programa é do sistema ou do próprio HUD e não pode ser usado.
-1637|Desfeito. A mudança só vale depois de reiniciar o PC.
-1638|Abri a janela de serviços: restaure os que quiser lá.
-1639|Abri o Modo leve: desmarque o que quiser voltar e clique em Aplicar.
-1640|Abri as correções rápidas: use o botão Desfazer do item.
-1641|Esta alteração não tem como ser desfeita pelo programa.
-1642|O Windows demorou demais para criar o ponto de restauração.
-1643|Não foi possível criar o ponto de restauração. Confira se a Proteção do Sistema está ligada para o disco C: (e lembre que o Windows só aceita um por dia).
-1644|{0}: FPS médio {1} → {2} ({3}) depois de: {4}
-1645|Antes e depois
-1646|Compara as partidas de cada jogo antes e depois da última otimização feita pelo programa (até 5 partidas de cada lado, só partidas de 2 minutos ou mais). Jogue algumas partidas depois de otimizar para ver o resultado.
-1647|1% mais baixo
-1648|Depois de
-1649|Otimizações registradas
-1650|Quando
-1651|O que mudou
-1652|Desfazer a selecionada
-1653|Criar ponto de restauração
-1654|Exportar imagem
-1655|Ainda não há comparação para exportar.
-1656|Escolha uma alteração na lista.
-1657|Esta alteração já foi desfeita.
-1658|Desfazer esta alteração?
-1659|Criar um ponto de restauração do Windows agora? Pode levar alguns segundos. O Windows só aceita um por dia.
-1660|Ponto de restauração
-1661|Criando...
-1662|Ponto de restauração criado.
-1663| (desfeito)
-1664|Nenhuma otimização registrada ainda. Elas aparecem aqui quando você usa o Modo Foco, os perfis, o DNS, o Wi-Fi e as correções.
-1665|Ainda não há partidas antes e depois da mesma otimização para comparar.
-1666|{0} jogo(s) com comparação.
-1667|Sombras
-1668|Iluminação global
-1669|Reflexos
-1670|Pós-processamento
-1671|Efeitos
-1672|Folhagem
-1673|Anti-aliasing
-1674|Sombreamento
-1675|Distância de visão
-1676|Escala de resolução
-1677|Texturas
-1678|Sombras suaves
-1679|Oclusão de ambiente
-1680|Grama
-1681|Água
-1682|Partículas
-1683|Tesselação
-1684|Shaders
-1685|Distância de detalhes
-1686|Não há cópia do original: o programa ainda não mexeu neste jogo.
-1687|Feche o jogo antes de voltar ao original.
-1688|de volta ao original
-1689|Configurações originais restauradas
-1690|Muito alto
-1691|Ultra
-1692|Baixo
-1693|Épico
-1694|Cinemático
-1695|Desligado
-1696|o FPS ficou preso em {0} por V-Sync ou pelo limitador do jogo: desligue para chegar a {1}
-1697|tudo que o programa ajusta já está no mínimo: a meta é alta demais para este PC neste jogo
-1698|dentro da meta
-1699|acima da meta: se continuar assim na próxima partida, a qualidade sobe
-1700|acima da meta com a qualidade que você escolheu
-1701|não consegui ler o arquivo de configuração do jogo
-1702|desligado: este jogo desfaz as mudanças (guarda as configurações em outro lugar, como na nuvem)
-1703|As configurações mudaram por fora (no jogo ou pela nuvem): recomeço a partir delas
-1704|{0} FPS (1% low {1}, meta {2})
-1705|não consegui gravar: 
-1706|subiu: 
-1707|baixou: 
-1708|Gráficos automáticos: 
-1709|Escolha uma meta de FPS e o programa ajusta as configurações gráficas do jogo sozinho, uma por partida, até chegar nela: abaixo da meta, baixa o que mais pesa no seu PC; com folga, sobe a qualidade de volta. As mudanças são feitas com o jogo fechado e o arquivo original fica guardado.
-1710|Meta
-1711|Situação
-1712|Ajustar este jogo sozinho
-1713|Meta de FPS:
-1714|usar a taxa da tela ({0} Hz)
-1715|Voltar ao original
-1716|Voltar as configurações gráficas de {0} ao que eram antes do programa mexer? O ajuste automático deste jogo também é desligado.
-1717|esperando a próxima partida
-1718|(nenhum)
-1719|Nenhum jogo compatível encontrado (Unreal Engine ou GTA V). Abra o jogo uma vez para ele criar o arquivo de configuração.
-1720|Arquivo: 
-1721|Agora: 
-1722|Nenhuma partida ajustada ainda.
-1723|Enter abre  ·  ↑↓ escolhe  ·  Esc fecha
-1724|Nada encontrado
-1725|A cópia do programa não foi concluída.
-1726|BMonitor HUD - monitor de desempenho com overlay para jogos
-1727|Breno Matos
-1728|" --desinstalar
-1729|@echo off
-1730|tasklist /FI "PID eq 
-1731|" 2>nul | find "
-1732|" >nul
-1733|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
-1734|del /f /q "
-1735|" 2>nul
-1736|rmdir "
-1737|start "" "
-1738|Instalar o BMonitor HUD neste computador?\n\n
-1739|• Os arquivos serão movidos para:\n   
-1740|• Um atalho será criado na Área de Trabalho e no Menu Iniciar.\n
-1741|• Suas configurações são mantidas.\n
-1742|• O programa fecha e abre de novo, já instalado.\n\n
-1743|Se escolher "Não", o programa continua funcionando desta pasta e não perguntaremos de novo (você pode instalar depois em Configurações > Geral).
-1744|Instalar o BMonitor HUD
-1745|iniciar com o Windows
-1746|Não foi possível instalar:\n
-1747|\n\nO programa continua funcionando desta pasta.
-1748|Desinstalar o BMonitor HUD?\n\nO programa, os atalhos e a inicialização com o Windows serão removidos de 
-1749|Remover também o driver de sensores (PawnIO)?
-1750|rmdir /s /q "
-1751|Não foi possível desinstalar:\n
-1752|A versão antiga (PC Monitor HUD) ainda está aberta e usaria os mesmos atalhos de teclado.\n\nFechar a versão antiga agora?
-1753|Arquivos temporários
-1754|Sobras de instalações e programas (só os com mais de 1 dia)
-1755|Lixeira
-1756|Tudo o que está na lixeira de todos os discos
-1757|Cache do Windows Update
-1758|Atualizações já instaladas que ficaram no disco
-1759|Relatórios de erro e despejos de memória
-1760|Arquivos de falhas antigas, úteis só para suporte técnico
-1761|Miniaturas do Explorer
-1762|As imagens de prévia são refeitas quando você abre a pasta
-1763|Cache de shaders (NVIDIA, AMD, DirectX)
-1764|Os jogos refazem na próxima abertura, que pode engasgar uma vez. Só limpe se tiver problema de imagem
-1765|Apaga só arquivos que o Windows e os jogos recriam sozinhos: nada de documentos, programas ou configurações. Marque o que quer limpar. Arquivos em uso são ignorados.
-1766|O que limpar
-1767|Detalhes
-1768|Limpar selecionados
-1769|Verificando o que pode ser limpo...
-1770|Dá para liberar cerca de 
-1771|Limpando...
-1772|Liberados cerca de 
-1773|Telemetria do Windows
-1774|Envia dados de uso à Microsoft em segundo plano.
-1775|Mensagens push WAP
-1776|Quase nunca usado; fica rodando à toa.
-1777|Mapas baixados
-1778|Só serve se você usa mapas offline no Windows.
-1779|Localização
-1780|Dá a posição do PC aos aplicativos. Desative se não usa.
-1781|Relatório de erros do Windows
-1782|Gera e envia relatórios quando um programa trava.
-1783|Modo demonstração de loja
-1784|Só usado em vitrines de loja.
-1785|Compartilhamento do Media Player
-1786|Compartilha mídia na rede; raramente usado.
-1787|Fax
-1788|Serviço de fax; quase ninguém usa.
-1789|Serviço de telefone
-1790|Integração com telefone; pouco usado.
-1791|Windows Insider
-1792|Só para quem recebe versões de teste do Windows.
-1793|Xbox: autenticação
-1794|Não desative se joga pela Microsoft Store ou Game Pass.
-1795|Xbox: jogos salvos
-1796|Xbox: rede
-1797|Serviços do Windows
-1798|Serviços que rodam o tempo todo e quase ninguém usa. Marcados = desativados: param na hora e não voltam ao ligar o PC. Desmarque e clique em Aplicar para devolver ao que era antes. Só os serviços desta lista são mexidos, e nada é apagado.
-1799|Serviço
-1800|Para que serve
-1801|Estado
-1802|Desativado
-1803|Ativo
-1804| serviço(s) do Windows alterado(s)
-1805| serviço(s) alterado(s).
-1806|Manutenção e drivers
-1807|Saúde dos discos
-1808|Disco
-1809|Tipo
-1810|Saúde
-1811|Temp.
-1812|Desgaste
-1813|Horas ligado
-1814|Driver da placa de vídeo
-1815|Abrir a página do driver
-1816|Windows Update
-1817|Otimizar e reparar
-1818|Otimizar discos
-1819|Reparar arquivos (SFC)
-1820|Reparar imagem (DISM)
-1821|Otimizar discos: faz TRIM no SSD e desfragmenta o HD. Reparar arquivos (SFC) verifica e conserta arquivos do Windows (leva uns 10 minutos). Se o SFC avisar que não conseguiu consertar algo, rode o DISM e depois o SFC de novo.
-1822|Lendo...
-1823|Saudável
-1824|Atenção
-1825|Com falha
-1826|Desconhecida
-1827|driver 
-1828| meses)
-1829|O driver tem mais de 6 meses: atualizar costuma dar mais FPS e corrigir travamentos em jogos novos.
-1830|Driver recente.
-1831|Não foi possível ler os discos neste PC.
-1832|Placa de vídeo não identificada.
-1833|Ferramenta do Windows não encontrada: 
-1834|Rodando... pode levar vários minutos. Não desligue o PC.
-1835|Concluído sem erros.
-1836|Terminou com código 
-1837| (veja o resultado acima).
-1838|Tocar / pausar a música
-1839|Faixa anterior
-1840|Próxima faixa
-1841|Silenciar o som
-1842|Volume -
-1843|Volume +
-1844|Barra de volume animada
-1845|Indicador ao vivo (CPU, GPU, RAM...)
-1846|Relógio
-1847|Bloquear o PC
-1848|Limpar a RAM
-1849|Abrir programa, pasta ou site
-1850|Atalho de teclado
-1851|OBS: indicador AO VIVO
-1852|OBS: tempo de gravação
-1853|OBS: trocar de cena
-1854|OBS: cena atual
-1855|OBS: iniciar ou parar a transmissão
-1856|OBS: iniciar ou parar a gravação
-1857|OBS: pausar a gravação
-1858|OBS: salvar o replay
-1859|OBS: mudo de uma entrada de áudio
-1860|Discord: mutar o microfone (atalho)
-1861|Discord: ensurdecer (atalho)
-1862|Discord: barra de volume
-1863|Discord: silenciar o som
-1864|Discord: volume -
-1865|Discord: volume +
-1866|Microfone do Windows: mudo
-1867|Modo Foco: escolher o perfil
-1868|Nota da saúde do PC
-1869|Gráfico de FPS (60 s)
-1870|Apagar a tela do monitor
-1871|Suspender o PC (segurar para confirmar)
-1872|Reiniciar o PC (segurar para confirmar)
-1873|Desligar o PC (segurar para confirmar)
-1874|Processos pesados (ver e encerrar)
-1875|Combinação de teclas (ex.: ctrl+shift+s):
-1876|Mesmo atalho cadastrado no Discord (Configurações > Atalhos de teclado):
-1877|Nome da cena no OBS:
-1878|Nome da entrada de áudio no OBS:
-1879|Indicador (cpu, gpu, ram, vram, cpuT, gpuT, fps, ping):
-1880|Programa, pasta ou endereço a abrir:
-1881|Widgets da aba Stream
-1882|Mesa de botões do celular
-1883|Estes são os widgets da aba Stream do celular. Os de estado só mostram informação; os outros mandam o comando ao OBS.
-1884|Estes são os botões que aparecem na aba Mesa do celular. O que cada um faz é definido aqui, no PC.
-1885|Adicionar pronto...
-1886|Perfis prontos...
-1887|Subir
-1888|Descer
-1889|Sim = substituir os botões atuais por este perfil. Não = adicionar ao que já existe.
-1890|Voltar aos botões padrão? Os seus botões serão perdidos.
-1891|Conecte ao OBS para listar as cenas e as entradas de áudio. Por enquanto só aparecem os widgets fixos.
-1892|Novo botão
-1893|Editar botão
-1894|Nome no botão:
-1895|O que ele faz:
-1896|Procurar...
-1897|Todos os arquivos
-1898|Cor do botão:
-1899|Dê um nome ao botão.
-1900|Digite a combinação de teclas, por exemplo ctrl+shift+s.
-1901|Escolha o programa, a pasta ou o endereço a abrir.
-1902|Escolha o indicador na lista.
-1903|Digite o nome no OBS.
-1904|Combinação de teclas inválida. Use nomes como ctrl, shift, alt, win, letras, números e F1 a F12, separados por +.
-1905|Botões prontos
-1906|Marque os botões que quer adicionar. Depois você pode editar nome, cor e ordem.
-1907|Cabem no máximo 24 botões. Desmarque alguns ou remova botões da lista.
-1908|Sugestões e apps instalados sozinhos
-1909|Para de instalar apps de propaganda e de mostrar sugestões no Iniciar e nas Configurações.
-1910|Propaganda na tela de bloqueio
-1911|Tira as dicas e curiosidades que aparecem na tela de bloqueio.
-1912|Dicas e avisos de boas-vindas
-1913|Para os avisos de "aproveite ao máximo o Windows" e as dicas depois das atualizações.
-1914|Busca na web no menu Iniciar
-1915|A busca do Iniciar procura só no PC, sem resultados do Bing.
-1916|Widgets e notícias
-1917|Desliga o painel de widgets e o processo que fica baixando notícias.
-1918|Copilot
-1919|Desliga o assistente de IA da Microsoft e tira o botão da barra de tarefas.
-1920|ID de propaganda
-1921|Os apps deixam de usar um identificador seu para mostrar anúncios personalizados.
-1922|Apps da Store em segundo plano
-1923|Os apps da Store só rodam quando você os abre. Notificações de alguns apps (como WhatsApp da Store) podem parar.
-1924|Serviços pouco usados
-1925|Telemetria, mapas, localização, relatório de erros, fax e outros. Os do Xbox ficam ligados.
-1926|Notícias
-1927|Feed de notícias da Microsoft.
-1928|Clima
-1929|Previsão do tempo da Microsoft.
-1930|Pesquisa do Bing
-1931|Busca do Bing separada do Windows.
-1932|Obter Ajuda
-1933|Suporte da Microsoft por chat.
-1934|Dicas
-1935|Dicas e tutoriais do Windows.
-1936|Solitaire Collection
-1937|Jogos de cartas com propaganda.
-1938|Microsoft 365 (Office)
-1939|Atalho que oferece a assinatura do Office.
-1940|Hub de Comentários
-1941|Envia opiniões à Microsoft.
-1942|Mapas
-1943|Mapas da Microsoft.
-1944|Filmes e TV
-1945|Player de vídeo antigo.
-1946|Pessoas
-1947|Contatos; pouco usado.
-1948|Microsoft To Do
-1949|Lista de tarefas.
-1950|Power Automate
-1951|Automação de tarefas; pouco usado em casa.
-1952|Clipchamp
-1953|Editor de vídeo.
-1954|Cortana
-1955|Assistente antigo, descontinuado.
-1956|Skype
-1957|Descontinuado.
-1958|Portal de Realidade Misturada
-1959|Só para óculos de realidade virtual.
-1960|Visualizador 3D
-1961|Abre modelos 3D.
-1962|Vincular ao Celular
-1963|Liga o celular ao PC; tire se não usa.
-1964|Outlook (novo)
-1965|E-mail; tire se usa outro.
-1966|Dev Home
-1967|Ferramenta para programadores.
-1968|Microsoft Teams
-1969|Chat e reuniões; tire se não usa.
-1970|Microsoft Teams (pessoal)
-1971|Chat; tire se não usa.
-1972|Copilot (app)
-1973|Assistente de IA da Microsoft.
-1974|Alarmes e Relógio
-1975|Alarmes, timer e cronômetro.
-1976|Gravador de Som
-1977|Grava áudio do microfone.
-1978|Assistência Rápida
-1979|Acesso remoto de suporte.
-1980|Notas Autoadesivas
-1981|Lembretes na tela.
-1982|Jogos da King (Candy Crush)
-1983|Jogos instalados por propaganda.
-1984|Disney+
-1985|Instalado por propaganda; tire se não usa.
-1986|Spotify
-1987|Tire só se não usa.
-1988|Facebook / Instagram
-1989|TikTok
-1990|Prime Video
-1991|McAfee
-1992|Antivírus de teste que vem com o PC; o Windows já tem o Defender.
-1993|Parte do ajuste não pôde ser gravada.
-1994|{0} serviço(s) não puderam ser desligados.
-1995|{0} serviço(s) não puderam ser religados.
-1996|Modo leve
-1997|Deixa o Windows mais enxuto, parecido com a versão LTSC: menos propaganda, menos coisa rodando e menos apps instalados. Marcado = no modo leve. Desmarque e clique em Aplicar para voltar ao que era; app removido abre na Microsoft Store para instalar de novo. Windows Update, Defender, Store e Edge não são mexidos.
-1998|O que faz
-1999|Propaganda e sugestões
-2000|Apps pré-instalados (marcado = remover)
-2001|Criar um ponto de restauração do Windows antes de aplicar
-2002|Marcar sugeridos
-2003|Ajustes e serviços sugeridos marcados. Os apps você escolhe um por um.
-2004|Removido
-2005|Instalado
-2006|Leve
-2007|Padrão
-2008|Lendo os apps instalados...
-2009|Nenhum app da lista está instalado.
-2010|Nada mudou.
-2011|Remover estes apps?
-2012|Para ter de volta, desmarque aqui e instale pela Microsoft Store. Dados guardados dentro do app podem se perder.
-2013|Criando o ponto de restauração (pode levar um minuto)...
-2014|Aplicando: 
-2015|Voltando ao que era: 
-2016|Removendo apps...
-2017|não foi possível remover
-2018|Modo leve: {0} item(ns) alterado(s)
-2019|{0} item(ns) alterado(s).
-2020|Ponto de restauração não criado: 
-2021|Algumas mudanças (Copilot, widgets, busca, Iniciar) só aparecem depois de reiniciar o Explorer. Reiniciar agora? A barra de tarefas some por alguns segundos.
-2022|Espere terminar antes de fechar.
-2023|Não encontrei o OBS nesse endereço e porta.
-2024|O OBS não respondeu como esperado.
-2025|O OBS pede senha, mas nenhuma foi informada.
-2026|Senha do OBS incorreta.
-2027|O OBS recusou a conexão.
-2028|Plano de energia, ventoinhas e serviços voltaram ao normal
-2029|CPU em desempenho máximo
-2030|Ventoinhas a 100%
-2031|RAM liberada
-2032|Programas fechados
-2033|Serviços pausados
-2034|Pronto para jogar
-2035|Modo Gamer ligado
-2036|Programas do seu usuário que mais usam memória e CPU agora. Marque os que você não precisa e clique em Encerrar: eles são fechados na hora e a memória é liberada. Salve seu trabalho antes. Itens do Windows, antivírus e este programa não aparecem.
-2037|Usar no Modo Foco
-2038|Encerrar selecionados
-2039|Medindo o uso dos programas...
-2040|Nada pesado em segundo plano agora.
-2041| programa(s), 
-2042| MB no total.
-2043|Marque pelo menos um programa.
-2044|Encerrar 
-2045| programa(s)? Trabalho não salvo neles será perdido.
-2046|Encerrar programas
-2047| encerrado(s), cerca de 
-2048| MB liberados.
-2049| não puderam ser fechados.
-2050|Não foi possível mudar os efeitos visuais.
-2051|Nenhuma conexão de rede ativa encontrada.
-2052|DNS trocado para 
-2053|O Windows não aceitou trocar o DNS.
-2054|Alguma placa não pôde ser restaurada.
-2055|Não foi possível restaurar o DNS.
-2056|O DNS traduz o endereço dos sites e dos jogos em IP; um DNS lento atrasa cada conexão. Teste os servidores (tempo real de resposta) e use o mais rápido com um clique. A mudança vale na hora e você pode voltar ao DNS de antes quando quiser.
-2057|Servidor
-2058|Resposta (ms)
-2059|Limpar cache DNS
-2060|Cache DNS limpo.
-2061|Não foi possível limpar o cache DNS.
-2062|Testar servidores
-2063|Usar o mais rápido
-2064|Voltar ao DNS anterior
-2065|DNS de antes restaurado.
-2066|DNS em uso: 
-2067|  (trocado pelo programa)
-2068|Testando os servidores...
-2069|Atual
-2070|sem resposta
-2071|Nenhum servidor respondeu. Confira sua conexão.
-2072|Mais rápido: 
-2073|Pronto: agora usando 
-2074|Prioridade alta para o jogo
-2075|Deixar o núcleo 0 livre para o Windows
-2076|Só núcleos físicos (sem Hyper-Threading)
-2077|Plano de energia de alta performance
-2078|mantido: {0} no 1% low e {1} no FPS médio
-2079|desfeito: piorou ({0} no 1% low, {1} no FPS médio)
-2080|desfeito: não fez diferença
-2081|não testado: você já configurou prioridade e núcleos deste jogo
-2082|não testado: o jogo não deixa mudar isso
-2083|não testado: seu plano de energia já é de alto desempenho
-2084|não testado: não se aplica a este PC
-2085|na fila
-2086|testando ({0} de pelo menos {1} medições)
-2087|Piloto automático: receita do jogo 
-2088|testando {0} ({1} de {2})
-2089|Piloto automático: 
-2090|Com o piloto ligado, em cada partida o programa liga e desliga um ajuste a cada 90 segundos e compara o FPS médio e o 1% low dos trechos. Só fica o que melhora de verdade; o resto é desfeito sozinho. Cada ajuste precisa de uns 20 a 30 minutos de jogo, somando as partidas.
-2091|Ajuste
-2092|Resultado
-2093|Testar este jogo de novo
-2094|Escolha um jogo na lista.
-2095|Apagar o que o piloto aprendeu sobre {0} e testar tudo de novo nas próximas partidas?
-2096|Nenhuma partida testada ainda. Jogue com o piloto ligado.
-2097|O piloto está desligado (Ajustes > Jogos).
-2098|Mídia e volume
-2099|Janelas e sistema
-2100|Atalhos de teclado
-2101|Abrir
-2102|Indicadores ao vivo
-2103|Tempo e produtividade
-2104|Clima e ambiente
-2105|Automação e casa
-2106|Tocar / pausar
-2107|Anterior
-2108|Próxima
-2109|Barra de volume
-2110|Área de trabalho
-2111|Captura de tela
-2112|Gerenciador de tarefas
-2113|Calculadora
-2114|Alternar janela
-2115|Copiar
-2116|Colar
-2117|Tela cheia
-2118|Gravar tela (Xbox)
-2119|Explorador de arquivos
-2120|Bloco de notas
-2121|Mutar mic
-2122|Ensurdecer
-2123|Volume do Discord
-2124|Silenciar Discord
-2125|Discord -
-2126|Discord +
-2127|Mic do Windows
-2128|FPS (60 s)
-2129|Energia e processos
-2130|Apagar tela
-2131|Temp. da GPU
-2132|Temp. da CPU
-2133|Dia a dia
-2134|Mídia, volume e o essencial do Windows.
-2135|Trabalho
-2136|Atalhos de edição, janelas e programas de escritório.
-2137|Modo Gamer, gravação de tela e controle rápido durante a partida.
-2138|Multimídia
-2139|Controle de filmes, músicas e vídeos.
-2140|Estudo e foco
-2141|Pomodoro, temporizador, cronômetro, nota rápida, clima e relógio.
-2142|Live e stream
-2143|Mixer, microfone, sons, textos prontos e o PC sob controle.
-2144|Cabeceira
-2145|Celular parado na mesa: relógio, clima, fusos, bateria e estado do PC.
-2146|Os botões prontos mais usados, até o limite de 24.
-2147|Transmissão e gravação
-2148|Áudio
-2149|Cenas
-2150|Ao vivo
-2151|Tempo de gravação
-2152|Cena atual
-2153|Transmitir
-2154|Gravar
-2155|Pausar gravação
-2156|Salvar replay
-2157|Não foi possível aplicar os ajustes de rede.
-2158|Não foi possível desfazer os ajustes de rede.
-2159|Wi-Fi e rede
-2160|Analisa o seu Wi-Fi ou cabo: sinal, banda, canais dos vizinhos, latência e velocidade. Depois corrige o que dá para corrigir daqui e mostra o que mudar no roteador.
-2161|Nota da conexão
-2162|Analisar de novo
-2163|DNS mais rápido...
-2164|Abrir o roteador
-2165|Conectar à rede de 5 GHz
-2166|Desligar internet no máximo
-2167|Internet no máximo
-2168|Para a economia de energia da placa de rede deixar de valer agora, o programa pode reiniciar a conexão (cai por alguns segundos). Reiniciar agora?\n\nSe responder Não, o ajuste vale depois de reiniciar o PC.
-2169|Internet no máximo ligada
-2170|Conectando à rede de 5 GHz... analise de novo em alguns segundos.
-2171|Não foi possível conectar nessa rede.
-2172|A análise falhou. Tente de novo.
-2173|Procurando redes Wi-Fi...
-2174|Conectado a {0}: banda {1}, canal {2}, {3}, {4} Mbps de velocidade de conexão.
-2175|Sinal forte ({0}%).
-2176|Sinal médio ({0}%): aproxime o PC do roteador ou tire obstáculos do caminho (paredes, espelhos, micro-ondas).
-2177|Sinal fraco ({0}%): é a principal causa de lentidão e ping alto. Aproxime-se do roteador, use um repetidor ou mesh, ou ligue um cabo.
-2178|Há uma rede de 5 GHz salva neste PC ({0}, sinal {1}%). A banda de 5 GHz é bem mais rápida e tem menos interferência: use o botão Conectar à rede de 5 GHz.
-2179|Seu roteador também transmite em 5 GHz (sinal {0}%), mas com o mesmo nome. Dê nomes diferentes às bandas no roteador (por exemplo, Casa e Casa_5G) e conecte na de 5 GHz, que é mais rápida.
-2180|Você está na banda de 2,4 GHz, mais lenta e congestionada, e nenhuma rede de 5 GHz apareceu: ligue a banda de 5 GHz no roteador ou aproxime-se dele.
-2181|Você está na banda de {0}, a mais rápida.
-2182|O canal {0} está disputado ({1} rede(s) vizinha(s) atrapalhando). Mude o canal do roteador para o {2}: costuma reduzir quedas e ping (botão Abrir o roteador).
-2183|O canal {0} tem pouca concorrência ({1} rede(s) vizinha(s)).
-2184|A conexão usa um padrão Wi-Fi antigo (802.11 a/b/g): um roteador ou adaptador mais novo pode ser muito mais rápido.
-2185|A conexão usa Wi-Fi 4 (802.11n): um roteador ou adaptador Wi-Fi 5 ou 6 pode ser bem mais rápido.
-2186|Velocidade de conexão baixa ({0} Mbps) mesmo com bom sinal: no roteador, use largura de canal de 80 MHz em 5 GHz (ou 40 MHz em 2,4 GHz).
-2187|O cabo de rede está a {0} Mbps: troque o cabo (Cat5e ou superior) ou a porta do roteador para chegar a 1 Gbps.
-2188|Cabo de rede a {0} Mbps.
-2189|Internet no máximo: ligada (sem limites do Windows e sem economia de energia na placa).
-2190|Internet no máximo está desligada: ela tira limites do Windows para jogos e a economia de energia da placa de rede. Use o botão Internet no máximo.
-2191|Medindo a latência até o roteador...
-2192|Latência até o roteador: {0} ms (variação {1} ms, perda {2}%).
-2193|Isso indica problema no Wi-Fi ou no cabo entre o PC e o roteador.
-2194|Medindo a latência até a internet...
-2195|Latência até a internet: {0} ms (variação {1} ms, perda {2}%).
-2196|Como o roteador responde bem, o problema está fora de casa (provedor).
-2197|Medindo a velocidade de download...
-2198|Não foi possível medir a velocidade (sem internet?).
-2199|Velocidade de download: {0} Mbps.
-2200|Uso da CPU (%)
-2201|Uso da GPU (%)
-2202|Uso da RAM (%)
-2203|Temperatura da CPU (°C)
-2204|Temperatura da GPU (°C)
-2205|Ping (ms)
-2206|FPS
-2207|Jogo aberto (1 = sim, 0 = não)
-2208|Programa aberto (nome abaixo; 1 = sim)
-2209|Programa em primeiro plano (nome abaixo; 1 = sim)
-2210|Minutos sem mexer no PC
-2211|Dentro do horário (abaixo, ex. 22:00-07:00; 1 = sim)
-2212|Microfone em uso (1 = sim)
-2213|Câmera em uso (1 = sim)
-2214|No ar: microfone ou câmera em uso (1 = sim)
-2215|Avisar no celular e na bandeja
-2216|Chamar um endereço http (Home Assistant, IFTTT, webhook)
-2217|Abrir programa, pasta ou endereço
-2218|Apertar um atalho de teclado
-2219|Rodar uma macro
-2220|Tocar um som (.wav)
-2221|Apagar a tela
-2222|Trocar a página do celular (1, 2, 3, mesa ou stream)
-2223|Tirar o silêncio de emergência
-2224|Regra de automação disparada
-2225|Regras de automação
-2226|Quando um indicador passar do valor por alguns segundos, o programa faz a ação escolhida (no máximo uma vez a cada 30 s por regra). Em "Nome ou horário" vai o nome do programa ou a janela de horário.
-2227|Nome:
-2228|Quando:
-2229|Nome ou horário:
-2230|Condição:
-2231|acima de
-2232|abaixo de
-2233|por
-2234|segundos
-2235|Fazer:
-2236|Texto ou destino:
-2237|Regra ligada
-2238|Salvar regra
-2239|Nova regra
-2240|Ficha do PC
-2241|verificado em 
-2242|Melhores FPS médios
-2243|Sem partidas gravadas ainda.
-2244|FPS de cada jogo antes e depois das otimizações
-2245|Salvar imagem
-2246|A live está perdendo quadros no OBS ({0}% nos últimos instantes). Baixe a resolução ou o bitrate, ou feche programas pesados.
-2247|Manutenção semanal: {0} MB de arquivos temporários limpos.
-2248|O BMonitor HUD fechou por um erro da última vez. Quer copiar o relatório e abrir a página de problemas para avisar o desenvolvedor? Nada é enviado sozinho; o relatório não tem dados pessoais além do erro.
-2249|Relatório de erro
-2250|nvidia display
-2251|Em execução
-2252|Desconhecido
-2253|Serviços: 
-2254| parado(s)
-2255| não pôde(m) parar
-2256| reiniciado(s)
-2257| falhou
-2258|Serviços para parar
-2259|Serviços que não são do Windows (como no MSCONFIG). Os marcados são parados ao ligar o Modo Gamer e iniciados de novo ao desligar.
-2260|Pare só o que você conhece (launchers, atualizadores, sincronização). Serviços de áudio, anti-cheat, vídeo e antivírus ficam protegidos e aparecem em cinza. Parar um serviço pode desligar o programa que depende dele até o Modo Gamer terminar.
-2261|(não encontrado)
-2262| serviço(s)).\nEla será usada pelo Modo Gamer se a opção estiver marcada.
-2263|Serviços
-2264|Sobre o projeto
-2265|Obrigado por usar o BMonitor HUD
-2266|Feito para quem leva o jogo a sério: mais FPS, menos distração e o seu PC sob controle. 
-2267|Cada pessoa que usa e indica ajuda este projeto a crescer e a ficar ainda melhor.
-2268|Criado por
-2269|Não foi possível abrir o vídeo. O arquivo está em: 
-2270|Melhorias e correções gerais.
-2271|Atualizar agora
-2272|O programa fecha e reabre sozinho.
-2273|Bora jogar!
-2274|Você está na versão 
-2275|. A versão 
-2276| traz estas novidades:
-2277|Novidades desta versão
-2278|Obrigado por atualizar. Veja o que mudou:
+744|Abrir na segunda tela
+745|Abre o painel numa janela própria no outro monitor deste PC. O endereço não muda, então a organização fica salva nas atualizações.
+746|Ligue o painel acima para abrir a segunda tela.
+747|Enquanto o painel estiver ligado, o programa libera sozinho a porta 8765 no firewall do Windows, só para a sua rede local, e remove a liberação ao desligar. A chave no endereço protege o acesso: quem tiver o link, na sua rede, vê os números do PC.
+748|Permitir controlar o PC por esses aparelhos (programas, volume, Mesa e energia)
+749|Desligado por padrão. Aberto neste PC (por exemplo, num segundo monitor), o painel entra direto como Administrador. Em outro aparelho, a pessoa escolhe ao abrir: Controlar entra na hora e avisa aqui; Administrar pede o PIN. Desligar, reiniciar, suspender e forçar o fechamento de programas sempre pedem o PIN. Use só em redes em que você confia.
+750|Alterar PIN
+751|Definir PIN
+752|Para ligar o PC de longe (Wake-on-LAN): ative a opção na BIOS e na placa de rede e use este endereço físico em um app de celular de Wake-on-LAN, na mesma rede: 
+753|Copiar o MAC
+754|Copiado
+755|Aparelhos pareados
+756|último acesso 
+757|Mudar permissão
+758|Permissão de {0} alterada para {1}.
+759|Remover todos
+760|Remover todos os aparelhos pareados?
+761|Controle do OBS (aba Stream)
+762|Ligar o controle do OBS pelo celular
+763|No OBS, ligue o servidor WebSocket (Ferramentas > Configurações do servidor WebSocket). Aqui você informa o endereço, a porta e a senha dele. A senha fica só neste PC.
+764|Endereço
+765|Porta
+766|Senha
+767|Testar conexão
+768|Salvar e conectar
+769|Editar os widgets da aba Stream...
+770|Porta inválida.
+771|Testando...
+772|Conectado ao OBS.
+773|Salvo. Conectando ao OBS...
+774|Salvo. Controle do OBS desligado.
+775|BMonitor HUD  –  versão 
+776|Iniciar o BMonitor HUD com o Windows
+777|Não foi possível alterar a inicialização com o Windows:\n
+778|Iniciar com o Windows
+779|Abre automaticamente quando você entrar no Windows, sem pedir confirmação de administrador. Se mover a pasta do programa, desligue e ligue de novo.
+780|Verificar atualizações agora
+781|Idioma / Language:
+782|Auto (Windows)
+783|Idioma alterado. Para aplicar em todo o programa (menu da bandeja e janelas abertas), feche e abra o BMonitor HUD de novo.
+784|Modo portátil (guardar os dados ao lado do programa)
+785|Não foi possível alterar o modo portátil (a pasta do programa precisa aceitar gravação):\n
+786|Modo portátil
+787|Modo portátil ligado. O histórico atual foi copiado para a pasta Dados, ao lado do programa. Feche e abra o BMonitor HUD de novo para valer.
+788|Modo portátil desligado. Feche e abra o BMonitor HUD de novo; os dados voltam para a pasta do Windows (a pasta Dados fica onde está).
+789|Para levar o programa num pen drive: copie a pasta inteira. O histórico, os relatórios e as configurações vão junto, sem deixar nada no computador onde você usar.
+790|★ ProPrayer
+791|ProPrayer ★ tema secreto
+792|⚔ Fatality
+793|FATALITY ⚔ tema secreto
+794|Voltar ao normal
+795|Copiar link para compartilhar
+796|Link copiado. Obrigado por divulgar
+797|Não consegui copiar
+798|Desinstalar o programa...
+799|Instalar no computador...
+800|Mais opções
+801|Mostrar o botão na barra de tarefas (desmarcado: fica só na bandeja, perto do relógio)
+802|Regras de automação...
+803|Quando um número passar do limite, o programa faz uma ação sozinho, como limpar a memória ou abrir um programa.
+804|Assistente de configuração...
+805|Refaz as perguntas iniciais e ajusta o programa ao seu jeito de jogar.
+806|Temperatura do processador e ventoinhas da placa-mãe
+807|O Windows só libera esses dados através de um driver. O programa já traz tudo dentro dele (componente LibreHardwareMonitor + driver PawnIO assinado). Basta instalar o driver uma vez.
+808|Usar leitura avançada de sensores
+809|Instalar driver de sensores
+810|O modo compatível com anti-cheat está ativo. Desative-o (mais abaixo) para instalar o driver.
+811|Driver de sensores
+812|Instalar o driver PawnIO agora?\n\nEle já está dentro do programa. Pode ser desinstalado aqui mesmo.
+813|Desinstalar driver
+814|Desinstalar o driver PawnIO? A temperatura da CPU e o controle das ventoinhas da placa-mãe deixam de funcionar.
+815|Atenção: alguns jogos com anti-cheat rígido podem não abrir com drivers de sensores instalados. Se isso acontecer, clique em Desinstalar driver.
+816|Créditos: LibreHardwareMonitor (MPL 2.0) e PawnIO. Detalhes no arquivo LICENCAS.txt.
+817|Modo compatível com anti-cheat
+818|Para jogos com anti-cheat rígido (FACEIT, Vanguard...): desinstala o driver, desliga a leitura avançada e a prioridade alta do jogo. 
+819|O HUD segue mostrando GPU NVIDIA, RAM, rede e FPS; ficam sem leitura a temperatura da CPU e as ventoinhas da placa-mãe.
+820|Desativar modo anti-cheat
+821|Ativar modo compatível com anti-cheat
+822|ativado
+823|desativado
+824|Ativar o modo compatível com anti-cheat?\n\nIsso vai desinstalar o driver de sensores (PawnIO), desligar a leitura avançada e a prioridade alta do jogo. Você pode reverter aqui quando quiser.\n\nSe o jogo já estiver aberto, feche-o e abra de novo depois.
+825|Desativar o modo anti-cheat?\n\nA leitura avançada volta e o driver de sensores será instalado de novo. Não faça isso com um jogo de anti-cheat rígido aberto.
+826|Modo anti-cheat
+827|Atalhos de teclado (funcionam com o jogo aberto)
+828|Clique na caixa e pressione a combinação (Ctrl, Alt ou Shift + uma tecla). Para apagar, use o botão Limpar.
+829|Ligar/desligar Modo Gamer
+830|Limpar memória RAM
+831|Mostrar/ocultar o HUD
+832|Barra compacta / janela completa
+833|Média e 1% low do FPS (ligar/desligar)
+834|Dica: evite combinações que o jogo já usa. O atalho funciona mesmo com o HUD oculto.
+835|Programas para fechar
+836|Marque os programas que você quer fechar. Janelas abertas recebem um pedido de fechamento (salve seu trabalho antes).
+837|Mostrar também programas em segundo plano (sem janela). Serão encerrados à força.
+838|Forçar o fechamento dos que não responderem (pode perder dados não salvos)
+839|Atualizar
+840|Fechar selecionados agora
+841|Salvar seleção
+842|Fechar janela
+843|(segundo plano)
+844|(não está aberto agora)
+845|Seleção salva (
+846| programa(s)).\nEla será usada pelo Modo Gamer se a opção estiver marcada.
+847|Nenhum programa marcado.
+848|Fechar 
+849| programa(s) agora?\nDados não salvos podem ser perdidos.
+850|O BMonitor HUD encontrou um erro e precisa fechar.\n\nDetalhes salvos em BMonitorHUD.log\n\n
+851|O BMonitor HUD está aberto. Feche-o (ícone da bandeja > Sair) e tente desinstalar de novo.
+852|Desinstalar
+853|Erro ao iniciar:\n
+854|\n\nDetalhes em BMonitorHUD.log
+855|Tela 
+856|Não foi possível ler a tela.
+857|O Windows recusou a mudança (código 
+858|{0} passou de {1} Hz para {2} Hz
+859|{0} está em {1} Hz, mas aceita {2} Hz em {3}×{4}. Usar a taxa máxima deixa o jogo mais fluido e reduz o atraso.
+860|A memória roda a {0} MT/s, mas aceita {1} MT/s. Ative o perfil XMP (Intel) ou EXPO/DOCP (AMD) na BIOS: costuma dar mais FPS em jogos que pesam na CPU.
+861|A memória roda a {0} MT/s, a velocidade de fábrica.
+862|Não foi possível ler a velocidade da memória.
+863|O Windows recusou a mudança.
+864|Não foi possível ler o mouse.
+865|Precisão do ponteiro do mouse desligada
+866|Sem dados para desfazer.
+867|Precisão do ponteiro do mouse: ligada
+868|Precisão do ponteiro do mouse: desligada
+869|Esse recurso do Windows muda a distância que o cursor anda conforme a velocidade da mão, e atrapalha a mira em jogos. Desligar deixa o movimento 1 para 1.
+870|O movimento do mouse é 1 para 1, o ideal para jogos.
+871|Pronto. A precisão do ponteiro foi desligada.
+872|Mouse
+873|Encaixe PCIe da placa de vídeo: x{0}
+874|A placa aceita x{0}, mas está em x{1}. Isso costuma ser a placa mal encaixada, no slot errado da placa-mãe ou dividindo linhas com um SSD. Desligue o PC, reencaixe a placa e confira o manual da placa-mãe.
+875|A placa roda na largura máxima (x{0}).
+876|Limite de FPS sugerido: {0}
+877|Com G-Sync ou FreeSync, limitar o jogo a {0} FPS (3 abaixo dos {1} Hz do monitor) evita o travamento do V-Sync e reduz o atraso. Sem eles, use {1} FPS.
+878|As partidas gravadas ficaram equilibradas: nenhuma peça limitou o desempenho por muito tempo. Um upgrade agora daria pouco ganho.
+879|Trocar a placa de vídeo rende mais que trocar o processador.
+880|Um processador melhor rende mais que uma placa nova.
+881|Mais memória RAM (ou ativar o XMP/EXPO) é o upgrade mais barato.
+882|Uma placa com mais memória de vídeo resolve; antes disso, baixe a qualidade das texturas.
+883|Antes de trocar peças, melhore a refrigeração e a limpeza do PC.
+884|Antes de comprar peças, aumente ou tire o limite de FPS.
+885|Em {0} partidas, {1} limitou o desempenho em {2}% do tempo. {3}
+886|Ping
+887|de {0} GB
+888|Antes
+889|Depois
+890|Escolher cor
+891|Código HEX
+892|Cores rápidas
+893|Aplicar
+894|Ativar o XMP/EXPO na BIOS
+895|A memória está rodando abaixo da velocidade de fábrica. Ligar o perfil XMP (Intel) ou EXPO/DOCP (AMD) na BIOS é de graça e ajuda nos jogos que pesam no processador.
+896|Limpar o PC e melhorar a refrigeração
+897|As peças esquentaram a ponto de perder velocidade em {0}% do tempo. Limpar a poeira, trocar a pasta térmica ou melhorar o fluxo de ar devolve esse desempenho antes de qualquer compra.
+898|Tirar ou aumentar o limite de FPS
+899|Em {0}% do tempo o FPS ficou preso num limite (V-Sync ou limitador do jogo). Nesse tempo nenhuma peça nova muda nada: confira o limite antes de comprar.
+900|Segundo pente de {0} GB (dois canais)
+901|Com um pente só, a memória trabalha em um canal e o processador espera por ela. Um segundo pente igual ao seu ativa os dois canais.
+902|32 GB de memória {0} (2 × 16 GB)
+903|A memória ficou cheia em {0}% do tempo das partidas, e aí o jogo engasga esperando o disco.
+904|Não reconheci a sua placa de vídeo na tabela, então não sugiro placas. 
+905|Placa de vídeo {0}
+906|{0}% mais rápida que a sua {1}.
+907|Memória de vídeo: {0} GB (a sua tem {1} GB).
+908|Consome mais: confira se a sua fonte tem pelo menos {0} W.
+909|Não reconheci o seu processador na tabela, então não sugiro processadores. 
+910|Processador {0}
+911|A sua placa-mãe ({0}) não aceita processadores bem mais rápidos: este conjunto troca processador, placa-mãe e memória. {1}% mais rápido em jogos que o seu {2}.
+912|Encaixa na sua placa-mãe ({0}). {1}% mais rápido em jogos que o seu {2}; pode precisar atualizar a BIOS antes.
+913|Nenhuma peça à venda na tabela daria um ganho que valha a compra nos jogos que você jogou. 
+914|de FPS em média
+915| (até {0} no {1})
+916|Consultor de upgrade
+917|Lendo as peças do seu PC...
+918|O que fazer
+919|Ganho estimado
+920|Preço
+921|FPS por R$ 1.000
+922|Ver na Kabum
+923|Ver na Pichau
+924|Ver no Mercado Livre
+925|Seu PC: 
+926|{0} pente(s)
+927|Nas suas últimas {0} partidas, a placa de vídeo limitou o FPS em {1}% do tempo e o processador em {2}%. O ganho estimado vale para os jogos que você jogou.
+928|Jogue pelo menos 3 partidas de 3 minutos com o programa aberto: o consultor usa o que limitou o FPS nelas para estimar o ganho de cada peça.
+929|grátis
+930|melhor de todos
+931|Preços de referência de {0} em lojas brasileiras: confira o valor do dia na loja. O ganho é uma estimativa a partir de tabelas de desempenho e do que limitou as suas partidas.
+932|Aparelho
+933|Este PC
+934|Novo aparelho pareado
+935|Reiniciando em 20 segundos
+936|Pedido pelo celular: 
+937|Desligando em 20 segundos
+938|Desligamento cancelado
+939|Cancelado pelo celular: 
+940|PIN do controle pelo celular
+941|Crie um PIN de 4 a 8 números. Ele é pedido para parear um aparelho como Administrador e para desligar, reiniciar, suspender ou forçar o fechamento de programas.
+942|Novo PIN:
+943|Repita:
+944|Salvar PIN
+945|Use de 4 a 8 números.
+946|Os dois PINs são diferentes.
+947|Permissão atual: 
+948|Programas abertos, aparência e bloquear o PC. Não desliga nem reinicia.
+949|Também desliga, reinicia e suspende o PC e força o fechamento de programas, sempre com o PIN.
+950|Defina um PIN antes de criar um aparelho Administrador.
+951|Modo ambiente
+952|Valor de outro programa
+953|Tocar um som
+954|Macro
+955|Player de música
+956|Caixa de avisos
+957|Próximo compromisso
+958|Previsão do tempo
+959|Progresso do dia
+960|Página web
+961|Silêncio de emergência
+962|Temporizador
+963|Minutos (ex.: 10):
+964|Pomodoro (foco e pausa)
+965|Minutos de foco e de pausa (ex.: 25,5):
+966|Cronômetro
+967|Relógio de outro fuso
+968|Fuso (ex.: America/New_York ou Europe/Lisbon):
+969|Clima e previsão
+970|Cidade (ex.: São Paulo):
+971|Contador
+972|Nome do contador:
+973|Nota rápida
+974|Título da nota:
+975|Modo ambiente (relógio grande na tela)
+976|Discos do PC
+977|Velocidade da rede
+978|Valor enviado por outro programa (webhook)
+979|Nome do valor (letras e números):
+980|Jogo aberto na Steam
+981|Tocar um som (arquivo .wav)
+982|Arquivo .wav a tocar:
+983|Macro (várias ações em sequência)
+984|Passos separados por ; (ex.: ctrl+c;espera:300;abrir:notepad.exe;texto:oi):
+985|Digitar um texto pronto
+986|Texto a digitar:
+987|Mixer de áudio por programa e saída de som
+988|Player de música (capa, progresso e controles)
+989|Caixa de avisos (scripts, Home Assistant, regras)
+990|Agenda: próximo compromisso
+991|Endereço do calendário .ics (Google, Outlook ou iCloud):
+992|Previsão por hora e 7 dias, sol, lua e ar
+993|Contagem regressiva
+994|Data e nome (ex.: 2026-12-25=Natal):
+995|Progresso do dia, da semana e do ano
+996|Frase do dia
+997|Placa de vídeo em detalhe
+998|Página web própria (painel, Grafana, Home Assistant)
+999|Endereço da página (https://...):
+1000|Silêncio de emergência (som e microfones)
+1001|Digitar no PC pelo celular
+1002|Toca ou pausa a música ou o vídeo que está tocando no PC.
+1003|Volta para a faixa anterior no player do PC.
+1004|Pula para a próxima faixa no player do PC.
+1005|Liga ou desliga o som do PC. Fica aceso quando está mudo.
+1006|Abaixa o volume do PC. Segure para abaixar sem parar.
+1007|Aumenta o volume do PC. Segure para aumentar sem parar.
+1008|Barra do volume do PC: arraste o dedo para os lados para mudar.
+1009|Anel com um valor ao vivo do PC, como CPU, GPU, RAM, temperatura, FPS ou ping.
+1010|Relógio grande com a data de hoje.
+1011|Bloqueia o PC na hora, como Windows+L.
+1012|Liga ou desliga o Modo Gamer do programa.
+1013|Libera memória RAM parada de programas abertos.
+1014|Mostra ou esconde a barra compacta do HUD no PC.
+1015|Abre um programa, uma pasta ou um site no PC.
+1016|Aperta um atalho de teclado no PC, como Ctrl+C ou Alt+Tab.
+1017|Mostra se a transmissão do OBS está no ar e há quanto tempo.
+1018|Mostra o tempo da gravação do OBS.
+1019|Troca para uma cena do OBS.
+1020|Mostra qual cena do OBS está no ar.
+1021|Inicia ou para a transmissão no OBS.
+1022|Inicia ou para a gravação no OBS.
+1023|Pausa ou continua a gravação do OBS.
+1024|Salva os últimos segundos do buffer de replay do OBS.
+1025|Muta ou desmuta uma entrada de áudio do OBS.
+1026|Muta o seu microfone no Discord pelo atalho Ctrl+Alt+Shift+M (cadastre no Discord).
+1027|Ensurdece no Discord pelo atalho Ctrl+Alt+Shift+D (cadastre no Discord).
+1028|Barra do volume do Discord no Windows: arraste para mudar só o som do Discord.
+1029|Silencia só o som do Discord, sem mexer no resto do PC.
+1030|Abaixa só o volume do Discord.
+1031|Aumenta só o volume do Discord.
+1032|Muta ou desmuta o microfone no Windows, para todos os programas.
+1033|Troca o perfil do Modo Foco: Economia, Equilibrado ou Máximo.
+1034|Mostra a nota da saúde do PC. Toque para checar de novo.
+1035|Gráfico do FPS do último minuto, com o valor de agora.
+1036|Apaga a tela do monitor; ela volta ao mexer o mouse.
+1037|Suspende o PC. Segure o botão para confirmar.
+1038|Reinicia o PC. Segure o botão para confirmar.
+1039|Desliga o PC. Segure o botão para confirmar.
+1040|Mostra os programas que mais pesam agora e deixa encerrar.
+1041|Temporizador que avisa quando o tempo acaba. Toque para iniciar ou pausar.
+1042|Alterna blocos de foco e de pausa (ex.: 25 e 5 minutos).
+1043|Cronômetro: toque para iniciar ou pausar; no lado esquerdo, zera.
+1044|Mostra a hora em outra cidade ou fuso.
+1045|Temperatura de agora e o tempo na cidade escolhida.
+1046|Contador: toque para somar; no lado esquerdo, diminui.
+1047|Uma nota curta que fica guardada no widget.
+1048|Deixa a tela do celular com um relógio grande, bom para deixar na mesa.
+1049|Bateria do celular e se está carregando.
+1050|Espaço livre dos discos do PC.
+1051|Velocidade de download e upload do PC agora.
+1052|Mostra um valor que outro programa envia para o BMonitor.
+1053|Mostra o jogo aberto na Steam.
+1054|Toca um arquivo de som .wav no PC.
+1055|Faz várias ações em sequência no PC, como atalhos e esperas.
+1056|Digita um texto pronto no PC, onde estiver o cursor.
+1057|Volume de cada programa aberto e troca da saída de som.
+1058|Mostra a música que está tocando no PC, com os controles.
+1059|Recebe avisos de scripts e regras e mostra aqui.
+1060|Mostra o próximo compromisso do seu calendário.
+1061|Previsão por hora e dos próximos 7 dias, com sol, lua e qualidade do ar.
+1062|Conta os dias até uma data, como um aniversário ou lançamento.
+1063|Quanto já passou do dia, da semana e do ano.
+1064|Uma frase diferente a cada dia.
+1065|Uso, temperatura, clock e memória da placa de vídeo.
+1066|Abre uma página da web sua dentro do painel.
+1067|Silencia de uma vez o som e os microfones do PC.
+1068|Abre um teclado no celular para digitar no PC.
+1069|antivírus do Windows (Defender)
+1070|indexação de arquivos do Windows
+1071|telemetria do Windows
+1072|Windows (drivers)
+1073|serviço do Windows (svchost)
+1074|compressão de memória do Windows
+1075|calor
+1076|memória de vídeo cheia
+1077|memória RAM cheia
+1078|cena pesada para a CPU
+1079|cena pesada para a GPU
+1080|conexão
+1081|causa não identificada
+1082|ping subiu para {0} ms
+1083|travada de {0} ms
+1084|FPS caiu de {0} para {1}
+1085|calor: o PC chegou a {0} °C e reduziu o clock
+1086|memória de vídeo cheia: o jogo precisou buscar texturas na RAM
+1087|memória RAM cheia: o Windows passou a usar o disco como memória
+1088|{0} usou {1}% da CPU nesse momento
+1089| e {0} MB/s do disco
+1090|{0} usou o disco a {1} MB/s nesse momento
+1091|cena pesada para o processador (o próprio jogo)
+1092|cena pesada para a placa de vídeo (o próprio jogo)
+1093|a conexão oscilou (Wi-Fi, roteador, provedor ou servidor do jogo)
+1094|causa não identificada: o jogo pode estar carregando mapa ou texturas
+1095|Pause as atualizações do Windows antes de jogar. O botão Resolver abre o Windows Update.
+1096|O antivírus fez uma verificação durante o jogo. Coloque a pasta do jogo nas exclusões ou agende a verificação para outro horário. O botão Resolver abre as configurações do antivírus.
+1097|A pesquisa do Windows estava indexando arquivos. O Modo leve pode desligar esse serviço (botão Resolver).
+1098|O OneDrive estava sincronizando. Pause a sincronização enquanto joga (ícone da nuvem na bandeja > Pausar).
+1099|Feche esse programa antes de jogar, ou coloque ele na lista que o Modo Gamer fecha sozinho. O botão Resolver abre Programas pesados.
+1100|Limpe a poeira e melhore a ventilação do gabinete. O botão Resolver abre a Checagem de saúde.
+1101|Baixe a qualidade das texturas no jogo.
+1102|Feche programas abertos antes de jogar. O botão Resolver abre Programas pesados.
+1103|Reduza distância de visão, quantidade de NPCs e sombras.
+1104|Reduza resolução, sombras e efeitos, ou use DLSS/FSR se o jogo tiver.
+1105|Se for Wi-Fi, use cabo ou chegue mais perto do roteador. O botão Resolver abre o Diagnóstico de rede.
+1106|Se acontece sempre no mesmo ponto do jogo, é o próprio jogo carregando. Jogo instalado num SSD ajuda.
+1107|1 engasgo
+1108|{0} engasgos
+1109| por 
+1110|Ainda não há partidas analisadas pelo Detetive de engasgos. Jogue por mais de 1 minuto com o programa aberto e a análise aparece aqui sozinha.
+1111|Detetive de engasgos
+1112|{0} – {1}, {2} min
+1113|Momento
+1114|Hora
+1115|O que aconteceu
+1116|Causa provável
+1117|Resolver...
+1118|Nenhum engasgo nesta partida: o FPS não caiu de repente, nenhum quadro travou feio e o ping ficou estável.
+1119|Selecione um momento para ver o que fazer.
+1120| ({0} s)
+1121|o processador (CPU)
+1122|a placa de vídeo (GPU)
+1123|a memória RAM
+1124|a memória de vídeo (VRAM)
+1125|um limite de FPS (V-Sync ou limitador do jogo)
+1126|a temperatura
+1127|nada em especial (equilibrado)
+1128|Um único núcleo da CPU está no limite (o jogo usa mal os outros) e a GPU está sobrando. Reduza distância de visão, NPCs e sombras; mais núcleos não ajudam, o que ajuda é uma CPU com mais desempenho por núcleo.
+1129|O FPS está preso num valor fixo (V-Sync ou limitador de FPS) e a CPU e a GPU estão sobrando. Para mais FPS, desligue o V-Sync ou aumente o limitador do jogo; se está bom assim, ótimo: o PC trabalha menos e esquenta menos.
+1130|A CPU está no limite e a GPU está sobrando. Reduza distância de visão, quantidade de NPCs e sombras; feche programas em segundo plano e ligue o Modo Gamer.
+1131|A placa de vídeo está no limite (normal em jogos pesados). Para ganhar FPS: reduza resolução, sombras, anti-aliasing e efeitos, ou use DLSS/FSR se o jogo tiver.
+1132|A memória RAM está quase cheia. Feche navegador e outros programas e use Limpar memória. Se acontecer sempre, mais RAM resolve.
+1133|A memória de vídeo está cheia. Baixe a qualidade das texturas ou a resolução.
+1134|Temperatura no limite: o PC está reduzindo o desempenho para não esquentar. Limpe a poeira e melhore a ventilação.
+1135|Sem gargalo claro: o desempenho está equilibrado.
+1136|Notebook na bateria: o desempenho cai fora do carregador. Ligue o carregador.
+1137|A placa de vídeo está reduzindo o clock por calor, e o FPS cai sem aviso. Limpe a poeira, melhore a ventilação ou use uma curva de ventoinha mais forte.
+1138|O processador está a {0} °C, perto do limite, e deve reduzir o clock. Confira o cooler, a pasta térmica e a ventilação do gabinete.
+1139|Temperatura alta ({0} °C). Verifique a ventilação do PC.
+1140|Memória de vídeo cheia. Baixe a qualidade das texturas.
+1141|Memória RAM quase cheia. Feche outros programas.
+1142|Ping alto: {0} ms. A conexão pode estar instável.
+1143|Perda de pacotes de {0}%. No Wi-Fi, chegue mais perto do roteador ou use cabo; abra Wi-Fi e internet para testar.
+1144|A conexão está oscilando (jitter de {0} ms). Isso causa rubber-banding; cabo de rede costuma resolver.
+1145|Queda forte de FPS: de {0} para {1}.
+1146|Travadas frequentes ({0} nos últimos 10 s).
+1147|Selecione uma partida na lista para ver o gráfico
+1148|faixa de baixo: cinza ok, laranja CPU, ciano GPU, roxo RAM, rosa VRAM, vermelho temp. | amarelo = travada, faixa vermelha = engasgo
+1149|Relatórios das partidas
+1150|Cada partida (1 min ou mais) é gravada sozinha. Selecione uma para ver o diagnóstico, ou selecione DUAS (ex.: sem e com o Modo Gamer) e clique em Comparar.
+1151|Data
+1152|Duração
+1153|Limitou
+1154|Travadas
+1155|Clique no gráfico para ver o que acontecia naquele segundo.
+1156|{0}: FPS {1} · CPU {2}% · GPU {3}% · RAM {4}% · temp. CPU {5} °C, GPU {6} °C · ping {7} ms · limite: {8}{9}
+1157| · {0} travada(s)
+1158|Engasgo: 
+1159|Comparar as 2 selecionadas
+1160|Abrir pasta
+1161|Recomendações
+1162|Exportar ▾
+1163|Salvar como imagem (PNG)...
+1164|Não foi possível salvar: 
+1165|Copiar resumo (para colar no Discord ou no suporte)
+1166|Resumo copiado. Cole onde quiser (Ctrl+V).
+1167|Engasgos...
+1168|Esta partida foi gravada antes do Detetive de engasgos existir. As próximas partidas já vêm com a análise.
+1169|sim
+1170|não
+1171|Ainda não há partidas gravadas. Jogue por mais de 1 minuto com o programa aberto e a partida aparece aqui sozinha.
+1172|Selecione uma partida.
+1173|{0} – {1}, {2} min {3} s   (Modo Gamer: {4})
+1174|   ·   FPS mínimo típico (1% dos segundos) 
+1175|%   ·   GPU média 
+1176|%   ·   RAM média 
+1177|Temperatura máx.: CPU 
+1178| °C, GPU 
+1179|   ·   Ping médio 
+1180|Tempo por limite: CPU 
+1181|%, GPU 
+1182|%, RAM 
+1183|%, VRAM 
+1184|%, temperatura 
+1185|%, equilibrado 
+1186|Travadas (quadros muito lentos): 
+1187| por minuto, a pior de 
+1188|algumas travadas
+1189|muitas travadas
+1190|Diagnóstico: o que mais limitou foi 
+1191|Detetive de engasgos: 
+1192|nenhum engasgo nesta partida.
+1193|. Clique em Engasgos... para ver a linha do tempo e o que fazer.
+1194|melhor
+1195|pior
+1196|Selecione exatamente 2 partidas (segure Ctrl e clique).
+1197|Comparar
+1198|ANTES:  {0}, {1}, {2} min, Modo Gamer {3}
+1199|DEPOIS: {0}, {1}, {2} min, Modo Gamer {3}
+1200|Atenção: são jogos diferentes, a comparação não é justa.
+1201|FPS médio:      
+1202|FPS mínimo:     
+1203|Temp. CPU máx.: 
+1204|Temp. GPU máx.: 
+1205|Ping médio:     
+1206|Travadas por minuto: 
+1207|Tempo limitado pela CPU: 
+1208|Resumo: 
+1209|FPS praticamente igual (diferença menor que 3%, pode ser só variação da cena).
+1210|FPS médio subiu 
+1211|FPS médio caiu 
+1212|streamlabs obs
+1213|Segundo plano: nenhum programa pesado encontrado
+1214|Segundo plano: prioridade reduzida em 
+1215| programa(s) (
+1216|Pasta Inicializar
+1217|Pasta Inicializar (todos)
+1218|Programas que iniciam com o Windows
+1219|Marcados = iniciam com o Windows. Desmarque o que você não precisa logo ao ligar o PC (menos programas = boot mais rápido e mais memória livre). Nada é apagado: você pode marcar de novo a qualquer momento. Itens de sistema e drivers ficam em cinza.
+1220|Fabricante
+1221|Origem
+1222| item(ns) alterado(s).
+1223| não puderam ser alterados.
+1224|\nO efeito vale a partir do próximo início do Windows.
+1225|Inicialização
+1226|Ainda coletando: o programa registra a temperatura em repouso e o espaço em disco 1 vez por dia. Em cerca de 2 semanas aparecem tendências aqui.
+1227|Temperatura em repouso (média recente): CPU 
+1228|Temperatura em repouso (média recente): 
+1229|Histórico de 
+1230| dia(s) com dados; tendências aparecem com 2 semanas ou mais.
+1231| dias.  
+1232|A temperatura da CPU em repouso subiu de {0} para {1} °C em {2} dias. Pode ser poeira ou pasta térmica ressecada: limpe o PC e confira os coolers.
+1233|A temperatura da GPU em repouso subiu de {0} para {1} °C em {2} dias. Limpe a poeira da placa de vídeo e confira os ventiladores.
+1234|O disco do sistema perdeu 
+1235| GB livres em 
+1236| dias e restam 
+1237|%). Libere espaço antes que falte.
+1238|Nenhuma piora detectada.
+1239|O disco do sistema está com menos de 10% livre (
+1240| GB). Libere espaço.
+1241|Em {0} das {1} últimas partidas, o que mais limitou foi {2}. {3}
+1242|Travadas frequentes (
+1243| por minuto em média). Se o jogo está em HD comum, instalar em SSD, atualizar o driver da placa de vídeo e limpar o cache de shaders costumam ajudar.
+1244| A RAM média está alta (
+1245|%): feche outros programas.
+1246|Temperaturas altas nas partidas (CPU até 
+1247| °C). Limpe a poeira, melhore o fluxo de ar e evite jogar com o PC em local fechado.
+1248|Ping médio alto (
+1249| ms). Prefira cabo de rede ao Wi-Fi, feche downloads e testes de velocidade, e escolha o servidor mais próximo do jogo.
+1250|Com o Modo Gamer o FPS médio é 
+1251|% maior (
+1252|). Vale ligar sempre neste jogo (ative o automático na aba Jogos).
+1253|Com o Modo Gamer o FPS médio ficou 
+1254|% menor (
+1255|). Neste jogo é melhor deixá-lo desligado (em Perfis por jogo).
+1256|O Modo Gamer não mudou o FPS neste jogo (diferença menor que 5%).
+1257| partidas analisadas, FPS médio 
+1258|   Nada a corrigir: desempenho equilibrado e sem travadas frequentes.
+1259|DRIVER DA PLACA DE VÍDEO
+1260|Ainda não há dados suficientes. As recomendações aparecem quando um mesmo jogo tem 2 ou mais partidas gravadas (cada uma com mais de 1 minuto).
+1261|GPU uso
+1262|GPU temperatura
+1263|GPU consumo (W)
+1264|CPU uso
+1265|CPU temperatura
+1266|CPU consumo (W)
+1267|Gargalo (LIMITE)
+1268|Perfis por jogo
+1269|Escolha um jogo e defina o que muda enquanto ele estiver aberto. Ao sair do jogo, tudo volta ao normal. Jogos aparecem aqui se estiverem na sua lista (aba Jogos) ou já tiverem partidas gravadas.
+1270|Usar uma barra compacta própria neste jogo
+1271|Ligar o Modo Gamer sozinho neste jogo
+1272|Mostrar alertas durante este jogo
+1273|Perfil de desempenho enquanto este jogo estiver aberto
+1274|Não mudar
+1275|Salvar perfil
+1276|Remover perfil
+1277|Nenhum jogo ainda. Adicione jogos na aba Jogos (Escolher jogos...) ou jogue uma partida de mais de 1 minuto.
+1278|Este jogo ainda não tem perfil: usa as configurações normais.
+1279|Perfil salvo: vale só enquanto este jogo estiver em foco.
+1280|Perfil salvo.
+1281|Perfil removido.
+1282|ótima
+1283|boa, dá para melhorar
+1284|precisa de atenção
+1285|Checagem de saúde para jogos
+1286|Itens do Windows que influenciam o desempenho em jogos. Os botões Corrigir só mudam configurações simples, que você pode reverter em Configurações do Windows.
+1287|Verificar de novo
+1288|Modo de Jogo do Windows
+1289|Ligado: o Windows prioriza o jogo e evita atualizações durante a partida.
+1290|Desligado: ligue para o Windows priorizar o jogo.
+1291|Gravação de tela em segundo plano (Xbox Game Bar)
+1292|Ligada: grava o jogo o tempo todo e pode custar FPS. Desligue se não usa.
+1293|Desligada: sem custo de desempenho.
+1294|não identificado
+1295|Plano de energia: 
+1296|Alta performance ligada: processador no máximo, refrigeração ativa e sem economia de energia. Em notebook gasta mais bateria e esquenta mais. Desligue para voltar ao plano de antes.
+1297|Economia de energia reduz o desempenho. Ligue a alta performance para o programa criar e usar um plano próprio, sem mexer nos seus planos.
+1298|Liga um plano de alta performance criado pelo programa (CPU no máximo, refrigeração ativa). Os seus planos não são alterados e você desliga quando quiser.
+1299|Ligar alta performance
+1300|Plano de energia normal
+1301|Plano de energia de alto desempenho
+1302|Plano de energia
+1303|Agendamento de GPU acelerado por hardware: 
+1304|não disponível
+1305|Este PC ou o driver da placa de vídeo não oferece esse recurso.
+1306|Pode ajudar ou atrapalhar conforme a placa e o jogo; teste os dois e compare nos Relatórios. A mudança só vale depois de reiniciar o PC.
+1307|Ligar
+1308|Não foi possível mudar essa configuração.
+1309|Agendamento de GPU
+1310|Agendamento de GPU ligado
+1311|Agendamento de GPU desligado
+1312|Pronto. A mudança só vale depois de reiniciar o PC.\n\nReiniciar agora? Salve o que estiver aberto antes.
+1313| programa(s) iniciam com o Windows
+1314|Muitos programas na inicialização consomem memória e CPU o tempo todo. Desative os que não precisa.
+1315|Quantidade razoável.
+1316|Gerenciar...
+1317|Espaço livre no disco do sistema: 
+1318|Pouco espaço deixa o Windows e os jogos mais lentos. Libere espaço (jogos que não usa, arquivos temporários).
+1319|Espaço suficiente.
+1320|Arquivos temporários antigos: 
+1321|Arquivos da pasta Temp com mais de 1 dia. Apagar é seguro; os que estão em uso são ignorados. A limpeza completa também cobre lixeira, cache do Windows Update e relatórios de erro.
+1322|Limpeza de disco...
+1323|Programas pesados em segundo plano
+1324|Mostra o que mais usa memória e CPU agora. Marque e encerre o que você não precisa antes de jogar; a memória é liberada na hora.
+1325|Encerrar apps...
+1326|Efeitos visuais do Windows: 
+1327|reduzidos
+1328|padrão
+1329|Transparência e animações desligadas para liberar GPU e memória. Restaure quando quiser: o programa guardou como estava antes.
+1330|Desliga transparência e animações do Windows, que usam GPU e memória. Ajuda em PCs mais fracos e é reversível.
+1331|Restaurar efeitos
+1332|Reduzir efeitos
+1333|Efeitos visuais
+1334|Rede e DNS
+1335|: trocado pelo programa
+1336|Limpa o cache DNS, mede a resposta de 4 servidores e troca para o mais rápido com um clique (dá para voltar ao anterior).
+1337|Memória RAM instalada: 
+1338|Com 8 GB ou menos, feche o navegador e outros programas ao jogar e use Limpar memória. Mais RAM é a melhoria mais barata.
+1339|Boa quantidade para jogos atuais.
+1340|Atenção: piora ao longo do tempo
+1341|Tendência ao longo do tempo
+1342|Verificando o hardware...
+1343|Monitor, memória, driver, discos e bateria.
+1344|Possível regressão após trocar o driver
+1345|Não consegui ler o plano de energia atual.
+1346|Não foi possível criar o plano de alta performance neste PC.
+1347|O Windows não aceitou trocar o plano de energia.
+1348|o Windows está instalando atualizações agora; o PC pode pesar até terminar
+1349|Windows Update pausado
+1350|OneDrive pausado
+1351|memória limpa (estava em {0}%)
+1352|Atenção: 
+1353|tudo certo para jogar
+1354|Escudo: 
+1355|disco {0} quase cheio ({1} GB livres)
+1356|processador já a {0} °C
+1357|placa de vídeo já a {0} °C
+1358|Wi-Fi fraco ({0}%)
+1359|o antivírus está fazendo uma verificação agora
+1360|{0} usando {1}% da CPU
+1361|{0} causou {1} engasgos nas suas últimas partidas deste jogo e está aberto
+1362|BMonitor HUD – {0} ({1}, {2} min)
+1363|FPS médio {0} | FPS mínimo {1} | travadas {2} ({3}/min)
+1364|% | GPU 
+1365|% | RAM 
+1366|% | temp. máx. CPU 
+1367| | ping 
+1368|Limitou: 
+1369| | Modo Gamer: 
+1370|{0}  ·  {1} min {2} s  ·  Modo Gamer {3}
+1371|FPS MÉDIO
+1372|FPS MÍNIMO
+1373|TRAVADAS / MIN
+1374|LIMITOU
+1375|CPU média 
+1376|%   ·   Temp. máx. CPU 
+1377| °C / GPU 
+1378|   ·   Ping 
+1379|Gerado pelo BMonitor HUD
+1380|vermelho = temperatura da CPU, ciano = clock (100% = início do teste)
+1381|Teste de estabilidade
+1382|Coloca a CPU em 100% por alguns minutos e mostra se a temperatura e o clock se mantêm. Serve para quem fez overclock, trocou o cooler ou desconfia que o PC esquenta e perde desempenho.
+1383|Atenção: o PC fica pesado durante o teste. Feche jogos e salve seu trabalho. O teste para sozinho se a CPU passar de 98 °C.
+1384|Duração:
+1385|30 segundos
+1386|1 minuto
+1387|2 minutos
+1388|5 minutos
+1389|Iniciar teste
+1390|Pronto para iniciar.
+1391|Há um jogo em andamento. Feche o jogo antes de fazer o teste.
+1392|Tempo 
+1393| s   ·   CPU 
+1394|%   ·   Temperatura 
+1395|   ·   Clock 
+1396|Teste interrompido por você. Para um resultado confiável, deixe terminar.
+1397|INTERROMPIDO POR SEGURANÇA: a CPU passou de 98 °C. Pare, limpe o PC e revise o cooler e a pasta térmica antes de repetir.
+1398|SEM LEITURA DE TEMPERATURA: não dá para avaliar o calor. Abra o programa como administrador e ative o driver de sensores (Configurações > Geral).
+1399|QUENTE DEMAIS: a CPU chegou a 
+1400| °C. Melhore a refrigeração (limpeza, fluxo de ar, cooler ou pasta térmica).
+1401|THROTTLING POR CALOR: o clock caiu 
+1402|% com a CPU a 
+1403| °C. O PC reduz o desempenho para não esquentar.
+1404|CLOCK CAIU 
+1405|% sem calor excessivo: provavelmente limite de energia/BIOS ou plano de energia. Confira o plano em Alto desempenho.
+1406|AINDA ESQUENTANDO: a temperatura ainda estava subindo no fim. Repita com 5 minutos para ter certeza.
+1407|ESTÁVEL: temperatura e clock se mantiveram durante a carga total.
+1408|RESULTADO: 
+1409|Duração: 
+1410|   ·   Temperatura: início 
+1411| °C, pico 
+1412| °C, final 
+1413|Clock médio: primeiros 10 s 
+1414| MHz, últimos 10 s 
+1415| MHz (
+1416|Temperatura máx. da GPU durante o teste: 
+1417| °C (a GPU não recebe carga neste teste)
+1418|Este teste usa só a CPU. Para testar a placa de vídeo, jogue ou rode um benchmark e veja o relatório da partida.
+1419|Bem-vindo ao BMonitor HUD
+1420|O que você quer ver na barra compacta?
+1421|A barra fica no topo da tela mostrando o desempenho do PC. Você muda tudo depois nas Configurações.
+1422|Completo para jogos: FPS, GPU, CPU, RAM, temperaturas, ping e aviso de gargalo
+1423|Básico: FPS, uso da GPU, da CPU e da RAM
+1424|Mínimo: só FPS e uso da GPU
+1425|Como você joga?
+1426|Isso ajusta os avisos que aparecem durante o jogo.
+1427|Competitivo (tiro, MOBA, corrida online): ping sempre visível e todos os avisos
+1428|Jogos pesados (gráficos altos): temperaturas e aviso de gargalo, sem avisos de ping
+1429|Casual: só avisos importantes (calor e memória cheia)
+1430|Últimos ajustes
+1431|Tudo isso pode ser mudado depois.
+1432|Abrir o BMonitor HUD junto com o Windows
+1433|Ligar o Modo Gamer sozinho quando eu abrir um jogo
+1434|Escolher meus jogos...
+1435|O Modo Gamer automático só funciona para os jogos escolhidos. Se pular, você escolhe depois na aba Jogos.
+1436|Seu PC
+1437|O programa olhou o seu PC. Se algo estiver limitando o desempenho, dá para corrigir já.
+1438|Verificando...
+1439|Voltar
+1440|Avançar
+1441|Passo {0} de 4
+1442|Está em {0} Hz e aceita {1} Hz.
+1443|Ative o XMP/EXPO na BIOS.
+1444|Precisão do ponteiro do mouse ligada
+1445|Atrapalha a mira em jogos.
+1446|Tudo certo
+1447|Tela, memória e mouse já estão bem configurados.
+1448|Ligar o Modo de Jogo do Windows
+1449|Desligado: o Windows não prioriza o jogo nem evita atualizações durante a partida.
+1450|Modo de Jogo ligado.
+1451|Modo de Jogo voltou ao que era.
+1452|Desligar a gravação de tela em segundo plano
+1453|Ligada: o Xbox Game Bar grava o jogo o tempo todo e pode custar FPS.
+1454|Gravação em segundo plano desligada.
+1455|Gravação em segundo plano voltou ao que era.
+1456|Sair do plano de energia Economia de energia
+1457|Usar Equilibrado
+1458|O plano Economia de energia reduz o desempenho. O Equilibrado já resolve; o Modo Gamer usa Alto desempenho só durante o jogo.
+1459|Plano de energia trocado para Equilibrado.
+1460|Plano de energia anterior restaurado.
+1461|Baixar a prioridade dos programas pesados ao ligar o Modo Gamer
+1462|Desligado: programas em segundo plano continuam disputando a CPU com o jogo.
+1463|Opção ligada.
+1464|Opção desligada.
+1465|Ligar os alertas durante o jogo
+1466|Desligados: você não é avisado de calor, memória cheia, ping alto ou travadas.
+1467|Alertas ligados.
+1468|Alertas desligados.
+1469|Limpar arquivos temporários ({0} MB)
+1470|Arquivos antigos da pasta Temp. Apagar é seguro, mas não dá para desfazer.
+1471|Liberados cerca de {0} MB.
+1472|Escolher...
+1473|{0} programas iniciam com o Windows
+1474|Muitos programas na inicialização consomem memória e CPU o tempo todo. Você escolhe quais desativar.
+1475|Ligar sozinho
+1476|Ligar o Modo Gamer sozinho em {0}
+1477|Nas suas partidas, o FPS médio é {0}% maior com o Modo Gamer. Hoje ele não liga sozinho neste jogo.
+1478|O Modo Gamer vai ligar sozinho em {0}.
+1479|Desfeito.
+1480|Correções rápidas
+1481|Ajustes simples que costumam ajudar nos jogos. Cada um muda só uma configuração e quase todos têm o botão Desfazer. Nada é aplicado sem o seu clique.
+1482|Aplicar todas as sugeridas
+1483|Nada para aplicar.
+1484|{0} correção(ões) aplicada(s). Para limpar os temporários, use o botão da própria linha.
+1485|Aplicado.
+1486|Desfazer
+1487|Correção: 
+1488|Nenhuma correção necessária agora: as configurações que influenciam os jogos já estão boas.
+1489|Problema na rede local, entre o PC e o roteador (perda {0}%, variação {1} ms).
+1490|O sinal do Wi-Fi está fraco ({0}%). Aproxime-se do roteador ou use um cabo de rede.
+1491|Você está no Wi-Fi: com cabo de rede a conexão costuma ficar bem mais estável.
+1492|Confira o cabo de rede e a porta do roteador, e reinicie o roteador.
+1493|A rede local está boa, mas a internet apresenta problema (perda {0}%, ping {1} ms, variação {2} ms). O problema está além do seu roteador: provedor ou horário de pico.
+1494|Reinicie o modem e o roteador. Se continuar, fale com o provedor.
+1495|O DNS está lento ({0} ms). Troque o DNS do Windows para 1.1.1.1 ou 8.8.8.8 (Configurações > Rede > propriedades da conexão > servidor DNS).
+1496|O servidor do jogo ({0}) tem perda de pacotes ou variação alta (perda {1}%, variação {2} ms).
+1497|O servidor do jogo está bem mais longe que a internet em geral ({0} ms contra {1} ms). Escolha no jogo um servidor ou região mais próximo.
+1498|Rede boa: sem perda de pacotes e com ping e variação baixos.
+1499|Diagnóstico de rede
+1500|Mede o roteador, a internet, o DNS e o servidor do jogo (se houver um jogo aberto) e diz de onde vem o problema. Leva cerca de 40 segundos.
+1501|Iniciar diagnóstico
+1502|Medir também o envio (upload)
+1503|Envia alguns MB de dados aleatórios ao teste público da Cloudflare (sem conta; nada seu é enviado) e gasta um pouco da sua internet. Útil para quem faz live.
+1504|{0}: ping médio {1} ms, variação {2} ms, perda {3}% ({4} de {5})
+1505|Conexão: sem roteador detectado (sem rede?)
+1506|Conexão: {0} ({1}){2}
+1507|cabo
+1508|, sinal {0}%
+1509|Testando o roteador...
+1510|Roteador
+1511|Testando a internet...
+1512|Internet (1.1.1.1)
+1513|Testando o DNS...
+1514|DNS: {0} ms por consulta
+1515|Testando o servidor do jogo...
+1516|Servidor do jogo
+1517|Servidor do jogo: nenhum jogo detectado agora (abra o jogo e repita para testar o servidor dele).
+1518|Testando a velocidade de envio (upload)...
+1519|Velocidade de envio (upload): {0} Mbps
+1520|Velocidade de envio (upload): não foi possível medir (sem acesso ao teste).
+1521|Analisando o Wi-Fi...
+1522|WI-FI:
+1523|DIAGNÓSTICO:
+1524|O envio está lento ({0} Mbps). Para transmitir (live) ou enviar vídeos, o ideal é pelo menos 5 a 10 Mbps; feche programas que estejam enviando arquivos (nuvem, backup) e confira o plano do provedor.
+1525|Concluído.
+1526|Erro no diagnóstico: 
+1527|Benchmark: {0}{1} – {2}, {3} s
+1528|FPS médio {0}  ·  1% low {1}  ·  mínimo {2}
+1529|CPU média {0}%  ·  GPU média {1}%  ·  temp. máx. CPU {2} °C, GPU {3} °C
+1530|Travadas: {0} ({1} por minuto)  ·  limitou: {2}
+1531|ANTES:  {0} {1}, {2}
+1532|DEPOIS: {0} {1}, {2}
+1533|FPS médio:  
+1534|1% low:      
+1535|FPS mínimo: 
+1536|Travadas/min: 
+1537|Temp. CPU:    
+1538|Temp. GPU:    
+1539|FPS médio subiu {0}%.
+1540|FPS médio caiu {0}%.
+1541|Modo benchmark
+1542|Grava um trecho fixo do jogo (FPS médio, 1% low, travadas e temperaturas) para você comparar antes e depois de mudar algo. Clique em Iniciar, volte ao jogo e faça sempre o mesmo trecho: o teste começa depois de 5 segundos.
+1543|Nome do teste (opcional):
+1544|3 minutos
+1545|Iniciar benchmark
+1546|Ainda não há testes. Clique em Iniciar benchmark, volte ao jogo e faça o trecho que quer medir.
+1547|Selecione um teste para ver os detalhes, ou dois para comparar.
+1548|Selecione exatamente 2 testes (segure Ctrl e clique).
+1549|Benchmark começa em {0} s: volte ao jogo.
+1550|Gravando {0} s...
+1551|Benchmark cancelado: o jogo ficou mais de 10 segundos sem aparecer (minimizado ou fechado). Mantenha o jogo em primeiro plano durante o teste.
+1552|Benchmark concluído: {0} FPS em média.
+1553|Estado das leituras
+1554|Log (últimas linhas)
+1555|Estado do programa
+1556|De onde vem cada leitura do programa e o que está sem dados. Se algo não funcionar no seu PC, copie o relatório de suporte e envie para quem está ajudando: endereços de rede e o seu nome de usuário são ocultados.
+1557|Copiar relatório de suporte
+1558|Relatório copiado. Cole (Ctrl+V) onde quiser.
+1559|Nenhuma partida gravada neste período. Jogue por mais de 1 minuto com o programa aberto e o resumo aparece aqui.
+1560|Você jogou {0} em {1} partida(s), com FPS médio de {2}.
+1561|O jogo mais jogado foi {0}, com {1} ({2}% do tempo).
+1562|O que mais limitou o desempenho foi {0}, em {1}% do tempo. {2}
+1563|Nenhum limite dominante: o desempenho ficou equilibrado na maior parte do tempo.
+1564|Muitas travadas: {0} por minuto em média. Veja as recomendações no relatório das partidas.
+1565|Temperaturas altas: CPU até {0} °C e GPU até {1} °C. Vale limpar a poeira e melhorar o fluxo de ar.
+1566|Ping médio alto: {0} ms. Rode o diagnóstico de rede.
+1567|Resumo dos últimos {0} dias (BMonitor HUD)
+1568|horas jogadas por dia
+1569|Resumo dos últimos {0} dias
+1570|TEMPO JOGADO
+1571|PARTIDAS
+1572|Resumo do período
+1573|Período:
+1574|Últimos 7 dias
+1575|Últimos 30 dias
+1576|Tempo
+1577|Copiar resumo
+1578|Exportar imagem...
+1579|Alta
+1580|Acima do normal
+1581|Normal
+1582|Só núcleos físicos
+1583|Evitar o núcleo 0
+1584|Todos os núcleos
+1585|Modo Foco ligado: 
+1586| programa(s) fechado(s), alta performance, efeitos reduzidos e memória limpa.
+1587|Perfil Economia: plano de economia de energia ligado, tudo o mais voltou ao normal.
+1588|Este PC não tem plano de economia de energia; o resto voltou ao normal.
+1589|Perfil Equilibrado: plano de energia equilibrado, tudo o mais voltou ao normal.
+1590|Perfil Máximo
+1591|Perfil Economia
+1592|Perfil Equilibrado
+1593|Modo Foco desligado: tudo voltou ao normal.
+1594|Memória quase cheia: limpei a RAM para você.
+1595|Gargalo na CPU: liguei o Modo Foco (fecha apps de fundo e usa alta performance).
+1596|CPU no limite: baixe a distância de visão ou a simulação no jogo.
+1597|GPU no limite: baixe a resolução ou as sombras para ganhar FPS.
+1598|Memória de vídeo cheia: baixe a qualidade das texturas.
+1599|Sinal Wi-Fi fraco (
+1600|%): aproxime-se do roteador ou use a banda de 5 GHz.
+1601|Modo Foco e perfis
+1602|O Modo Foco prepara o PC para jogar com um clique: fecha os programas que você escolher, liga a alta performance, reduz os efeitos do Windows e limpa a memória. Ao desligar, tudo volta ao que era antes.
+1603|Limpar a lista
+1604|Ligar sozinho quando um jogo abrir e desligar quando fechar
+1605|Corrigir gargalos sozinho durante o jogo (limpa a RAM; se a CPU for o limite, liga o Modo Foco)
+1606|Perfis de desempenho
+1607|Economia: plano de energia econômico, para notebook na bateria. Equilibrado: o padrão do Windows. Máximo: Modo Foco + internet no máximo, para jogar.
+1608|Modo Foco: ligado
+1609|Modo Foco: desligado
+1610|Desligar o Modo Foco
+1611|Ligar o Modo Foco
+1612|Nenhum programa escolhido para fechar. Só a alta performance, os efeitos e a memória serão ajustados.
+1613|Serão fechados: 
+1614|Modo Foco ligado
+1615|Prioridade por jogo
+1616|Escolha um programa e como o Windows deve tratá-lo. A prioridade e os núcleos são aplicados sozinhos toda vez que ele abrir (enquanto o BMonitor HUD estiver rodando). Prioridade alta dá mais tempo de CPU ao jogo; evitar o núcleo 0 tira o jogo do núcleo mais usado pelo sistema.
+1617|Prioridade
+1618|Núcleos
+1619|Programa (nome do processo, sem .exe)
+1620|Adicionar / atualizar
+1621|Aplicar agora aos que estão abertos
+1622|Digite ou escolha o nome do programa.
+1623|Salvo. Vale sempre que o programa abrir.
+1624| processo(s) ajustado(s).
+1625|nvidia overlay
+1626|nvidia app
+1627|dedicated server
+1628|unreal engine
+1629|Aberto agora
+1630|Escolher jogos
+1631|Marque os jogos que devem ligar o Modo Gamer quando abrirem (e desligar quando fecharem). A lista vem das suas lojas instaladas (Steam, Epic, GOG, Riot) e dos programas abertos agora.
+1632|Atualizar lista
+1633|Procurando jogos instalados...
+1634|Manual
+1635|Nenhum jogo encontrado. Use "Procurar .exe..." para escolher o programa do jogo.
+1636| jogo(s) marcado(s). "Aberto agora" mostra programas com janela aberta; marque só os jogos.
+1637|Programas (*.exe)|*.exe
+1638|Escolha o programa do jogo
+1639|Esse programa é do sistema ou do próprio HUD e não pode ser usado.
+1640|Desfeito. A mudança só vale depois de reiniciar o PC.
+1641|Abri a janela de serviços: restaure os que quiser lá.
+1642|Abri o Modo leve: desmarque o que quiser voltar e clique em Aplicar.
+1643|Abri as correções rápidas: use o botão Desfazer do item.
+1644|Esta alteração não tem como ser desfeita pelo programa.
+1645|O Windows demorou demais para criar o ponto de restauração.
+1646|Não foi possível criar o ponto de restauração. Confira se a Proteção do Sistema está ligada para o disco C: (e lembre que o Windows só aceita um por dia).
+1647|{0}: FPS médio {1} → {2} ({3}) depois de: {4}
+1648|Antes e depois
+1649|Compara as partidas de cada jogo antes e depois da última otimização feita pelo programa (até 5 partidas de cada lado, só partidas de 2 minutos ou mais). Jogue algumas partidas depois de otimizar para ver o resultado.
+1650|1% mais baixo
+1651|Depois de
+1652|Otimizações registradas
+1653|Quando
+1654|O que mudou
+1655|Desfazer a selecionada
+1656|Criar ponto de restauração
+1657|Exportar imagem
+1658|Ainda não há comparação para exportar.
+1659|Escolha uma alteração na lista.
+1660|Esta alteração já foi desfeita.
+1661|Desfazer esta alteração?
+1662|Criar um ponto de restauração do Windows agora? Pode levar alguns segundos. O Windows só aceita um por dia.
+1663|Ponto de restauração
+1664|Criando...
+1665|Ponto de restauração criado.
+1666| (desfeito)
+1667|Nenhuma otimização registrada ainda. Elas aparecem aqui quando você usa o Modo Foco, os perfis, o DNS, o Wi-Fi e as correções.
+1668|Ainda não há partidas antes e depois da mesma otimização para comparar.
+1669|{0} jogo(s) com comparação.
+1670|Sombras
+1671|Iluminação global
+1672|Reflexos
+1673|Pós-processamento
+1674|Efeitos
+1675|Folhagem
+1676|Anti-aliasing
+1677|Sombreamento
+1678|Distância de visão
+1679|Escala de resolução
+1680|Texturas
+1681|Sombras suaves
+1682|Oclusão de ambiente
+1683|Grama
+1684|Água
+1685|Partículas
+1686|Tesselação
+1687|Shaders
+1688|Distância de detalhes
+1689|Não há cópia do original: o programa ainda não mexeu neste jogo.
+1690|Feche o jogo antes de voltar ao original.
+1691|de volta ao original
+1692|Configurações originais restauradas
+1693|Muito alto
+1694|Ultra
+1695|Baixo
+1696|Épico
+1697|Cinemático
+1698|Desligado
+1699|o FPS ficou preso em {0} por V-Sync ou pelo limitador do jogo: desligue para chegar a {1}
+1700|tudo que o programa ajusta já está no mínimo: a meta é alta demais para este PC neste jogo
+1701|dentro da meta
+1702|acima da meta: se continuar assim na próxima partida, a qualidade sobe
+1703|acima da meta com a qualidade que você escolheu
+1704|não consegui ler o arquivo de configuração do jogo
+1705|desligado: este jogo desfaz as mudanças (guarda as configurações em outro lugar, como na nuvem)
+1706|As configurações mudaram por fora (no jogo ou pela nuvem): recomeço a partir delas
+1707|{0} FPS (1% low {1}, meta {2})
+1708|não consegui gravar: 
+1709|subiu: 
+1710|baixou: 
+1711|Gráficos automáticos: 
+1712|Escolha uma meta de FPS e o programa ajusta as configurações gráficas do jogo sozinho, uma por partida, até chegar nela: abaixo da meta, baixa o que mais pesa no seu PC; com folga, sobe a qualidade de volta. As mudanças são feitas com o jogo fechado e o arquivo original fica guardado.
+1713|Meta
+1714|Situação
+1715|Ajustar este jogo sozinho
+1716|Meta de FPS:
+1717|usar a taxa da tela ({0} Hz)
+1718|Voltar ao original
+1719|Voltar as configurações gráficas de {0} ao que eram antes do programa mexer? O ajuste automático deste jogo também é desligado.
+1720|esperando a próxima partida
+1721|(nenhum)
+1722|Nenhum jogo compatível encontrado (Unreal Engine ou GTA V). Abra o jogo uma vez para ele criar o arquivo de configuração.
+1723|Arquivo: 
+1724|Agora: 
+1725|Nenhuma partida ajustada ainda.
+1726|Enter abre  ·  ↑↓ escolhe  ·  Esc fecha
+1727|Nada encontrado
+1728|A cópia do programa não foi concluída.
+1729|BMonitor HUD - monitor de desempenho com overlay para jogos
+1730|Breno Matos
+1731|" --desinstalar
+1732|@echo off
+1733|tasklist /FI "PID eq 
+1734|" 2>nul | find "
+1735|" >nul
+1736|if not errorlevel 1 (ping -n 2 127.0.0.1 >nul & goto wait)
+1737|del /f /q "
+1738|" 2>nul
+1739|rmdir "
+1740|start "" "
+1741|Instalar o BMonitor HUD neste computador?\n\n
+1742|• Os arquivos serão movidos para:\n   
+1743|• Um atalho será criado na Área de Trabalho e no Menu Iniciar.\n
+1744|• Suas configurações são mantidas.\n
+1745|• O programa fecha e abre de novo, já instalado.\n\n
+1746|Se escolher "Não", o programa continua funcionando desta pasta e não perguntaremos de novo (você pode instalar depois em Configurações > Geral).
+1747|Instalar o BMonitor HUD
+1748|iniciar com o Windows
+1749|Não foi possível instalar:\n
+1750|\n\nO programa continua funcionando desta pasta.
+1751|Desinstalar o BMonitor HUD?\n\nO programa, os atalhos e a inicialização com o Windows serão removidos de 
+1752|Remover também o driver de sensores (PawnIO)?
+1753|rmdir /s /q "
+1754|Não foi possível desinstalar:\n
+1755|A versão antiga (PC Monitor HUD) ainda está aberta e usaria os mesmos atalhos de teclado.\n\nFechar a versão antiga agora?
+1756|Arquivos temporários
+1757|Sobras de instalações e programas (só os com mais de 1 dia)
+1758|Lixeira
+1759|Tudo o que está na lixeira de todos os discos
+1760|Cache do Windows Update
+1761|Atualizações já instaladas que ficaram no disco
+1762|Relatórios de erro e despejos de memória
+1763|Arquivos de falhas antigas, úteis só para suporte técnico
+1764|Miniaturas do Explorer
+1765|As imagens de prévia são refeitas quando você abre a pasta
+1766|Cache de shaders (NVIDIA, AMD, DirectX)
+1767|Os jogos refazem na próxima abertura, que pode engasgar uma vez. Só limpe se tiver problema de imagem
+1768|Apaga só arquivos que o Windows e os jogos recriam sozinhos: nada de documentos, programas ou configurações. Marque o que quer limpar. Arquivos em uso são ignorados.
+1769|O que limpar
+1770|Detalhes
+1771|Limpar selecionados
+1772|Verificando o que pode ser limpo...
+1773|Dá para liberar cerca de 
+1774|Limpando...
+1775|Liberados cerca de 
+1776|Telemetria do Windows
+1777|Envia dados de uso à Microsoft em segundo plano.
+1778|Mensagens push WAP
+1779|Quase nunca usado; fica rodando à toa.
+1780|Mapas baixados
+1781|Só serve se você usa mapas offline no Windows.
+1782|Localização
+1783|Dá a posição do PC aos aplicativos. Desative se não usa.
+1784|Relatório de erros do Windows
+1785|Gera e envia relatórios quando um programa trava.
+1786|Modo demonstração de loja
+1787|Só usado em vitrines de loja.
+1788|Compartilhamento do Media Player
+1789|Compartilha mídia na rede; raramente usado.
+1790|Fax
+1791|Serviço de fax; quase ninguém usa.
+1792|Serviço de telefone
+1793|Integração com telefone; pouco usado.
+1794|Windows Insider
+1795|Só para quem recebe versões de teste do Windows.
+1796|Xbox: autenticação
+1797|Não desative se joga pela Microsoft Store ou Game Pass.
+1798|Xbox: jogos salvos
+1799|Xbox: rede
+1800|Serviços do Windows
+1801|Serviços que rodam o tempo todo e quase ninguém usa. Marcados = desativados: param na hora e não voltam ao ligar o PC. Desmarque e clique em Aplicar para devolver ao que era antes. Só os serviços desta lista são mexidos, e nada é apagado.
+1802|Serviço
+1803|Para que serve
+1804|Estado
+1805|Desativado
+1806|Ativo
+1807| serviço(s) do Windows alterado(s)
+1808| serviço(s) alterado(s).
+1809|Manutenção e drivers
+1810|Saúde dos discos
+1811|Disco
+1812|Tipo
+1813|Saúde
+1814|Temp.
+1815|Desgaste
+1816|Horas ligado
+1817|Driver da placa de vídeo
+1818|Abrir a página do driver
+1819|Windows Update
+1820|Otimizar e reparar
+1821|Otimizar discos
+1822|Reparar arquivos (SFC)
+1823|Reparar imagem (DISM)
+1824|Otimizar discos: faz TRIM no SSD e desfragmenta o HD. Reparar arquivos (SFC) verifica e conserta arquivos do Windows (leva uns 10 minutos). Se o SFC avisar que não conseguiu consertar algo, rode o DISM e depois o SFC de novo.
+1825|Lendo...
+1826|Saudável
+1827|Atenção
+1828|Com falha
+1829|Desconhecida
+1830|driver 
+1831| meses)
+1832|O driver tem mais de 6 meses: atualizar costuma dar mais FPS e corrigir travamentos em jogos novos.
+1833|Driver recente.
+1834|Não foi possível ler os discos neste PC.
+1835|Placa de vídeo não identificada.
+1836|Ferramenta do Windows não encontrada: 
+1837|Rodando... pode levar vários minutos. Não desligue o PC.
+1838|Concluído sem erros.
+1839|Terminou com código 
+1840| (veja o resultado acima).
+1841|Tocar / pausar a música
+1842|Faixa anterior
+1843|Próxima faixa
+1844|Silenciar o som
+1845|Volume -
+1846|Volume +
+1847|Barra de volume animada
+1848|Indicador ao vivo (CPU, GPU, RAM...)
+1849|Relógio
+1850|Bloquear o PC
+1851|Limpar a RAM
+1852|Abrir programa, pasta ou site
+1853|Atalho de teclado
+1854|OBS: indicador AO VIVO
+1855|OBS: tempo de gravação
+1856|OBS: trocar de cena
+1857|OBS: cena atual
+1858|OBS: iniciar ou parar a transmissão
+1859|OBS: iniciar ou parar a gravação
+1860|OBS: pausar a gravação
+1861|OBS: salvar o replay
+1862|OBS: mudo de uma entrada de áudio
+1863|Discord: mutar o microfone (atalho)
+1864|Discord: ensurdecer (atalho)
+1865|Discord: barra de volume
+1866|Discord: silenciar o som
+1867|Discord: volume -
+1868|Discord: volume +
+1869|Microfone do Windows: mudo
+1870|Modo Foco: escolher o perfil
+1871|Nota da saúde do PC
+1872|Gráfico de FPS (60 s)
+1873|Apagar a tela do monitor
+1874|Suspender o PC (segurar para confirmar)
+1875|Reiniciar o PC (segurar para confirmar)
+1876|Desligar o PC (segurar para confirmar)
+1877|Processos pesados (ver e encerrar)
+1878|Combinação de teclas (ex.: ctrl+shift+s):
+1879|Mesmo atalho cadastrado no Discord (Configurações > Atalhos de teclado):
+1880|Nome da cena no OBS:
+1881|Nome da entrada de áudio no OBS:
+1882|Indicador (cpu, gpu, ram, vram, cpuT, gpuT, fps, ping):
+1883|Programa, pasta ou endereço a abrir:
+1884|Widgets da aba Stream
+1885|Mesa de botões do celular
+1886|Estes são os widgets da aba Stream do celular. Os de estado só mostram informação; os outros mandam o comando ao OBS.
+1887|Estes são os botões que aparecem na aba Mesa do celular. O que cada um faz é definido aqui, no PC.
+1888|Adicionar pronto...
+1889|Perfis prontos...
+1890|Subir
+1891|Descer
+1892|Sim = substituir os botões atuais por este perfil. Não = adicionar ao que já existe.
+1893|Voltar aos botões padrão? Os seus botões serão perdidos.
+1894|Conecte ao OBS para listar as cenas e as entradas de áudio. Por enquanto só aparecem os widgets fixos.
+1895|Novo botão
+1896|Editar botão
+1897|Nome no botão:
+1898|O que ele faz:
+1899|Procurar...
+1900|Todos os arquivos
+1901|Cor do botão:
+1902|Dê um nome ao botão.
+1903|Digite a combinação de teclas, por exemplo ctrl+shift+s.
+1904|Escolha o programa, a pasta ou o endereço a abrir.
+1905|Escolha o indicador na lista.
+1906|Digite o nome no OBS.
+1907|Combinação de teclas inválida. Use nomes como ctrl, shift, alt, win, letras, números e F1 a F12, separados por +.
+1908|Botões prontos
+1909|Marque os botões que quer adicionar. Depois você pode editar nome, cor e ordem.
+1910|Cabem no máximo 24 botões. Desmarque alguns ou remova botões da lista.
+1911|Sugestões e apps instalados sozinhos
+1912|Para de instalar apps de propaganda e de mostrar sugestões no Iniciar e nas Configurações.
+1913|Propaganda na tela de bloqueio
+1914|Tira as dicas e curiosidades que aparecem na tela de bloqueio.
+1915|Dicas e avisos de boas-vindas
+1916|Para os avisos de "aproveite ao máximo o Windows" e as dicas depois das atualizações.
+1917|Busca na web no menu Iniciar
+1918|A busca do Iniciar procura só no PC, sem resultados do Bing.
+1919|Widgets e notícias
+1920|Desliga o painel de widgets e o processo que fica baixando notícias.
+1921|Copilot
+1922|Desliga o assistente de IA da Microsoft e tira o botão da barra de tarefas.
+1923|ID de propaganda
+1924|Os apps deixam de usar um identificador seu para mostrar anúncios personalizados.
+1925|Apps da Store em segundo plano
+1926|Os apps da Store só rodam quando você os abre. Notificações de alguns apps (como WhatsApp da Store) podem parar.
+1927|Serviços pouco usados
+1928|Telemetria, mapas, localização, relatório de erros, fax e outros. Os do Xbox ficam ligados.
+1929|Notícias
+1930|Feed de notícias da Microsoft.
+1931|Clima
+1932|Previsão do tempo da Microsoft.
+1933|Pesquisa do Bing
+1934|Busca do Bing separada do Windows.
+1935|Obter Ajuda
+1936|Suporte da Microsoft por chat.
+1937|Dicas
+1938|Dicas e tutoriais do Windows.
+1939|Solitaire Collection
+1940|Jogos de cartas com propaganda.
+1941|Microsoft 365 (Office)
+1942|Atalho que oferece a assinatura do Office.
+1943|Hub de Comentários
+1944|Envia opiniões à Microsoft.
+1945|Mapas
+1946|Mapas da Microsoft.
+1947|Filmes e TV
+1948|Player de vídeo antigo.
+1949|Pessoas
+1950|Contatos; pouco usado.
+1951|Microsoft To Do
+1952|Lista de tarefas.
+1953|Power Automate
+1954|Automação de tarefas; pouco usado em casa.
+1955|Clipchamp
+1956|Editor de vídeo.
+1957|Cortana
+1958|Assistente antigo, descontinuado.
+1959|Skype
+1960|Descontinuado.
+1961|Portal de Realidade Misturada
+1962|Só para óculos de realidade virtual.
+1963|Visualizador 3D
+1964|Abre modelos 3D.
+1965|Vincular ao Celular
+1966|Liga o celular ao PC; tire se não usa.
+1967|Outlook (novo)
+1968|E-mail; tire se usa outro.
+1969|Dev Home
+1970|Ferramenta para programadores.
+1971|Microsoft Teams
+1972|Chat e reuniões; tire se não usa.
+1973|Microsoft Teams (pessoal)
+1974|Chat; tire se não usa.
+1975|Copilot (app)
+1976|Assistente de IA da Microsoft.
+1977|Alarmes e Relógio
+1978|Alarmes, timer e cronômetro.
+1979|Gravador de Som
+1980|Grava áudio do microfone.
+1981|Assistência Rápida
+1982|Acesso remoto de suporte.
+1983|Notas Autoadesivas
+1984|Lembretes na tela.
+1985|Jogos da King (Candy Crush)
+1986|Jogos instalados por propaganda.
+1987|Disney+
+1988|Instalado por propaganda; tire se não usa.
+1989|Spotify
+1990|Tire só se não usa.
+1991|Facebook / Instagram
+1992|TikTok
+1993|Prime Video
+1994|McAfee
+1995|Antivírus de teste que vem com o PC; o Windows já tem o Defender.
+1996|Parte do ajuste não pôde ser gravada.
+1997|{0} serviço(s) não puderam ser desligados.
+1998|{0} serviço(s) não puderam ser religados.
+1999|Modo leve
+2000|Deixa o Windows mais enxuto, parecido com a versão LTSC: menos propaganda, menos coisa rodando e menos apps instalados. Marcado = no modo leve. Desmarque e clique em Aplicar para voltar ao que era; app removido abre na Microsoft Store para instalar de novo. Windows Update, Defender, Store e Edge não são mexidos.
+2001|O que faz
+2002|Propaganda e sugestões
+2003|Apps pré-instalados (marcado = remover)
+2004|Criar um ponto de restauração do Windows antes de aplicar
+2005|Marcar sugeridos
+2006|Ajustes e serviços sugeridos marcados. Os apps você escolhe um por um.
+2007|Removido
+2008|Instalado
+2009|Leve
+2010|Padrão
+2011|Lendo os apps instalados...
+2012|Nenhum app da lista está instalado.
+2013|Nada mudou.
+2014|Remover estes apps?
+2015|Para ter de volta, desmarque aqui e instale pela Microsoft Store. Dados guardados dentro do app podem se perder.
+2016|Criando o ponto de restauração (pode levar um minuto)...
+2017|Aplicando: 
+2018|Voltando ao que era: 
+2019|Removendo apps...
+2020|não foi possível remover
+2021|Modo leve: {0} item(ns) alterado(s)
+2022|{0} item(ns) alterado(s).
+2023|Ponto de restauração não criado: 
+2024|Algumas mudanças (Copilot, widgets, busca, Iniciar) só aparecem depois de reiniciar o Explorer. Reiniciar agora? A barra de tarefas some por alguns segundos.
+2025|Espere terminar antes de fechar.
+2026|Não encontrei o OBS nesse endereço e porta.
+2027|O OBS não respondeu como esperado.
+2028|O OBS pede senha, mas nenhuma foi informada.
+2029|Senha do OBS incorreta.
+2030|O OBS recusou a conexão.
+2031|Plano de energia, ventoinhas e serviços voltaram ao normal
+2032|CPU em desempenho máximo
+2033|Ventoinhas a 100%
+2034|RAM liberada
+2035|Programas fechados
+2036|Serviços pausados
+2037|Pronto para jogar
+2038|Modo Gamer ligado
+2039|Programas do seu usuário que mais usam memória e CPU agora. Marque os que você não precisa e clique em Encerrar: eles são fechados na hora e a memória é liberada. Salve seu trabalho antes. Itens do Windows, antivírus e este programa não aparecem.
+2040|Usar no Modo Foco
+2041|Encerrar selecionados
+2042|Medindo o uso dos programas...
+2043|Nada pesado em segundo plano agora.
+2044| programa(s), 
+2045| MB no total.
+2046|Marque pelo menos um programa.
+2047|Encerrar 
+2048| programa(s)? Trabalho não salvo neles será perdido.
+2049|Encerrar programas
+2050| encerrado(s), cerca de 
+2051| MB liberados.
+2052| não puderam ser fechados.
+2053|Não foi possível mudar os efeitos visuais.
+2054|Nenhuma conexão de rede ativa encontrada.
+2055|DNS trocado para 
+2056|O Windows não aceitou trocar o DNS.
+2057|Alguma placa não pôde ser restaurada.
+2058|Não foi possível restaurar o DNS.
+2059|O DNS traduz o endereço dos sites e dos jogos em IP; um DNS lento atrasa cada conexão. Teste os servidores (tempo real de resposta) e use o mais rápido com um clique. A mudança vale na hora e você pode voltar ao DNS de antes quando quiser.
+2060|Servidor
+2061|Resposta (ms)
+2062|Limpar cache DNS
+2063|Cache DNS limpo.
+2064|Não foi possível limpar o cache DNS.
+2065|Testar servidores
+2066|Usar o mais rápido
+2067|Voltar ao DNS anterior
+2068|DNS de antes restaurado.
+2069|DNS em uso: 
+2070|  (trocado pelo programa)
+2071|Testando os servidores...
+2072|Atual
+2073|sem resposta
+2074|Nenhum servidor respondeu. Confira sua conexão.
+2075|Mais rápido: 
+2076|Pronto: agora usando 
+2077|Prioridade alta para o jogo
+2078|Deixar o núcleo 0 livre para o Windows
+2079|Só núcleos físicos (sem Hyper-Threading)
+2080|Plano de energia de alta performance
+2081|mantido: {0} no 1% low e {1} no FPS médio
+2082|desfeito: piorou ({0} no 1% low, {1} no FPS médio)
+2083|desfeito: não fez diferença
+2084|não testado: você já configurou prioridade e núcleos deste jogo
+2085|não testado: o jogo não deixa mudar isso
+2086|não testado: seu plano de energia já é de alto desempenho
+2087|não testado: não se aplica a este PC
+2088|na fila
+2089|testando ({0} de pelo menos {1} medições)
+2090|Piloto automático: receita do jogo 
+2091|testando {0} ({1} de {2})
+2092|Piloto automático: 
+2093|Com o piloto ligado, em cada partida o programa liga e desliga um ajuste a cada 90 segundos e compara o FPS médio e o 1% low dos trechos. Só fica o que melhora de verdade; o resto é desfeito sozinho. Cada ajuste precisa de uns 20 a 30 minutos de jogo, somando as partidas.
+2094|Ajuste
+2095|Resultado
+2096|Testar este jogo de novo
+2097|Escolha um jogo na lista.
+2098|Apagar o que o piloto aprendeu sobre {0} e testar tudo de novo nas próximas partidas?
+2099|Nenhuma partida testada ainda. Jogue com o piloto ligado.
+2100|O piloto está desligado (Ajustes > Jogos).
+2101|Mídia e volume
+2102|Janelas e sistema
+2103|Atalhos de teclado
+2104|Abrir
+2105|Indicadores ao vivo
+2106|Tempo e produtividade
+2107|Clima e ambiente
+2108|Automação e casa
+2109|Tocar / pausar
+2110|Anterior
+2111|Próxima
+2112|Barra de volume
+2113|Área de trabalho
+2114|Captura de tela
+2115|Gerenciador de tarefas
+2116|Calculadora
+2117|Alternar janela
+2118|Copiar
+2119|Colar
+2120|Tela cheia
+2121|Gravar tela (Xbox)
+2122|Explorador de arquivos
+2123|Bloco de notas
+2124|Mutar mic
+2125|Ensurdecer
+2126|Volume do Discord
+2127|Silenciar Discord
+2128|Discord -
+2129|Discord +
+2130|Mic do Windows
+2131|FPS (60 s)
+2132|Energia e processos
+2133|Apagar tela
+2134|Temp. da GPU
+2135|Temp. da CPU
+2136|Dia a dia
+2137|Mídia, volume e o essencial do Windows.
+2138|Trabalho
+2139|Atalhos de edição, janelas e programas de escritório.
+2140|Modo Gamer, gravação de tela e controle rápido durante a partida.
+2141|Multimídia
+2142|Controle de filmes, músicas e vídeos.
+2143|Estudo e foco
+2144|Pomodoro, temporizador, cronômetro, nota rápida, clima e relógio.
+2145|Live e stream
+2146|Mixer, microfone, sons, textos prontos e o PC sob controle.
+2147|Cabeceira
+2148|Celular parado na mesa: relógio, clima, fusos, bateria e estado do PC.
+2149|Os botões prontos mais usados, até o limite de 24.
+2150|Transmissão e gravação
+2151|Áudio
+2152|Cenas
+2153|Ao vivo
+2154|Tempo de gravação
+2155|Cena atual
+2156|Transmitir
+2157|Gravar
+2158|Pausar gravação
+2159|Salvar replay
+2160|Não foi possível aplicar os ajustes de rede.
+2161|Não foi possível desfazer os ajustes de rede.
+2162|Wi-Fi e rede
+2163|Analisa o seu Wi-Fi ou cabo: sinal, banda, canais dos vizinhos, latência e velocidade. Depois corrige o que dá para corrigir daqui e mostra o que mudar no roteador.
+2164|Nota da conexão
+2165|Analisar de novo
+2166|DNS mais rápido...
+2167|Abrir o roteador
+2168|Conectar à rede de 5 GHz
+2169|Desligar internet no máximo
+2170|Internet no máximo
+2171|Para a economia de energia da placa de rede deixar de valer agora, o programa pode reiniciar a conexão (cai por alguns segundos). Reiniciar agora?\n\nSe responder Não, o ajuste vale depois de reiniciar o PC.
+2172|Internet no máximo ligada
+2173|Conectando à rede de 5 GHz... analise de novo em alguns segundos.
+2174|Não foi possível conectar nessa rede.
+2175|A análise falhou. Tente de novo.
+2176|Procurando redes Wi-Fi...
+2177|Conectado a {0}: banda {1}, canal {2}, {3}, {4} Mbps de velocidade de conexão.
+2178|Sinal forte ({0}%).
+2179|Sinal médio ({0}%): aproxime o PC do roteador ou tire obstáculos do caminho (paredes, espelhos, micro-ondas).
+2180|Sinal fraco ({0}%): é a principal causa de lentidão e ping alto. Aproxime-se do roteador, use um repetidor ou mesh, ou ligue um cabo.
+2181|Há uma rede de 5 GHz salva neste PC ({0}, sinal {1}%). A banda de 5 GHz é bem mais rápida e tem menos interferência: use o botão Conectar à rede de 5 GHz.
+2182|Seu roteador também transmite em 5 GHz (sinal {0}%), mas com o mesmo nome. Dê nomes diferentes às bandas no roteador (por exemplo, Casa e Casa_5G) e conecte na de 5 GHz, que é mais rápida.
+2183|Você está na banda de 2,4 GHz, mais lenta e congestionada, e nenhuma rede de 5 GHz apareceu: ligue a banda de 5 GHz no roteador ou aproxime-se dele.
+2184|Você está na banda de {0}, a mais rápida.
+2185|O canal {0} está disputado ({1} rede(s) vizinha(s) atrapalhando). Mude o canal do roteador para o {2}: costuma reduzir quedas e ping (botão Abrir o roteador).
+2186|O canal {0} tem pouca concorrência ({1} rede(s) vizinha(s)).
+2187|A conexão usa um padrão Wi-Fi antigo (802.11 a/b/g): um roteador ou adaptador mais novo pode ser muito mais rápido.
+2188|A conexão usa Wi-Fi 4 (802.11n): um roteador ou adaptador Wi-Fi 5 ou 6 pode ser bem mais rápido.
+2189|Velocidade de conexão baixa ({0} Mbps) mesmo com bom sinal: no roteador, use largura de canal de 80 MHz em 5 GHz (ou 40 MHz em 2,4 GHz).
+2190|O cabo de rede está a {0} Mbps: troque o cabo (Cat5e ou superior) ou a porta do roteador para chegar a 1 Gbps.
+2191|Cabo de rede a {0} Mbps.
+2192|Internet no máximo: ligada (sem limites do Windows e sem economia de energia na placa).
+2193|Internet no máximo está desligada: ela tira limites do Windows para jogos e a economia de energia da placa de rede. Use o botão Internet no máximo.
+2194|Medindo a latência até o roteador...
+2195|Latência até o roteador: {0} ms (variação {1} ms, perda {2}%).
+2196|Isso indica problema no Wi-Fi ou no cabo entre o PC e o roteador.
+2197|Medindo a latência até a internet...
+2198|Latência até a internet: {0} ms (variação {1} ms, perda {2}%).
+2199|Como o roteador responde bem, o problema está fora de casa (provedor).
+2200|Medindo a velocidade de download...
+2201|Não foi possível medir a velocidade (sem internet?).
+2202|Velocidade de download: {0} Mbps.
+2203|Uso da CPU (%)
+2204|Uso da GPU (%)
+2205|Uso da RAM (%)
+2206|Temperatura da CPU (°C)
+2207|Temperatura da GPU (°C)
+2208|Ping (ms)
+2209|FPS
+2210|Jogo aberto (1 = sim, 0 = não)
+2211|Programa aberto (nome abaixo; 1 = sim)
+2212|Programa em primeiro plano (nome abaixo; 1 = sim)
+2213|Minutos sem mexer no PC
+2214|Dentro do horário (abaixo, ex. 22:00-07:00; 1 = sim)
+2215|Microfone em uso (1 = sim)
+2216|Câmera em uso (1 = sim)
+2217|No ar: microfone ou câmera em uso (1 = sim)
+2218|Avisar no celular e na bandeja
+2219|Chamar um endereço http (Home Assistant, IFTTT, webhook)
+2220|Abrir programa, pasta ou endereço
+2221|Apertar um atalho de teclado
+2222|Rodar uma macro
+2223|Tocar um som (.wav)
+2224|Apagar a tela
+2225|Trocar a página do celular (1, 2, 3, mesa ou stream)
+2226|Tirar o silêncio de emergência
+2227|Regra de automação disparada
+2228|Regras de automação
+2229|Quando um indicador passar do valor por alguns segundos, o programa faz a ação escolhida (no máximo uma vez a cada 30 s por regra). Em "Nome ou horário" vai o nome do programa ou a janela de horário.
+2230|Nome:
+2231|Quando:
+2232|Nome ou horário:
+2233|Condição:
+2234|acima de
+2235|abaixo de
+2236|por
+2237|segundos
+2238|Fazer:
+2239|Texto ou destino:
+2240|Regra ligada
+2241|Salvar regra
+2242|Nova regra
+2243|Ficha do PC
+2244|verificado em 
+2245|Melhores FPS médios
+2246|Sem partidas gravadas ainda.
+2247|FPS de cada jogo antes e depois das otimizações
+2248|Salvar imagem
+2249|A live está perdendo quadros no OBS ({0}% nos últimos instantes). Baixe a resolução ou o bitrate, ou feche programas pesados.
+2250|Manutenção semanal: {0} MB de arquivos temporários limpos.
+2251|O BMonitor HUD fechou por um erro da última vez. Quer copiar o relatório e abrir a página de problemas para avisar o desenvolvedor? Nada é enviado sozinho; o relatório não tem dados pessoais além do erro.
+2252|Relatório de erro
+2253|nvidia display
+2254|Em execução
+2255|Desconhecido
+2256|Serviços: 
+2257| parado(s)
+2258| não pôde(m) parar
+2259| reiniciado(s)
+2260| falhou
+2261|Serviços para parar
+2262|Serviços que não são do Windows (como no MSCONFIG). Os marcados são parados ao ligar o Modo Gamer e iniciados de novo ao desligar.
+2263|Pare só o que você conhece (launchers, atualizadores, sincronização). Serviços de áudio, anti-cheat, vídeo e antivírus ficam protegidos e aparecem em cinza. Parar um serviço pode desligar o programa que depende dele até o Modo Gamer terminar.
+2264|(não encontrado)
+2265| serviço(s)).\nEla será usada pelo Modo Gamer se a opção estiver marcada.
+2266|Serviços
+2267|Sobre o projeto
+2268|Obrigado por usar o BMonitor HUD
+2269|Feito para quem leva o jogo a sério: mais FPS, menos distração e o seu PC sob controle. 
+2270|Cada pessoa que usa e indica ajuda este projeto a crescer e a ficar ainda melhor.
+2271|Criado por
+2272|Não foi possível abrir o vídeo. O arquivo está em: 
+2273|Melhorias e correções gerais.
+2274|Atualizar agora
+2275|O programa fecha e reabre sozinho.
+2276|Bora jogar!
+2277|Você está na versão 
+2278|. A versão 
+2279| traz estas novidades:
+2280|Novidades desta versão
+2281|Obrigado por atualizar. Veja o que mudou:

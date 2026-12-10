@@ -640,7 +640,7 @@ namespace PCMonitor
                 System.Collections.Specialized.NameValueCollection qq = c.Request.QueryString;
                 string sig = (string.IsNullOrEmpty(tk) ? "sem-token" : "com-token") + " nivel=" + RemoteControl.LevelOf(tk)
                     + (qq["s"] != null ? " [app=" + qq["s"] + " token-no-endereco=" + qq["u"] + " token-guardado=" + qq["l"] + " inicio=" + (qq["f"] ?? "") + "]" : "");
-                if (path == "/d" || path == "/x/apps")
+                if (c.Request.HttpMethod == "GET" && path != "/")   // consultas repetidas (numeros, musica, processos...) so entram no registro na primeira vez
                 {
                     lock (seenReq) { string old; if (seenReq.TryGetValue(ip + path, out old) && old == sig) return; seenReq[ip + path] = sig; }
                 }
@@ -728,7 +728,8 @@ namespace PCMonitor
                 Send(c, 200, "application/manifest+json", "{\"name\":\"" + Esc(AppSettings.HudTitle) + "\",\"short_name\":\"BMonitor\",\"start_url\":\"/?k=" + Uri.EscapeDataString(k) + StartTk(c.Request.QueryString["t"]) + "\",\"display\":\"fullscreen\",\"icons\":[{\"src\":\"/i?k=" + Uri.EscapeDataString(k) + "\",\"sizes\":\"256x256\",\"type\":\"image/png\",\"purpose\":\"any\"}],\"background_color\":\"" + Hex(AppSettings.Colors[6]) + "\",\"theme_color\":\"" + Hex(AppSettings.Colors[6]) + "\"}");
                 return;
             }
-            Send(c, 200, "text/html", Page().Replace("@@K@@", Uri.EscapeDataString(k)));
+            // @@SELF@@: aberto no proprio PC (segunda tela) -> o painel passa a usar 127.0.0.1, que nao muda quando o IP da rede muda
+            Send(c, 200, "text/html", Page().Replace("@@K@@", Uri.EscapeDataString(k)).Replace("@@SELF@@", IsSelf(c.Request.RemoteEndPoint) ? "1" : "0"));
         }
 
         // enderecos do PC na rede (guardados 30 s: o status e pedido 1 vez por segundo por aparelho)
@@ -1141,6 +1142,50 @@ namespace PCMonitor
             List<string[]> a = Addresses();
             if (a.Count == 0) return UrlFor("IP-DO-PC");
             return UrlFor(a[Math.Max(0, Math.Min(Pick, a.Count - 1))][1]);
+        }
+
+        // Segunda tela no proprio PC: abre o painel pelo 127.0.0.1 (nunca muda, entao o navegador nao perde os ajustes) no outro monitor.
+        // Com navegador padrao do tipo Chrome/Edge/Brave, abre numa janela propria, sem barra de endereco, maximizada nesse monitor.
+        public static bool OpenOnSecondScreen()
+        {
+            if (!Running) return false;
+            string url = UrlFor("127.0.0.1");
+            Screen s = Screen.PrimaryScreen; foreach (Screen x in Screen.AllScreens) if (!x.Primary) { s = x; break; }
+            Rectangle w = s.WorkingArea;
+            try
+            {
+                string exe = ChromiumDefault();
+                if (exe != null)
+                {
+                    // o centro do monitor escolhido: mesmo com escala de tela diferente a janela cai nele e maximiza ali
+                    string args = "--app=\"" + url + "\" --window-position=" + (w.X + w.Width / 4) + "," + (w.Y + w.Height / 4) + " --window-size=" + (w.Width / 2) + "," + (w.Height / 2) + " --start-maximized";
+                    ProcessStartInfo psi = new ProcessStartInfo(exe, args); psi.UseShellExecute = false; Process.Start(psi);
+                }
+                else Process.Start(url);
+                Log.Write("Painel: aberto na segunda tela" + (exe != null ? " (janela propria, " + Path.GetFileName(exe) + ")" : " (navegador padrao)") + " no monitor " + s.DeviceName);
+                return true;
+            }
+            catch (Exception ex) { Log.Write("Painel: nao abri a segunda tela: " + ex.Message); return false; }
+        }
+        // navegador padrao, se for do tipo Chrome (aceita --app); null se for outro (Firefox...) ou nao achar
+        static string ChromiumDefault()
+        {
+            try
+            {
+                string prog = null;
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice"))
+                    if (k != null) prog = k.GetValue("ProgId") as string;
+                if (string.IsNullOrEmpty(prog)) return null;
+                string cmd = null;
+                using (Microsoft.Win32.RegistryKey k = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(prog + @"\shell\open\command"))
+                    if (k != null) cmd = k.GetValue("") as string;
+                if (string.IsNullOrEmpty(cmd)) return null;
+                cmd = cmd.Trim(); string exe = cmd.StartsWith("\"") ? cmd.Substring(1, Math.Max(0, cmd.IndexOf('"', 1) - 1)) : cmd.Split(' ')[0];
+                string n = Path.GetFileName(exe).ToLowerInvariant();
+                bool chromium = n == "chrome.exe" || n == "msedge.exe" || n == "brave.exe" || n == "vivaldi.exe" || n == "chromium.exe" || n == "thorium.exe";
+                return chromium && File.Exists(exe) ? exe : null;
+            }
+            catch { return null; }
         }
     }
 }
