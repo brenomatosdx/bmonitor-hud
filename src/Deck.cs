@@ -82,8 +82,8 @@ namespace PCMonitor
                 case "obs_pause": return Lang.T("Pausa ou continua a gravação do OBS.");
                 case "obs_replay": return Lang.T("Salva os últimos segundos do buffer de replay do OBS.");
                 case "obs_mic": return Lang.T("Muta ou desmuta uma entrada de áudio do OBS.");
-                case "dc_mute": return Lang.T("Muta o seu microfone no Discord pelo atalho Ctrl+Alt+Shift+M (cadastre no Discord).");
-                case "dc_deaf": return Lang.T("Ensurdece no Discord pelo atalho Ctrl+Alt+Shift+D (cadastre no Discord).");
+                case "dc_mute": return Lang.T("Muta o seu microfone no Discord. Use o botão Configurar no Discord para o programa cadastrar o atalho sozinho.");
+                case "dc_deaf": return Lang.T("Ensurdece no Discord. Use o botão Configurar no Discord para o programa cadastrar o atalho sozinho.");
                 case "dc_vol": return Lang.T("Barra do volume do Discord no Windows: arraste para mudar só o som do Discord.");
                 case "dc_appmute": return Lang.T("Silencia só o som do Discord, sem mexer no resto do PC.");
                 case "dc_voldown": return Lang.T("Abaixa só o volume do Discord.");
@@ -297,7 +297,7 @@ namespace PCMonitor
             }
             if (n.Length == 1 && ((n[0] >= 'a' && n[0] <= 'z') || (n[0] >= '0' && n[0] <= '9'))) return char.ToUpperInvariant(n[0]);
             Match m = Regex.Match(n, "^f([0-9]{1,2})$");
-            if (m.Success) { int f = int.Parse(m.Groups[1].Value); if (f >= 1 && f <= 12) return 0x70 + f - 1; }
+            if (m.Success) { int f = int.Parse(m.Groups[1].Value); if (f >= 1 && f <= 24) return 0x70 + f - 1; }   // F13 a F24: teclas que nao existem no teclado (o robo do Discord usa F13/F14)
             return -1;
         }
     }

@@ -1285,6 +1285,8 @@ function openEd(dk,i){var b=dk.j.b[i];if(!b)return;var sz=szOf(b),col=(b.c||'').
  h='<div class="shp"><span class="ic">'+(DI[b.k]||LI[b.k]||'')+'</span><input type="text" id="shN" maxlength="24" value="'+esc(b.n)+'" aria-label="'+esc(S.dkName)+'"></div>';
  var tl=({weather:'tl_weather',world:'tl_world',timer:'tl_timer',pomo:'tl_pomo',counter:'tl_name',note:'tl_name',feed:'tl_feed',agenda:'tl_agenda',forecast:'tl_weather',countdown:'tl_cd',webpage:'tl_web',ha:'tl_ha'})[b.k];
  if(tl)h+='<div class="shl">'+S[tl]+'</div><input type="text" id="shT" maxlength="240" value="'+esc(b.t||'')+'" style="width:100%">';
+ // Mutar mic / Ensurdecer: o robo do PC cadastra o atalho no Discord sozinho
+ if(b.k==='dc_mute'||b.k==='dc_deaf')h+='<div class="shl">'+S.dcSetH+'</div><button class="btn" id="shDc" style="width:100%">'+S.dcSet+'</button><div class="shl" id="shDcM" style="white-space:pre-line;margin-top:10px"></div>';
  h+='<div class="shl">'+S.dkCol+'</div><div class="sws" id="shC"><button class="sw0'+(col?'':' on')+'" data-c="">'+S.dkNoCol+'</button>';
  for(k=0;k<SW.length;k++)h+='<button class="swc'+(col===SW[k]?' on':'')+'" data-c="'+SW[k]+'" style="--c:'+SW[k]+'" aria-label="'+SW[k]+'"></button>';
  h+='<label class="swc swx'+(cust?' on':'')+'" style="--c:'+(cust?col:'#ffffff')+'"><input type="color" id="shX" value="'+(col||'#00e6ff')+'"></label></div>';
@@ -1296,6 +1298,9 @@ function openEd(dk,i){var b=dk.j.b[i];if(!b)return;var sz=szOf(b),col=(b.c||'').
  for(k=0;k<sw.length;k++)sw[k].onclick=function(){col=this.getAttribute('data-c');pick(this)};
  $('shX').oninput=function(){col=this.value.toLowerCase();var l=this.parentNode;l.style.setProperty('--c',col);pick(l)};
  for(k=0;k<sg.length;k++)sg[k].onclick=function(){sz=+this.getAttribute('data-s');for(x=0;x<sg.length;x++)sg[x].className=sg[x]===this?'on':''};
+ if($('shDc'))$('shDc').onclick=function(){var bt=this,m=$('shDcM');ask(S.dcAsk,false,S.dcSet,function(){bt.disabled=true;bt.textContent=S.dcRun;m.textContent='';
+  api('/x/dcsetup','POST').then(function(j){bt.disabled=false;bt.textContent=S.dcSet;if(j.ok)m.textContent=S.dcOk;else if(j.e==='perm')toast(S.noPerm);else m.textContent=j.m||S.fail})
+  .catch(function(){bt.disabled=false;bt.textContent=S.dcSet;toast(S.fail)})})};
  $('shQ').onclick=closeSheet;
  $('shO').onclick=function(){var nm=$('shN').value.trim();
   post('/x/deckset?i='+i+'&n='+encodeURIComponent(nm)+'&c='+encodeURIComponent(col)+'&s='+sz+($('shT')?'&t='+encodeURIComponent($('shT').value.trim()):'')+d,'',function(){if(nm)b.n=nm;if($('shT'))b.t=$('shT').value.trim();b.c=col;b.s=sz;closeSheet();drawDeck(dk,1)})};

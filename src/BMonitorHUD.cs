@@ -16,8 +16,8 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyCompany("Breno Matos")]
 [assembly: System.Reflection.AssemblyProduct("BMonitor HUD")]
 [assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Breno Matos")]
-[assembly: System.Reflection.AssemblyVersion("2.14.7.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.14.7.0")]
+[assembly: System.Reflection.AssemblyVersion("2.14.8.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.14.8.0")]
 
 namespace PCMonitor
 {

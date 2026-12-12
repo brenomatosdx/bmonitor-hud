@@ -208,7 +208,7 @@ namespace PCMonitor
             switch (k)
             {
                 case "hotkey": return Lang.T("Combinação de teclas (ex.: ctrl+shift+s):");
-                case "dc_mute": case "dc_deaf": return Lang.T("Mesmo atalho cadastrado no Discord (Configurações > Atalhos de teclado):");
+                case "dc_mute": case "dc_deaf": return Lang.T("Tecla do atalho no Discord (o botão ao lado cadastra sozinho):");
                 case "obs_scene": return Lang.T("Nome da cena no OBS:");
                 case "obs_mic": return Lang.T("Nome da entrada de áudio no OBS:");
                 case "stat": return Lang.T("Indicador (cpu, gpu, ram, vram, cpuT, gpuT, fps, ping):");
@@ -270,6 +270,23 @@ namespace PCMonitor
 
         // atalhos padrao do Discord para mutar e ensurdecer (para funcionar com o jogo aberto, cadastre os mesmos como atalhos globais no Discord)
         public static string DiscordDefaultKey(string kind) { return DeckStore.DiscordDefaultKey(kind); }
+
+        // depois que o robo cadastrou F13/F14 no Discord (DiscordBot), os botoes de mutar e ensurdecer de todas as mesas passam a mandar essas teclas
+        public static void UseDiscordBotKeys()
+        {
+            foreach (DeckList d in new DeckList[] { Mesa, Mesa2, Mesa3 })
+            {
+                bool changed = false; d.Items();
+                lock (d.Sync) foreach (DeskButton b in d.Buttons) changed |= FixDiscordTarget(b);
+                if (changed) d.Save();
+            }
+        }
+        public static bool FixDiscordTarget(DeskButton b)
+        {
+            string k = b.Kind == "dc_mute" ? DiscordBot.MuteKey : b.Kind == "dc_deaf" ? DiscordBot.DeafKey : null;
+            if (k == null || b.Target == k) return false;
+            b.Target = k; return true;
+        }
 
         // botoes que pedem o estado do audio do Discord / do microfone no status do celular
         static List<DeskButton> AllMesaItems() { List<DeskButton> l = new List<DeskButton>(Mesa.Items()); l.AddRange(Mesa2.Items()); l.AddRange(Mesa3.Items()); return l; }
@@ -422,7 +439,7 @@ namespace PCMonitor
             up.Click += delegate { int ix = list.SelectedIndex; if (ix <= 0) return; DeskButton t = items[ix]; items[ix] = items[ix - 1]; items[ix - 1] = t; Refill(ix - 1); };
             dn.Click += delegate { int ix = list.SelectedIndex; if (ix < 0 || ix >= items.Count - 1) return; DeskButton t = items[ix]; items[ix] = items[ix + 1]; items[ix + 1] = t; Refill(ix + 1); };
             def.Click += delegate { if (MessageBox.Show(this, Lang.T("Voltar aos botões padrão? Os seus botões serão perdidos."), Lang.T("BMonitor HUD"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) { items = deck.Defaults(); Refill(0); } };
-            ok.Click += delegate { lock (deck.Sync) deck.Buttons = items; deck.Save(); DialogResult = DialogResult.OK; };
+            ok.Click += delegate { if (DiscordBot.Done) foreach (DeskButton b in items) Desk.FixDiscordTarget(b); lock (deck.Sync) deck.Buttons = items; deck.Save(); DialogResult = DialogResult.OK; };
             Theme.Apply(this);
         }
         static List<DeskPreset> PresetsFor(DeckList d)
@@ -436,6 +453,7 @@ namespace PCMonitor
         }
         void Refill(int select)
         {
+            if (DiscordBot.Done) foreach (DeskButton b in items) Desk.FixDiscordTarget(b);   // o robo do Discord trocou as teclas: a copia aberta aqui acompanha
             list.Items.Clear();
             foreach (DeskButton b in items) list.Items.Add(b.Name + "  ·  " + Desk.KindText(b.Kind) + (Desk.UsesTarget(b.Kind) && b.Target.Length > 0 ? "  ·  " + b.Target : ""));
             if (select >= 0 && select < list.Items.Count) list.SelectedIndex = select;
@@ -460,14 +478,19 @@ namespace PCMonitor
             Label l3 = new Label(); l3.Text = Lang.T("Programa, pasta ou endereço a abrir:"); l3.SetBounds(20, 130, 440, 18); Controls.Add(l3);
             target = new ComboBox(); target.DropDownStyle = ComboBoxStyle.DropDown; target.SetBounds(20, 150, 340, 24); Controls.Add(target);
             browse = new GamerButton(); browse.Text = Lang.T("Procurar..."); browse.SetBounds(370, 148, 90, 28); Controls.Add(browse);
-            browse.Click += delegate { using (OpenFileDialog d = new OpenFileDialog()) { d.Filter = Lang.T("Todos os arquivos") + "|*.*"; if (d.ShowDialog(this) == DialogResult.OK) target.Text = d.FileName; } };
+            browse.Click += delegate
+            {
+                // mutar/ensurdecer do Discord: o botao vira "Configurar no Discord" e roda o robo que cadastra F13/F14 no Discord
+                string kd = kinds[Math.Max(0, kind.SelectedIndex)];
+                if (kd == "dc_mute" || kd == "dc_deaf") { if (DiscordBot.RunWithDialog(this)) target.Text = kd == "dc_deaf" ? DiscordBot.DeafKey : DiscordBot.MuteKey; return; }
+                using (OpenFileDialog d = new OpenFileDialog()) { d.Filter = Lang.T("Todos os arquivos") + "|*.*"; if (d.ShowDialog(this) == DialogResult.OK) target.Text = d.FileName; } };
             Label l4 = new Label(); l4.Text = Lang.T("Cor do botão:"); l4.SetBounds(20, 190, 110, 20); Controls.Add(l4);
             col = new Button(); col.SetBounds(130, 186, 60, 26); col.FlatStyle = FlatStyle.Flat; Controls.Add(col);
             col.Click += delegate { using (ColorDialog d = new ColorDialog()) { if (d.ShowDialog(this) == DialogResult.OK) { color = "#" + d.Color.R.ToString("x2") + d.Color.G.ToString("x2") + d.Color.B.ToString("x2"); Swatch(); } } };
             GamerButton none = new GamerButton(); none.Text = Lang.T("Sem cor"); none.SetBounds(200, 184, 90, 28); Controls.Add(none); none.Click += delegate { color = ""; Swatch(); };
             GamerButton ok = new GamerButton(); ok.Primary = true; ok.Text = Lang.T("Salvar"); ok.SetBounds(270, 204, 90, 32); Controls.Add(ok);
             GamerButton cn = new GamerButton(); cn.Text = Lang.T("Cancelar"); cn.SetBounds(370, 204, 90, 32); Controls.Add(cn); CancelButton = cn; cn.Click += delegate { DialogResult = DialogResult.Cancel; };
-            kind.SelectedIndexChanged += delegate { string kk = kinds[Math.Max(0, kind.SelectedIndex)]; target.Enabled = Desk.UsesTarget(kk); browse.Enabled = kk == "open"; l3.Text = Desk.TargetLabel(kk); target.Items.Clear(); if (kk == "obs_scene") target.Items.AddRange(ObsClient.Scenes()); else if (kk == "obs_mic") target.Items.AddRange(ObsClient.Inputs()); else if (kk == "stat") target.Items.AddRange(DeckStore.StatKeys); else if ((kk == "dc_mute" || kk == "dc_deaf") && target.Text.Trim().Length == 0) target.Text = DeckStore.DiscordDefaultKey(kk); };
+            kind.SelectedIndexChanged += delegate { string kk = kinds[Math.Max(0, kind.SelectedIndex)]; target.Enabled = Desk.UsesTarget(kk); browse.Enabled = kk == "open" || kk == "dc_mute" || kk == "dc_deaf"; BrowseLook(kk); l3.Text = Desk.TargetLabel(kk); target.Items.Clear(); if (kk == "obs_scene") target.Items.AddRange(ObsClient.Scenes()); else if (kk == "obs_mic") target.Items.AddRange(ObsClient.Inputs()); else if (kk == "stat") target.Items.AddRange(DeckStore.StatKeys); else if ((kk == "dc_mute" || kk == "dc_deaf") && target.Text.Trim().Length == 0) target.Text = DeckStore.DiscordDefaultKey(kk); };
             if (b != null) { name.Text = b.Name; kind.SelectedIndex = Math.Max(0, Array.IndexOf(kinds, b.Kind)); target.Text = b.Target; color = b.Color; } else kind.SelectedIndex = 0;
             Swatch();
             ok.Click += delegate
@@ -476,7 +499,7 @@ namespace PCMonitor
                 if (name.Text.Trim().Length == 0) { MessageBox.Show(this, Lang.T("Dê um nome ao botão."), Lang.T("BMonitor HUD"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
                 if (Desk.UsesTarget(k) && target.Text.Trim().Length == 0) { MessageBox.Show(this, k == "hotkey" ? Lang.T("Digite a combinação de teclas, por exemplo ctrl+shift+s.") : k == "open" ? Lang.T("Escolha o programa, a pasta ou o endereço a abrir.") : k == "stat" ? Lang.T("Escolha o indicador na lista.") : Lang.T("Digite o nome no OBS."), Lang.T("BMonitor HUD"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
                 if (k == "stat" && Array.IndexOf(DeckStore.StatKeys, target.Text.Trim()) < 0) { MessageBox.Show(this, Lang.T("Escolha o indicador na lista."), Lang.T("BMonitor HUD"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
-                if (k == "hotkey" && DeckStore.ParseHotkey(target.Text) == null) { MessageBox.Show(this, Lang.T("Combinação de teclas inválida. Use nomes como ctrl, shift, alt, win, letras, números e F1 a F12, separados por +."), Lang.T("BMonitor HUD"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+                if (k == "hotkey" && DeckStore.ParseHotkey(target.Text) == null) { MessageBox.Show(this, Lang.T("Combinação de teclas inválida. Use nomes como ctrl, shift, alt, win, letras, números e F1 a F24, separados por +."), Lang.T("BMonitor HUD"), MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
                 DialogResult = DialogResult.OK;
             };
             AcceptButton = ok;
@@ -486,6 +509,14 @@ namespace PCMonitor
         void Swatch()
         {
             try { Color c = color.Length == 7 ? ColorTranslator.FromHtml(color) : SystemColors.ControlDark; col.BackColor = c; col.Text = color.Length == 7 ? "" : "-"; } catch { }
+        }
+        // "Procurar..." para abrir um programa; "Configurar no Discord" (mais largo) para mutar e ensurdecer
+        void BrowseLook(string k)
+        {
+            bool dc = k == "dc_mute" || k == "dc_deaf";
+            browse.Text = dc ? Lang.T("Configurar no Discord") : Lang.T("Procurar...");
+            target.Width = dc ? 250 : 340;
+            browse.SetBounds(dc ? 280 : 370, 148, dc ? 180 : 90, 28);
         }
         public static DeskButton Edit(IWin32Window owner, DeskButton b, string[] kinds)
         {
